@@ -22,8 +22,13 @@ const { chromium } = require("playwright"),
       if (m.type() === "error") console.log(m.text());
     });
     const shot = async (name) => {
-      if (process.env.SCREENSHOTS)
+      if (process.env.SCREENSHOTS) {
+        await p.waitForTimeout(510);
+        await p.evaluate(
+          () => (document.querySelector("#toast").textContent = ""),
+        );
         await p.screenshot({ path: "docs/" + name + ".png" });
+      }
     };
     let errors = [];
     p.on("pageerror", (e) => (console.log(e.stack), errors.push(e.message)));
@@ -44,6 +49,15 @@ const { chromium } = require("playwright"),
     await act("tab:manage");
     await shot("manage");
     await act("tab:home");
+    assert.equal(await num(), 6);
+    await p.evaluate(() => {
+      let s = JSON.parse(localStorage.getItem("fangyu.v1"));
+      s.cards = s.cards.slice(0, 4);
+      s.installed = s.installed.slice(0, 4);
+      s.seq = 9;
+      localStorage.setItem("fangyu.v1", JSON.stringify(s));
+    });
+    await p.reload();
     assert.equal(await num(), 4);
     await p.locator('[data-act="detail:7"] h3').click();
     await act("add:server");
@@ -125,7 +139,7 @@ const { chromium } = require("playwright"),
         .click({ position: { x: 25, y: 20 } });
     await act("tab:make");
     await act("mode:0");
-    await p.locator("#type").selectOption("todo");
+    await act("preset:todo");
     await p.locator("#value").fill("橙子\n汽水");
     await act("preview");
     await act("save");
@@ -263,6 +277,209 @@ const { chromium } = require("playwright"),
     await p.reload();
     assert.equal((await card(water.id)).cups, 0);
     console.log("calendar, water rollover and remaining modules OK");
+    await p.evaluate(() => localStorage.clear());
+    await p.reload();
+    const installCard = async (k) => {
+      await act("tab:store");
+      await act("install:" + k);
+      await act("confirm:" + k);
+      return (await state()).cards[0].id;
+    };
+    await act("tab:store");
+    assert.equal(await p.locator("#results .item").count(), 20);
+    await act("deviceHub");
+    assert.equal(await p.locator("#results .item").count(), 7);
+    await act("filter:全部");
+    let battery = await installCard("battery");
+    assert((await text()).includes("请在安卓版查看"));
+    await p.evaluate(() => {
+      window.Fangyu = {
+        readDevice(id, keys) {
+          window.keys = keys;
+          setTimeout(
+            () =>
+              window.receiveDevice(
+                id,
+                JSON.stringify({
+                  battery: { percent: 65, charging: true, temperature: 30 },
+                  storage: { total: 200, available: 60 },
+                  memory: { total: 100, available: 40 },
+                  network: { kind: "Wi-Fi", validated: true },
+                  uptime: { seconds: 86500 },
+                  phone: {
+                    brand: "测试",
+                    model: "<b>",
+                    release: "14",
+                    sdk: 34,
+                  },
+                }),
+              ),
+            5,
+          );
+        },
+      };
+    });
+    await open(battery);
+    await act("refreshDevice:" + battery);
+    await p.waitForFunction(() => document.body.innerText.includes("充电中"));
+    await act("close");
+    for (const k of ["storage", "memory", "network", "uptime", "phone"])
+      await installCard(k);
+    await p.waitForFunction(() =>
+      document.querySelector(".phone").innerText.includes("<b>"),
+    );
+    assert.equal(await p.locator(".phone b").count(), 0);
+    assert.equal((await p.evaluate(() => window.keys)).split(",").length, 6);
+    assert((await text()).includes("70%"));
+    assert((await text()).includes("Wi-Fi"));
+    console.log("device callbacks OK");
+    let watch = await installCard("watch");
+    await open(watch);
+    await act("watch:" + watch);
+    await p.waitForTimeout(1080);
+    await act("lap:" + watch);
+    await act("watch:" + watch);
+    assert((await card(watch)).laps[0] >= 1000);
+    await act("clearWatch:" + watch);
+    assert.equal((await card(watch)).elapsed, 0);
+    await act("close");
+    let cal = await installCard("calendar");
+    await open(cal);
+    await p.getByLabel("下个月").click();
+    await p.locator("#event").fill("开会");
+    await p.getByText("保存日程").click();
+    assert.deepEqual(Object.values((await card(cal)).entries), ["开会"]);
+    let note = await installCard("note");
+    await open(note);
+    await p.locator("#note").fill("<b>书单</b>");
+    await act("apply:" + note);
+    assert((await text()).includes("<b>书单</b>"));
+    let counter = await installCard("counter");
+    await open(counter);
+    await p.locator("#amount").fill("7");
+    await act("apply:" + counter);
+    await act("plus:" + counter);
+    assert.equal((await card(counter)).count, 7);
+    await act("minus:" + counter);
+    assert.equal((await card(counter)).count, 0);
+    await act("mark:10");
+    assert.equal((await card(10)).history.length, 1);
+    await open(11);
+    await p.locator("#zone").selectOption({ label: "纽约" });
+    await act("apply:11");
+    assert.equal((await card(11)).city, "纽约");
+    console.log("daily tools OK");
+    await act("tab:make");
+    for (const k of [
+      "day",
+      "timer",
+      "todo",
+      "note",
+      "counter",
+      "habit",
+      "world",
+      "water",
+    ]) {
+      await act("preset:" + k);
+      await p.locator("#title").fill("测试" + k);
+      await act("mode:1");
+      let def = JSON.parse(await p.locator("#draft").inputValue());
+      assert.equal(def.type, k);
+      assert.equal(def.title, "测试" + k);
+      await act("mode:0");
+      assert.equal(await p.locator("#title").inputValue(), "测试" + k);
+    }
+    await act("save");
+    let custom = (await state()).cards[0];
+    await act("cup:" + custom.id);
+    await act("tab:manage");
+    await act("about:" + custom.k);
+    await act("copy:" + custom.k);
+    assert.equal(await p.locator("#title").inputValue(), "测试water");
+    const before = await state();
+    await p.addInitScript(() => {
+      window.Fangyu = {
+        loadWorkspace() {
+          return sessionStorage.getItem("private");
+        },
+        saveWorkspace(s) {
+          if (sessionStorage.getItem("full")) return false;
+          sessionStorage.setItem("private", s);
+          return true;
+        },
+        openModule() {
+          window.receiveModule(
+            JSON.stringify({ type: "counter", title: "导入样例", step: 4 }),
+          );
+        },
+        saveModule(s, z) {
+          window.output = [JSON.parse(s), z];
+        },
+        readMetrics(id, url) {
+          window.updateURL = url;
+          window.onMetrics(id, JSON.stringify(window.latest));
+        },
+        openRelease(tag) {
+          window.tag = tag;
+        },
+      };
+    });
+    await p.evaluate(() => sessionStorage.setItem("full", "yes"));
+    await p.reload();
+    assert.deepEqual(await state(), before);
+    assert.equal(await p.locator(".error").count(), 1);
+    await p.evaluate(() => sessionStorage.removeItem("full"));
+    await p.reload();
+    const privateState = () =>
+      p.evaluate(() => JSON.parse(sessionStorage.getItem("private")));
+    assert.deepEqual(await privateState(), before);
+    assert.equal(await state(), null);
+    await act("tab:make");
+    await act("mode:2");
+    await act("file");
+    await act("archive");
+    assert.deepEqual(await p.evaluate(() => window.output), [
+      { title: "导入样例", type: "counter", step: 4 },
+      true,
+    ]);
+    await act("revise");
+    await p.locator("#value").fill("12");
+    await act("save");
+    await p.reload();
+    assert.equal((await privateState()).cards[0].step, 12);
+    console.log("template editor, migration and native file bridge OK");
+    await act("tab:manage");
+    await act("info");
+    await act("guide");
+    await act("close");
+    await act("notice");
+    await act("update");
+    await p.waitForSelector("[data-act=update].full");
+    await p.evaluate(() => (window.latest = { tag_name: "v2.0.0" }));
+    await act("update");
+    assert(
+      (await p.locator("#versionResult").innerText()).includes("已是最新版本"),
+    );
+    await act("close");
+    await p.evaluate(
+      () => (window.latest = { tag_name: "v2.10", body: "<img src=x>" }),
+    );
+    await act("update");
+    assert.equal(await p.locator("#versionResult img").count(), 0);
+    await act("release:v2.10");
+    assert.equal(await p.evaluate(() => window.tag), "v2.10");
+    assert.equal(
+      await p.evaluate(() => window.updateURL),
+      "https://api.github.com/repos/lan0980/Fangyu/releases/latest",
+    );
+    await act("close");
+    let nav = await p.locator("nav").boundingBox();
+    await p.mouse.move(nav.x + nav.width - 45, nav.y + 35);
+    await p.mouse.down();
+    await p.mouse.move(nav.x + 45, nav.y + 35, { steps: 10 });
+    await p.mouse.up();
+    await p.waitForSelector(".desk");
+    console.log("updates, notices, drag navigation OK");
     for (let w of [320, 360, 390, 412, 1250]) {
       await p.setViewportSize({ width: w, height: 800 });
       for (let t of ["home", "store", "make", "manage"]) {

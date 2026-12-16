@@ -227,12 +227,14 @@ function draw(c) {
     body = space + "<h3>星轨 · 今日</h3>" + moon();
   }
   if (t === "water") {
-    body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * 250} <small>/ 2000 ml</small></div>`;
+    body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * (c.ml || 250)} <small>/ 2000 ml</small></div>`;
   }
+  let extra = extraCard(c);
+  if (extra) ({ cls, body } = extra);
   return `<div class="${cls.startsWith("wide") ? "wide" : ""}"><div class="card ${cls}" style="margin:0" role="button" tabindex="0" data-act="detail:${id}">${body}</div>${edit ? `<div class="editbar">${B("up:" + id, I("up"), "", "前移")}${B("down:" + id, I("down"), "", "后移")}${B("remove:" + id, "移除", "red")}</div>` : ""}</div>`;
 }
 
-function details(c) {
+function details(c, selected) {
   let t = kind(c.k),
     id = c.id,
     main = "";
@@ -262,10 +264,13 @@ function details(c) {
         )}</select></label><p>刷新时仅发送所选城市的坐标，不使用手机定位。</p>${B("fetch:" + id, "刷新天气", "btn full blue")}`;
       break;
     case "water":
-      main = `<h2>今日已喝 ${c.cups} 杯</h2><p>每日按本地日期重新计数。</p>${B("cup:" + id, "喝一杯 · 250 ml", "btn full blue")}${B("undo:" + id, "撤销一杯", "tiny")}`;
+      main = `<h2>今日已喝 ${c.cups} 杯</h2><p>每日按本地日期重新计数。</p>${B("cup:" + id, "喝一杯 · " + (c.ml || 250) + " ml", "btn full blue")}${B("undo:" + id, "撤销一杯", "tiny")}`;
       break;
     case "day":
       main = `<label>名称<input class="field" maxlength="16" id="label" value="${esc(c.name)}"></label><label>目标日期<input class="field" type="date" id="target" value="${new Date(c.target * 86400000).toISOString().slice(0, 10)}"></label>${B("days:" + id, "保存修改", "btn full blue")}`;
+      break;
+    default:
+      main = extraDetails(c, selected);
       break;
     case "planet":
       main = moon() + "<p>用平均朔望月和当前时间估算，供日常参考。</p>";

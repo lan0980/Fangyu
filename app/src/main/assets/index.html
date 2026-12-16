@@ -9,18 +9,27 @@
     />
     <title>方屿 Fangyu</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="glass.css" />
   </head>
   <body>
     <div id="app">
       <main id="page"></main>
-      <nav></nav>
+      <nav aria-label="主导航"></nav>
       <div id="overlay"></div>
       <div id="toast" role="status"></div>
-      <input hidden id="file" type="file" accept=".json,application/json" />
+      <input
+        hidden
+        id="file"
+        type="file"
+        accept=".zip,application/zip,.json,application/json"
+      />
     </div>
     <script src="core.js"></script>
     <script src="art.js"></script>
     <script src="modules.js"></script>
+    <script src="extras.js"></script>
+    <script src="studio.js"></script>
+    <script src="interface.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

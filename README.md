@@ -1,52 +1,79 @@
-# 方屿 Fangyu
+# 方屿 Fangyu 2.0
 
-方屿是一款 Android 卡片工作台。用户在应用内安装模块，再把需要的卡片放到桌面。一个模块可以生成多张卡片，每张卡片独立保存设置和状态。v0.1.0 使用预置功能与本地模板，不需要模型、账号或 API 密钥。
+把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 20 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-[下载 Android 测试包](https://github.com/lan0980/Fangyu/releases/tag/v0.1.0) · [真机测试清单](docs/device-test.md) · [可导入示例](examples)
+**[下载方屿 2.0 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v2.0/Fangyu-2.0.apk)**　·　[版本记录](CHANGELOG.md)　·　[导入样例](examples)　·　[反馈问题](https://github.com/lan0980/Fangyu/issues)
 
 <p>
-<img src="docs/home.png" width="23%" alt="我的桌面">
-<img src="docs/store.png" width="23%" alt="模块库">
-<img src="docs/create.png" width="23%" alt="模板创建">
-<img src="docs/manage.png" width="23%" alt="模块管理">
+<img src="docs/home.png" width="23%" alt="桌面与浮动玻璃导航">
+<img src="docs/store.png" width="23%" alt="模块库与设备卡片">
+<img src="docs/create.png" width="23%" alt="手动编辑与八个模板">
+<img src="docs/manage.png" width="23%" alt="检查更新、说明、公告与模块管理">
 </p>
 
-以上截图来自打包前的同一套页面资源，使用桌面浏览器模拟手机尺寸。
+截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
 
-## 试用
+## 安装与升级
 
-1. 在「模块库」搜索模块，查看数据使用说明，再选择仅安装或直接添加卡片。
-2. 在「桌面」点卡片打开详情，点右上角的加号再添加一个实例。编辑模式支持前移、后移和移除。
-3. 在「管理」中停用模块会隐藏它的所有卡片并暂停计时。重新启用后可继续使用。卸载模块会一并删除对应卡片及其配置。
-4. 在「创作」中使用表单、手写 JSON 或导入本地文件。预览后保存即可生成个人模块。可在「管理」中再次导出初始定义。
+- 支持 Android 8.0 及以上，需要支持现代 JavaScript 的系统 WebView。请从 [GitHub 正式发布页](https://github.com/lan0980/Fangyu/releases/latest) 下载 APK。
+- 已装本仓库的 v0.1.0 测试版时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。
+- 在「管理 → 检查更新」手动查询最新正式版。发现新版本时，可查看说明，打开 GitHub 下载并按 Android 提示安装。公告随安装包更新，离线也能阅读。
+- 本次发布使用关闭调试的 Release 构建。为支持覆盖升级，沿用了首版在本机生成的 Android Debug 测试证书。自编译版本通常使用不同签名，无法直接覆盖官方包。
 
-| 内置模块 | 可用功能 |
-| --- | --- |
-| 时钟与天气 | 本机时钟与日期，选择城市后手动刷新天气 |
-| 城市天气 | 每张卡片独立选择城市，显示温度、天气、湿度与读取时间 |
-| 服务器监控 | 示例曲线，或手动读取自定义 HTTPS 接口的 CPU、内存和上行速率 |
-| 专注计时 | 1 到 99 分钟，开始、暂停、重置和按结束时间恢复。仅应用内提示 |
-| 今日清单 | 增删和勾选任务，桌面显示前三项，内容保留到手动删除 |
-| 纪念日 | 修改目标日期，显示还有几天、今天或已经过去的天数 |
-| 饮水记录 | 每杯 250 ml，支持撤销，按手机本地日期重置 |
-| 星轨 | 根据平均朔望月估算月相和照明度 |
+安装包 SHA-256 为 `26fa663d6b2a94312f8cb45bc281707ff73eda0a2e11b5cd8c2abaf52f7229fa`。
 
-## 自建模块格式
+## 第一次使用
 
-UTF-8 JSON，最大 16 KB。标题限 1 到 16 个字符。每个文件只声明一个模块，字段必须与对应模板一致。首版不执行用户脚本，不加载远程插件。
+1. 打开「模块库」，按效率、生活或设备筛选。查看功能及数据用途，选择仅安装，或同时添加到桌面。
+2. 点桌面右上角 ＋ 可再次添加同一个模块。每张卡片单独保存设置和记录。点卡片进入详情，点编辑按钮可移动和移除卡片。
+3. 轻点或拖动底部的玻璃导航切页。进入「管理」可暂时停用整个模块，已添加的卡片会隐藏，计时和秒表会暂停。重新启用即可恢复卡片。
+4. 想制作自己的卡片，可以试试「创作 → 手动编辑 → 计数器」，填入名称“本周阅读页数”和步长 5。预览后点保存，桌面上每点一次加号就增加 5 页。
+
+| 分类 | 模块 | 使用方式 |
+| --- | --- | --- |
+| 设备 · 7 | 电池状态、存储空间、运行内存 | 查看电量、充电状态、温度，以及存储和内存的总量与可用量 |
+| | 网络状态、开机时长、设备信息 | 查看连接类型、联网状态、本次开机时长、机型与系统版本 |
+| | 服务器监控 | 体验标有“示例”的曲线，或填写自己的 HTTPS 指标地址 |
+| 效率 · 6 | 专注计时、秒表、计数器 | 倒计时 1～99 分钟、分圈记录或按指定步长增减。计时结束仅应用内提示 |
+| | 今日清单、随手记、纪念日 | 勾选任务、写便签、设置日期倒计时 |
+| 生活 · 7 | 时钟与天气、城市天气、世界时钟 | 查看当地时间、选城市刷新天气、换算城市时区 |
+| | 习惯打卡、饮水记录、月历、星轨 | 七天目标、按杯记录、逐日安排和月相估算 |
+
+## 创作、导入与分享
+
+- **手动编辑**　选择基础功能，按字段提示填写，预览会同步变化。
+- **代码编辑**　修改 JSON 配置，可以在表单和代码间切换。只接受下表定义的字段，不执行脚本。
+- **文件导入**　通过系统文件选择器导入 UTF-8 JSON，或导入根目录只有 `module.json` 的 ZIP。整个文件上限 64 KiB，解压后的 JSON 上限 16 KiB。试试 [示例 ZIP](https://github.com/lan0980/Fangyu/raw/refs/heads/main/examples/timer.zip)。导入后可编辑，**确认保存**才会加入应用。
+
+每个定义包含 `title`、`type` 和一个模板参数。名称为 1～16 个字符。
 
 ```json
-{"type":"day","title":"项目上线","days":18}
+{ "title": "本周阅读页数", "type": "counter", "step": 5 }
 ```
 
-- [纪念日](examples/day.json) 使用整数 `days`，范围 0 到 9999。每次添加卡片时按当天计算目标日期。
-- [专注计时](examples/timer.json) 使用整数 `minutes`，范围 1 到 99。
-- [清单](examples/todo.json) 使用 `tasks` 字符串数组，1 到 20 项，每项最多 48 个字符。
+| 模板与示例 | 参数 | 可填内容 |
+| --- | --- | --- |
+| [纪念日](examples/day.json) | `days` | 从添加当天算起 0～9999 天 |
+| [专注计时](examples/timer.json) | `minutes` | 1～99 分钟 |
+| [今日清单](examples/todo.json) | `tasks` | 字符串数组，1～20 项，每项最多 48 字 |
+| [随手记](examples/note.json) | `text` | 最多 1000 字 |
+| [计数器](examples/counter.json) | `step` | 每次增减 1～9999 |
+| [习惯打卡](examples/habit.json) | `goal` | 近七天目标 1～7 天 |
+| [世界时钟](examples/world.json) | `city` | 手动编辑列表里的城市中文名 |
+| [饮水记录](examples/water.json) | `ml` | 每杯 1～2000 毫升 |
 
-导出的定义包含初始任务等模板内容，分享前请检查。导出不包含卡片使用记录、设备地址和桌面布局。数据存储在应用本地，卸载应用或清除数据将丢失本机内容。
+## 文件保存与删除
 
-## 网络与数据
+保存后，方屿将模块定义、桌面、卡片设置和记录写入 Android 应用内部数据目录的 `files/workspace.json`。可以移动或删除导入原件。正常清除缓存不会影响这些内容。方屿无需读取整个手机存储。
 
+- 移除一张卡片只删除这张卡片的记录。卸载模块会删除其全部卡片，停用则保留数据。
+- 「管理 → 自建模块」可以编辑副本，或导出 JSON、ZIP。导出只包含初始定义，可能包含清单和便签原文，分享前请核对。后续记录、桌面布局和服务器地址均不在导出范围内。
+- **清除应用数据或卸载方屿会丢失本机内容**。目前没有云同步和整机备份恢复功能。
+
+## 网络与隐私
+
+- 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号、Wi-Fi 名称、系统日历或定位。
+- 检查更新时访问 GitHub 的 `releases/latest` 接口。天气和服务器监控均需手动刷新。
 - 天气在点击刷新后把所选城市的固定坐标发送到 [Open-Meteo](https://open-meteo.com/en/docs)，不读取手机定位。内置 12 座城市。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
 - 服务器卡片默认标明「示例」。填写自有的 HTTPS 只读地址后，应用按需发起 GET 请求。成功时显示读数和本地读取时间，失败时标注并保留该地址的上次读数。曲线仅用于示例，不推算真实历史。
 - 指标接口需返回 HTTP 200，JSON 正文上限 64 KB。`cpu` 和 `memory` 为 0 到 100 的百分数，`upload` 为非负 MB/s。禁止在地址中放置密码、密钥等敏感信息。当前版本不支持查询参数、登录或重定向。请仅连接有访问权限的服务。
@@ -55,29 +82,19 @@ UTF-8 JSON，最大 16 KB。标题限 1 到 16 个字符。每个文件只声明
 {"cpu":28,"memory":64,"upload":3.8}
 ```
 
-## 项目结构
+## 开发与验证
 
-- `MainActivity.java` 负责 Android WebView、系统文件选择器、导出和异步 HTTPS 请求。只允许内置页面资源，阻止页面跳转。
-- `app/src/main/assets/core.js` 负责模块目录、模板校验、实例化和本机状态。模块标识与卡片标识分离。
-- `modules.js` 负责卡片渲染、详情和数据读取。`app.js` 负责页面、操作和状态变更。`art.js`、`style.css` 提供内置插画和样式。
-- 开发新内置模块时，在目录和实例工厂登记类型，在渲染、详情及操作分发处实现功能，并补充测试。新增导入模板还需扩展校验器和编辑表单。
-
-## 构建与测试
-
-使用 JDK 17 或 21、Android SDK 36、Build Tools 35.0.0，设置 `ANDROID_HOME`。仓库含 Gradle 8.14.3 Wrapper，首次构建需要下载依赖。
+使用 JDK 17 或 21、Android SDK 36、Build Tools 35.0.0 并设置 `ANDROID_HOME`。仓库含 Gradle 8.14.3 Wrapper。Release 构建输出未签名文件，签名密钥不随源码分发。
 
 ```powershell
-.\gradlew.bat :app:assembleDebug :app:lintDebug
-```
-
-APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。最低 Android 8.0，需支持现代 JavaScript 的系统 WebView。调试签名仅供测试，同包名覆盖安装需要同一签名。
-
-浏览器测试在项目根目录运行，使用 Node.js 和 Playwright。可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 重新生成截图。
-
-```sh
+.\gradlew.bat :app:assembleDebug :app:assembleRelease :app:lintRelease
+javac -encoding UTF-8 -d build/classes app/src/main/java/io/github/lan0980/fangyu/ModuleFile.java tests/ModuleFileTest.java
+java -cp build/classes ModuleFileTest
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-自动化覆盖模块生命周期、同一模块两张卡片的隔离、刷新恢复、模板校验、导入导出、模拟 Android 网络回调、跨日重置和多尺寸布局。系统文件选择器、手机网络及系统返回手势需用真机验证。
+浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、导航拖动与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
+
+[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js` 与 `extras.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`app.js` 处理页面切换和操作。

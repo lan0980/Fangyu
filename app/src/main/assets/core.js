@@ -1,4 +1,88 @@
 const catalog = {
+  battery: [
+    "电池状态",
+    "电量、充电状态与电池温度",
+    "设备",
+    "#009a73",
+    "读取本机电池报告",
+  ],
+  storage: [
+    "存储空间",
+    "查看数据分区可用空间",
+    "设备",
+    "#4468e5",
+    "仅读取容量，不访问文件内容",
+  ],
+  memory: [
+    "运行内存",
+    "可用内存与系统总量",
+    "设备",
+    "#8d54de",
+    "读取本机整体内存统计",
+  ],
+  network: [
+    "网络状态",
+    "连接类型与互联网可用性",
+    "设备",
+    "#1576da",
+    "读取当前网络状态，不读取网络名称",
+  ],
+  uptime: [
+    "开机时长",
+    "从本次启动开始计时",
+    "设备",
+    "#137f94",
+    "读取含休眠的系统运行时间",
+  ],
+  phone: [
+    "设备信息",
+    "机型与 Android 版本",
+    "设备",
+    "#556781",
+    "读取品牌和系统基本信息，不读取序列号",
+  ],
+  note: [
+    "随手记",
+    "一张便签，随时改写",
+    "效率",
+    "#b26a0d",
+    "仅在应用内保存文字",
+  ],
+  habit: [
+    "习惯打卡",
+    "记录最近七天的坚持",
+    "生活",
+    "#108569",
+    "在本机保存打卡日期",
+  ],
+  counter: [
+    "计数器",
+    "自定名称与每次增减的步长",
+    "效率",
+    "#cf5966",
+    "本地保存数值",
+  ],
+  world: [
+    "世界时钟",
+    "跨时区查看当地日期和时间",
+    "生活",
+    "#4959cd",
+    "使用系统时钟和时区表",
+  ],
+  watch: [
+    "秒表",
+    "开始、分段与暂停",
+    "效率",
+    "#047f97",
+    "使用本地时间计算时长",
+  ],
+  calendar: [
+    "月历",
+    "翻月查看，点日期写日程",
+    "生活",
+    "#dc5c45",
+    "独立日程，仅存本机，不读取系统日历",
+  ],
   planet: [
     "星轨",
     "估算今天的月相和照明度",
@@ -57,11 +141,20 @@ let tab = "home",
   edit = false,
   mode = 0,
   seq = 5,
-  installed = ["clock", "server", "timer", "todo"],
+  installed = ["clock", "server", "timer", "todo", "habit", "world"],
   off = new Set(),
   cards = [],
   draft = { title: "项目上线", type: "day", days: 18 };
-const templates = { day: "days", timer: "minutes", todo: "tasks" };
+const templates = {
+  day: "days",
+  timer: "minutes",
+  todo: "tasks",
+  note: "text",
+  counter: "step",
+  habit: "goal",
+  world: "city",
+  water: "ml",
+};
 const date = () => new Date(),
   pad = (n) => String(n).padStart(2, "0"),
   hm = (d = date()) => pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -87,12 +180,30 @@ function validate(v) {
     !v.title.trim() ||
     v.title.trim().length > 16
   )
-    throw Error("类型须为 day、timer 或 todo，标题限 1～16 字");
+    throw Error("请检查模板类型和标题（1～16 字）");
   const { type } = v,
     prop = templates[type],
     value = v[prop];
   if (Object.keys(v).some((k) => !["title", "type", prop].includes(k)))
     throw Error("含有不支持的字段");
+  if (type === "note" && (typeof value !== "string" || value.length > 1000))
+    throw Error("便签限 1000 字");
+  if (type === "world" && !Object.prototype.hasOwnProperty.call(zones, value))
+    throw Error("请从列表中选择城市");
+  if (type === "world" && typeof value !== "string")
+    throw Error("城市应为文字");
+  if (
+    type === "counter" &&
+    (!Number.isInteger(value) || value < 1 || value > 9999)
+  )
+    throw Error("步长应为 1～9999 的整数");
+  if (type === "habit" && (!Number.isInteger(value) || value < 1 || value > 7))
+    throw Error("每周目标为 1～7 天");
+  if (
+    type === "water" &&
+    (!Number.isInteger(value) || value < 1 || value > 2000)
+  )
+    throw Error("每杯容量限 1～2000 ml");
   if (type === "day" && (!Number.isInteger(value) || value < 0 || value > 9999))
     throw Error("天数应为 0～9999 的整数");
   if (type === "timer" && (!Number.isInteger(value) || value < 1 || value > 99))
@@ -132,7 +243,30 @@ function instance(k, id, name, def = catalog[k][5]) {
         : ["整理设计稿", "检查服务器", "阅读 20 分钟"];
       c.done = def ? [] : [0];
       break;
+    case "note":
+      c.text = def?.text || "";
+      break;
+    case "counter":
+      c.count = 0;
+      c.step = def?.step || 1;
+      break;
+    case "habit":
+      c.history = [];
+      c.goal = def?.goal || 5;
+      break;
+    case "world":
+      c.city = def?.city || "伦敦";
+      break;
+    case "watch":
+      c.start = 0;
+      c.elapsed = 0;
+      c.laps = [];
+      break;
+    case "calendar":
+      c.entries = {};
+      break;
     case "water":
+      c.ml = def?.ml || 250;
       c.cups = 0;
       c.date = today();
       break;
@@ -149,22 +283,29 @@ function add(k, name, top = true) {
   return c;
 }
 const key = "fangyu.v1";
-let storageError = false;
+let storageError = false,
+  lastSaved;
+const hasFiles = !!window.Fangyu?.loadWorkspace;
+
 function persist() {
   try {
     let defs = {};
     for (let k of installed) if (catalog[k][5]) defs[k] = catalog[k][5];
-    localStorage.setItem(
-      key,
-      JSON.stringify({ installed, off: [...off], seq, cards, defs }),
-    );
+    const json = JSON.stringify({ installed, off: [...off], seq, cards, defs });
+    if (json !== lastSaved) {
+      if (hasFiles) {
+        if (!window.Fangyu.saveWorkspace(json)) throw Error("写入失败");
+      } else localStorage.setItem(key, json);
+      lastSaved = json;
+    }
     storageError = false;
   } catch {
     storageError = true;
   }
 }
 function restore() {
-  const raw = localStorage.getItem(key);
+  const native = hasFiles ? window.Fangyu.loadWorkspace() : null;
+  const raw = native ?? localStorage.getItem(key);
   if (raw === null) {
     installed.forEach((k) =>
       add(k, k === "server" ? "上海 · 云主机 01" : null, false),
@@ -199,14 +340,20 @@ function restore() {
       throw Error();
     ids.add(c.id);
   }
+  if (native != null) lastSaved = raw;
   installed = saved.installed;
   off = new Set(saved.off);
   seq = saved.seq;
   cards = saved.cards;
+  if (hasFiles && native == null) {
+    persist();
+    if (!storageError && window.Fangyu.loadWorkspace() === lastSaved)
+      localStorage.removeItem(key);
+  }
 }
 function resetWater() {
   for (let c of cards)
-    if (c.k === "water" && c.date !== today()) {
+    if (kind(c.k) === "water" && c.date !== today()) {
       c.cups = 0;
       c.date = today();
     }

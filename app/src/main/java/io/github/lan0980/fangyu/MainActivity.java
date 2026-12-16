@@ -20,7 +20,7 @@ public final class MainActivity extends Activity {
     private static final int OPEN = 10, SAVE = 11;
     private final ExecutorService workers = Executors.newFixedThreadPool(3);
     private WebView web;
-    private ValueCallback<Uri[]> chooser;
+    private boolean exportArchive;
     private String exportBody;
 
     @Override public void onCreate(Bundle state) {
@@ -63,17 +63,6 @@ public final class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", null);
             }
         });
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                if (chooser != null) chooser.onReceiveValue(null);
-                chooser = cb;
-                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*");
-                try { startActivityForResult(pick, OPEN); }
-                catch (RuntimeException e) { chooser = null; cb.onReceiveValue(null); }
-                return true;
-            }
-        });
         web.addJavascriptInterface(new Bridge(), "Fangyu");
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -87,12 +76,64 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
-        @JavascriptInterface public void saveModule(String json) {
+        @JavascriptInterface public void readDevice(int id, String modules) {
+            workers.execute(() -> {
+                JSONObject snapshot = DeviceSnapshot.read(getApplicationContext(), modules);
+                String js = "window.receiveDevice(" + id + "," + JSONObject.quote(snapshot.toString()) + ")";
+                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js, null); });
+            });
+        }
+
+        private final android.util.AtomicFile state = new android.util.AtomicFile(
+            new File(getFilesDir(), "workspace.json"));
+
+        @JavascriptInterface public synchronized String loadWorkspace() {
+            try { return new String(state.readFully(), StandardCharsets.UTF_8); }
+            catch (FileNotFoundException e) { return state.getBaseFile().exists() ? "!" : null; }
+            catch (IOException e) { return "!"; }
+        }
+
+        @JavascriptInterface public synchronized boolean saveWorkspace(String json) {
+            if (json == null || json.length() > 4000000) return false;
+            FileOutputStream out = null;
+            try {
+                out = state.startWrite();
+                out.write(json.getBytes(StandardCharsets.UTF_8));
+                state.finishWrite(out);
+                return true;
+            } catch (IOException e) {
+                if (out != null) state.failWrite(out);
+                return false;
+            }
+        }
+
+        @JavascriptInterface public void openModule() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                try { startActivityForResult(intent, OPEN); }
+                catch (RuntimeException e) { note("无法打开文件选择器"); }
+            });
+        }
+
+        @JavascriptInterface public void openRelease(String version) {
+            if (version == null || !version.matches("v[0-9]{1,5}([.][0-9]{1,5}){1,2}")) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                        "https://github.com/lan0980/Fangyu/releases/tag/" + version)));
+                } catch (RuntimeException e) { note("请使用浏览器打开 GitHub 发布页"); }
+            });
+        }
+
+        @JavascriptInterface public void saveModule(String json, boolean archive) {
             if (json == null || json.length() > 16384) return;
             runOnUiThread(() -> {
                 exportBody = json;
+                exportArchive = archive;
                 Intent doc = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, "fangyu-module.json");
+                    .setType(archive ? "application/zip" : "application/json")
+                    .putExtra(Intent.EXTRA_TITLE, archive ? "fangyu-module.zip" : "fangyu-module.json");
                 try { startActivityForResult(doc, SAVE); }
                 catch (RuntimeException e) { note("无法打开文件选择器"); }
             });
@@ -108,6 +149,7 @@ public final class MainActivity extends Activity {
                     if (!"https".equals(u.getProtocol()) || u.getUserInfo() != null) throw new IOException();
                     conn = (HttpsURLConnection) u.openConnection();
                     conn.setInstanceFollowRedirects(false);
+                    conn.setRequestProperty("User-Agent", "Fangyu-Android/2.0");
                     conn.setConnectTimeout(7000);
                     conn.setReadTimeout(9000);
                     conn.setRequestProperty("Accept", "application/json");
@@ -136,18 +178,25 @@ public final class MainActivity extends Activity {
         super.onActivityResult(code, result, data);
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         if (uri != null && !"content".equals(uri.getScheme())) uri = null;
-        if (code == OPEN && chooser != null) {
-            chooser.onReceiveValue(uri == null ? null : new Uri[]{uri});
-            chooser = null;
+        if (code == OPEN && uri != null) {
+            final Uri source = uri;
+            workers.execute(() -> {
+                String json = "null";
+                try (InputStream in = getContentResolver().openInputStream(source)) {
+                    json = JSONObject.quote(ModuleFile.decode(in));
+                } catch (IOException | RuntimeException ignored) { }
+                String script = "window.receiveModule(" + json + ")";
+                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(script, null); });
+            });
         } else if (code == SAVE && uri != null && exportBody != null) {
             final Uri destination = uri;
             final String json = exportBody;
+            final boolean archive = exportArchive;
             exportBody = null;
             workers.execute(() -> {
                 try (OutputStream out = getContentResolver().openOutputStream(destination, "wt")) {
                     if (out == null) throw new IOException();
-                    out.write(json.getBytes(StandardCharsets.UTF_8));
-                    out.flush();
+                    ModuleFile.encode(out, json, archive);
                 } catch (Exception e) { note("导出失败"); return; }
                 note("模块文件已保存");
             });

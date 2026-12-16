@@ -4,7 +4,8 @@ function item(k, manage = false) {
   return `<div class="item">${B("about:" + k, icon(k) + `<div style="min-width:0"><strong>${esc(a[0])}</strong><small>${manage ? (off.has(k) ? "已停用" : cards.filter((c) => c.k === k).length + " 张卡片 · " + (a[5] ? "自行创建" : "模块库")) : a[1]}</small></div>`, "row")}${B((manage ? "about:" : has ? "add:" : "install:") + k, manage ? I("arrow", 17) : has ? "添加" : "安装", manage ? "round muted" : "pill", "" + (manage ? "管理" : has ? "添加" : "安装") + a[0])}</div>`;
 }
 function search() {
-  let s = $("#query").value;
+  let s = $("#query").value.trim();
+  $(".hero").hidden = !!s || filter !== "全部";
   $("#results").innerHTML =
     Object.keys(catalog)
       .filter(
@@ -18,72 +19,13 @@ function search() {
     '<p style="padding:22px 0" class="muted">暂时没有匹配的模块</p>';
 }
 
-const presets = {
-  day: { title: "项目上线", type: "day", days: 18 },
-  timer: { title: "午间阅读", type: "timer", minutes: 15 },
-  todo: {
-    title: "出门前",
-    type: "todo",
-    tasks: ["带上钥匙", "检查窗户", "带上雨伞"],
-  },
-};
-let imported = false;
-function create() {
-  let type = draft.type;
-  let form =
-    mode === 2
-      ? `<h3>导入本地模块</h3><p class="sub">选择方屿 JSON 配置，支持纪念日、专注计时、清单。只加载数据，文件上限 16 KB。</p>${B("file", I("import") + "选择文件", "btn full blue")}${B("download", imported ? "再次导出" : "下载示例文件", "tiny")}`
-      : mode === 1
-        ? `<div class="between"><h3 class="row">${I("code", 18)}编辑模块定义</h3><span class="tag">JSON</span></div><textarea id="draft" aria-label="模块配置" style="margin-top:14px;height:150px;font:14px/1.6 Consolas,monospace">${esc(JSON.stringify(draft, null, 2))}</textarea>`
-        : `<label>模块类型<select id="type" class="field">${Object.keys(
-            templates,
-          )
-            .map(
-              (k) =>
-                `<option value="${k}" ${k === type ? "selected" : ""}>${catalog[k][0]}</option>`,
-            )
-            .join(
-              "",
-            )}</select></label><label>模块名称<input class="field" maxlength="16" id="title" value="${esc(draft.title)}"></label>
- ${type === "todo" ? `<label>任务（每行一项）<textarea class="field" id="value" rows="3">${esc(draft.tasks.join("\n"))}</textarea></label>` : `<label>${type === "timer" ? "计时分钟数" : "距离目标的天数"}<input type="number" class="field" inputmode="numeric" id="value" value="${draft[templates[type]]}"></label>`}`;
-  const preview = draw(instance(type, 0, null, draft));
-  return (
-    `<div class="switch">${["模板创建", "手写配置", "本地导入"].map((s, i) => B("mode:" + i, s, i === mode ? "on" : "")).join("")}</div><div class="panel">${form}${mode === 2 ? "" : `<div class="between">${B("example", "换个示例", "link")}${B("preview", I("check", 17) + "检查并预览", "btn blue")}</div>`}</div>` +
-    (mode === 2 && !imported
-      ? ""
-      : `<div class="between group"><h2>卡片预览</h2><small>${catalog[type][0]}</small></div><div class="preview" inert>${preview}</div><p class="row sub">${I("check", 16)}仅本地运行，无需联网</p>${B("save", I("plus", 18) + "保存模块并添加到桌面", "btn full blue")}${mode === 2 ? "" : B("download", "导出模块文件", "tiny")}`)
-  );
-}
-function parse() {
-  if (mode === 2) return draft;
-  if (mode === 1) return validate(JSON.parse($("#draft").value));
-  let type = $("#type").value,
-    val = $("#value").value.trim();
-  return validate({
-    title: $("#title").value,
-    type,
-    [templates[type]]:
-      type === "todo" ? val.split("\n") : val ? Number(val) : null,
-  });
-}
-function download(def) {
-  const data = JSON.stringify(def, null, 2);
-  if (window.Fangyu) return window.Fangyu.saveModule(data);
-  const l = document.createElement("a");
-  l.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-  l.download = "fangyu-" + def.type + ".json";
-  l.click();
-  setTimeout(() => URL.revokeObjectURL(l.href), 1000);
-}
 const tabs = { home: "桌面", store: "模块库", make: "创作", manage: "管理" };
 function paint(reset = false) {
   let pos = reset ? 0 : page.scrollTop;
   closeSheet();
   resetWater();
   persist();
-  $("nav").innerHTML = Object.keys(tabs)
-    .map((k) => B("tab:" + k, I(k, 23) + tabs[k], k === tab ? "on" : ""))
-    .join("");
+  syncDock();
   let visible = cards.filter((c) => !off.has(c.k)),
     title = {
       home: "我的桌面",
@@ -98,16 +40,16 @@ function paint(reset = false) {
         : R("edit", "edit", "编辑桌面") + R("pick", "plus", "添加卡片", true)
       : tab === "store"
         ? B("mode:2", I("import", 16) + " 导入", "pill")
-        : R("info", "info", "关于方屿");
+        : R("info", "settings", "设置");
   page.innerHTML =
-    `<header><h1>${title}</h1><div class="row">${actions}</div></header>` +
+    `<header><div><h1>${title}</h1><small>${{ home: md(), store: "20 个内置模块 · 3 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　2.0" }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
       ? `<div class="desk">${visible.map(draw).join("")}</div>${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
-        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块" id="query"></div>${B("about:planet", space + `<span class="tag">精选模块</span><h2>星轨</h2><p>把今晚的星空带到桌面</p><div class="row" style="margin-top:15px;font-size:12px">查看模块 ${I("arrow", 14)}</div>`, "hero")}<div class="filters">${["全部", "效率", "生活", "设备"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div><div class="list" id="results"></div>`
+        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块" id="query"></div>${deviceBanner()}<div class="filters">${["全部", "效率", "生活", "设备"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div><div class="list" id="results"></div>`
         : tab === "make"
           ? create()
-          : `<div class="panel"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div><div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览模块库", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
+          : `<div class="panel manage"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div>${settingsLinks()}<div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览模块库", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
   if (tab === "store") {
     $("#query").oninput = search;
     search();
@@ -115,9 +57,10 @@ function paint(reset = false) {
   if (storageError)
     page.insertAdjacentHTML(
       "afterbegin",
-      '<p class="error">本机存储空间不足，修改未保存</p>',
+      '<p class="error">本次修改未保存，请检查本机存储空间</p>',
     );
   page.scrollTop = pos;
+  pollDevice();
 }
 function about(k, install = false) {
   let a = catalog[k],
@@ -127,7 +70,7 @@ function about(k, install = false) {
     install ? "安装确认" : "模块详情",
     `<div class="panel"><div class="row">${icon(k)}<div><h2>${esc(a[0])}</h2><small>${a[5] ? "个人创作" : "内置模块"} · v1.0 · ${has ? (off.has(k) ? "已停用" : "已启用") : "未安装"}</small></div></div><p>${a[1]}</p><h3>数据使用</h3><p>${a[4]}。</p></div>` +
       (has
-        ? `<p>桌面实例共 ${n} 张。停用会保留这些卡片及其配置。</p>${a[5] ? B("export:" + k, "导出模块定义", "btn full") : ""}${off.has(k) ? "" : B("add:" + k, "添加一张新卡片", "btn full blue")}<div class="grid2 gap">${B("switch:" + k, off.has(k) ? "启用模块" : "停用模块")}${B("uninstall:" + k, "卸载模块", "btn red")}</div>`
+        ? `<p>桌面实例共 ${n} 张。停用会保留这些卡片及其配置。</p>${a[5] ? B("copy:" + k, "以此为模板编辑副本", "btn full") + `<div class="grid2 gap">${B("export:" + k, "导出 JSON")}${B("zip:" + k, "导出 ZIP")}</div>` : ""}${off.has(k) ? "" : B("add:" + k, "添加一张新卡片", "btn full blue")}<div class="grid2 gap">${B("switch:" + k, off.has(k) ? "启用模块" : "停用模块")}${B("uninstall:" + k, "卸载模块", "btn red")}</div>`
         : install
           ? B("confirm:" + k, "安装并添加到桌面", "btn full blue") +
             B("only:" + k, "仅安装模块", "tiny")
@@ -155,6 +98,7 @@ function go(k) {
 let lastDay = today(),
   needsPaint = false;
 function tick() {
+  liveExtra();
   if (lastDay !== today()) {
     lastDay = today();
     resetWater();
@@ -183,12 +127,6 @@ function tick() {
     if (c) e.textContent = timer(c);
   });
 }
-document.addEventListener("change", (e) => {
-  if (e.target.id === "type") {
-    draft = presets[e.target.value];
-    paint();
-  }
-});
 document.addEventListener("click", (e) => {
   let b = e.target.closest("[data-act]");
   if (e.target.closest(".preview")) return;
@@ -205,6 +143,10 @@ document.addEventListener("click", (e) => {
       case "close":
         return closeSheet();
       case "tab":
+        if (x === tab && !dialog) {
+          page.scrollTop = 0;
+          return;
+        }
         return go(x);
       case "filter":
         filter = x;
@@ -212,7 +154,11 @@ document.addEventListener("click", (e) => {
         paint();
         $("#query").value = q;
         return search();
+      case "deviceHub":
+        filter = "设备";
+        return paint(true);
       case "mode":
+        if (tab === "make" && mode !== 2 && +x !== 2) draft = parse();
         if (+x === 2) imported = false;
         mode = +x;
         return go("make");
@@ -243,9 +189,12 @@ document.addEventListener("click", (e) => {
         else {
           off.add(x);
           for (let v of cards)
-            if (v.k === x && v.until) {
-              v.sec = remain(v);
-              v.until = 0;
+            if (v.k === x) {
+              if (v.until) {
+                v.sec = remain(v);
+                v.until = 0;
+              }
+              if (v.start) toggleWatch(v);
             }
         }
         paint();
@@ -380,20 +329,75 @@ document.addEventListener("click", (e) => {
         resetWater();
         c.cups = Math.max(0, c.cups - 1);
         break;
-      case "example":
-        draft =
-          presets[{ day: "timer", timer: "todo", todo: "day" }[draft.type]];
+      case "refreshDevice":
+        pollDevice(true);
+        return toast("正在读取设备状态");
+      case "month":
+        return details(c, +y);
+      case "event": {
+        let s = $("#event").value.trim();
+        if (s) c.entries[y] = s;
+        else delete c.entries[y];
         return paint();
+      }
+      case "watch":
+        toggleWatch(c);
+        break;
+      case "lap":
+        if (!c.start || c.laps.length >= 100)
+          return toast("请先开始计时，最多记录 100 圈");
+        c.laps.push(elapsed(c));
+        break;
+      case "clearWatch":
+        c.start = c.elapsed = 0;
+        c.laps = [];
+        break;
+      case "mark":
+        c.history = c.history.includes(today())
+          ? c.history.filter((d) => d !== today())
+          : [...c.history, today()];
+        break;
+      case "plus":
+      case "minus": {
+        const n = c.count + (a === "plus" ? 1 : -1) * c.step;
+        if (Math.abs(n) > 999999) return toast("最多六位整数");
+        c.count = n;
+        break;
+      }
+      case "apply":
+        applyExtra(c);
+        return paint();
+      case "preset":
+        draft = presets[x];
+        return paint();
+      case "example":
+        draft = presets[draft.type];
+        return paint();
+      case "revise":
+        mode = 0;
+        return go("make");
+      case "copy":
+        draft = catalog[x][5];
+        mode = 0;
+        return go("make");
       case "preview":
         draft = parse();
         paint();
+        $(".preview").scrollIntoView({ block: "center" });
         return toast("预览已更新");
       case "file":
-        return $("#file").click();
+        return window.Fangyu?.openModule
+          ? window.Fangyu.openModule()
+          : $("#file").click();
+      case "archive":
       case "download":
-        return download(mode === 2 && !imported ? presets.day : parse());
+        return download(
+          mode === 2 && !imported ? presets.day : parse(),
+          a === "archive",
+        );
       case "export":
-        return download(catalog[x][5]);
+      case "zip":
+        return download(catalog[x][5], a === "zip");
       case "save": {
         draft = parse();
         let k = "user" + ++seq;
@@ -402,14 +406,22 @@ document.addEventListener("click", (e) => {
         add(k);
         imported = false;
         go("home");
-        return toast("已创建独立模块并添加到桌面");
+        return toast(
+          storageError
+            ? "保存失败，请检查存储空间"
+            : "已保存到本机并添加到桌面",
+        );
       }
       case "info":
-        return sheet(
-          "方屿 Fangyu · 0.1.0",
-          "<p>桌面上的每张卡片都有独立配置。模板和手写配置支持纪念日、专注计时和清单。</p><p>数据保存在本机。导出仅包含自建模块的初始定义，不包含使用记录。清除应用数据或卸载应用会丢失本机内容。</p><p>天气由 Open-Meteo 提供。服务器默认使用示例数据，需自行绑定只读地址。</p>" +
-            B("close", "知道了", "btn full blue"),
-        );
+        return settings();
+      case "notice":
+        return notice();
+      case "guide":
+        return guide();
+      case "update":
+        return checkVersion();
+      case "release":
+        return window.Fangyu?.openRelease(x);
     }
     paint();
     if (dialog && c) details(c);
@@ -421,25 +433,6 @@ document.addEventListener("click", (e) => {
     );
   }
 });
-$("#file").onchange = async (e) => {
-  let f = e.target.files[0];
-  if (!f) return;
-  imported = false;
-  try {
-    if (f.size > 16384) throw Error("文件不能超过 16 KB");
-    const def = validate(JSON.parse(await f.text()));
-    if (tab !== "make" || mode !== 2) return;
-    draft = def;
-    imported = true;
-    paint();
-    toast("文件已读取，请确认预览");
-  } catch {
-    paint();
-    toast("导入失败，请检查文件大小和模块格式");
-  } finally {
-    e.target.value = "";
-  }
-};
 window.goBack = () => {
   if ($(".sheet")) closeSheet();
   else if (edit || tab !== "home") go("home");
