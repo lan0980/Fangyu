@@ -1,0 +1,222 @@
+const catalog = {
+  planet: [
+    "星轨",
+    "估算今天的月相和照明度",
+    "生活",
+    "#7456d7",
+    "使用本地日期估算",
+  ],
+  water: [
+    "饮水记录",
+    "轻点一下，记录每一杯水",
+    "生活",
+    "#1689e3",
+    "仅在本机记录杯数",
+  ],
+  day: ["纪念日", "重要日期与倒计时", "效率", "#fa713b", "仅读取系统日期"],
+  server: [
+    "服务器监控",
+    "CPU、内存和上行速率",
+    "设备",
+    "#223859",
+    "手动读取你指定的 HTTPS 指标地址",
+  ],
+  timer: [
+    "专注计时",
+    "可暂停的专注倒计时",
+    "效率",
+    "#385bf4",
+    "使用本地计时器",
+  ],
+  cloud: [
+    "城市天气",
+    "不同城市的天气与温度",
+    "生活",
+    "#299ddc",
+    "按需向 Open-Meteo 发送所选城市的坐标",
+  ],
+  todo: [
+    "今日清单",
+    "记录和勾选今天的任务",
+    "效率",
+    "#bf8011",
+    "仅在本机保存清单",
+  ],
+  clock: [
+    "时钟与天气",
+    "时钟、日期与城市天气",
+    "生活",
+    "#4073d2",
+    "读取本机时钟，按需向 Open-Meteo 发送所选城市的坐标",
+  ],
+};
+
+const kind = (k) => catalog[k][5]?.type || k;
+let tab = "home",
+  filter = "全部",
+  edit = false,
+  mode = 0,
+  seq = 5,
+  installed = ["clock", "server", "timer", "todo"],
+  off = new Set(),
+  cards = [],
+  draft = { title: "项目上线", type: "day", days: 18 };
+const templates = { day: "days", timer: "minutes", todo: "tasks" };
+const date = () => new Date(),
+  pad = (n) => String(n).padStart(2, "0"),
+  hm = (d = date()) => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const today = (d = date()) =>
+  Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+function md(day = today()) {
+  let d = new Date(day * 86400000);
+  return (
+    d.getUTCMonth() +
+    1 +
+    "月" +
+    d.getUTCDate() +
+    "日  周" +
+    "日一二三四五六"[d.getUTCDay()]
+  );
+}
+function validate(v) {
+  if (
+    !v ||
+    !Object.prototype.hasOwnProperty.call(templates, v.type) ||
+    typeof v.type !== "string" ||
+    typeof v.title !== "string" ||
+    !v.title.trim() ||
+    v.title.trim().length > 16
+  )
+    throw Error("类型须为 day、timer 或 todo，标题限 1～16 字");
+  const { type } = v,
+    prop = templates[type],
+    value = v[prop];
+  if (Object.keys(v).some((k) => !["title", "type", prop].includes(k)))
+    throw Error("含有不支持的字段");
+  if (type === "day" && (!Number.isInteger(value) || value < 0 || value > 9999))
+    throw Error("天数应为 0～9999 的整数");
+  if (type === "timer" && (!Number.isInteger(value) || value < 1 || value > 99))
+    throw Error("计时应为 1～99 的整数分钟");
+  if (
+    type === "todo" &&
+    (!Array.isArray(value) ||
+      value.length > 20 ||
+      !value.length ||
+      value.some((t) => typeof t !== "string" || !t.trim() || t.length > 48))
+  )
+    throw Error("请填写 1～20 项任务，每项限 48 字");
+  return {
+    title: v.title.trim(),
+    type,
+    [prop]: type === "todo" ? value.map((t) => t.trim()) : value,
+  };
+}
+function register(k, raw) {
+  let def = validate(raw),
+    a = catalog[def.type];
+  catalog[k] = [def.title, "自建 · " + a[0], a[2], a[3], a[4], def];
+}
+function instance(k, id, name, def = catalog[k][5]) {
+  let c = { id, k, name: name || def?.title || catalog[k][0] };
+  switch (def?.type || k) {
+    case "timer":
+      c.duration = c.sec = (def?.minutes || 25) * 60;
+      c.until = 0;
+      break;
+    case "day":
+      c.target = today() + (def?.days ?? 30);
+      break;
+    case "todo":
+      c.tasks = def
+        ? [...def.tasks]
+        : ["整理设计稿", "检查服务器", "阅读 20 分钟"];
+      c.done = def ? [] : [0];
+      break;
+    case "water":
+      c.cups = 0;
+      c.date = today();
+      break;
+    case "clock":
+    case "cloud":
+      c.city = k === "cloud" ? "成都" : "重庆";
+      break;
+  }
+  return c;
+}
+function add(k, name, top = true) {
+  let c = instance(k, ++seq, name);
+  top ? cards.unshift(c) : cards.push(c);
+  return c;
+}
+const key = "fangyu.v1";
+let storageError = false;
+function persist() {
+  try {
+    let defs = {};
+    for (let k of installed) if (catalog[k][5]) defs[k] = catalog[k][5];
+    localStorage.setItem(
+      key,
+      JSON.stringify({ installed, off: [...off], seq, cards, defs }),
+    );
+    storageError = false;
+  } catch {
+    storageError = true;
+  }
+}
+function restore() {
+  const raw = localStorage.getItem(key);
+  if (raw === null) {
+    installed.forEach((k) =>
+      add(k, k === "server" ? "上海 · 云主机 01" : null, false),
+    );
+    return;
+  }
+  const saved = JSON.parse(raw);
+  for (let [k, def] of Object.entries(saved.defs)) {
+    if (!/^user[0-9]+$/.test(k)) throw Error();
+    register(k, def);
+  }
+  const types = new Set(saved.installed),
+    ids = new Set();
+  if (
+    !Number.isSafeInteger(saved.seq) ||
+    saved.seq < 0 ||
+    types.size !== saved.installed.length ||
+    saved.installed.some(
+      (k) => !Object.prototype.hasOwnProperty.call(catalog, k),
+    ) ||
+    saved.off.some((k) => !types.has(k))
+  )
+    throw Error();
+  for (let c of saved.cards) {
+    if (
+      !types.has(c.k) ||
+      !Number.isSafeInteger(c.id) ||
+      ids.has(c.id) ||
+      c.id > saved.seq ||
+      typeof c.name !== "string"
+    )
+      throw Error();
+    ids.add(c.id);
+  }
+  installed = saved.installed;
+  off = new Set(saved.off);
+  seq = saved.seq;
+  cards = saved.cards;
+}
+function resetWater() {
+  for (let c of cards)
+    if (c.k === "water" && c.date !== today()) {
+      c.cups = 0;
+      c.date = today();
+    }
+}
+function icon(k) {
+  let a = catalog[k];
+  return `<div class="icon" style="color:${a[3]};background:${a[3]}18">${I(kind(k), 24)}</div>`;
+}
+
+function countdown(c) {
+  const n = c.target - today();
+  return `${hills}<h3>${esc(c.name)}</h3><div><span class="n">${n === 0 ? "今天" : Math.abs(n)}</span> ${n === 0 ? "" : n > 0 ? "天后" : "天前"}</div><small>${new Date(c.target * 86400000).getUTCFullYear()} 年 ${md(c.target)}</small>`;
+}
