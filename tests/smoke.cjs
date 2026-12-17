@@ -53,7 +53,8 @@ const { chromium } = require("playwright"),
     await shot("store");
     await act("tab:make");
     await shot("create");
-    await act("tab:manage");
+    await act("tab:store");
+    await act("management");
     await shot("manage");
     await act("tab:home");
     assert.equal(await num(), 6);
@@ -78,12 +79,14 @@ const { chromium } = require("playwright"),
     assert.equal(await num(), 4);
     assert((await text()).includes("上海"));
     console.log("server OK");
-    await act("tab:manage");
+    await act("tab:store");
+    await act("management");
     await act("about:server");
     await act("switch:server");
     await act("tab:home");
     assert.equal(await num(), 3);
-    await act("tab:manage");
+    await act("tab:store");
+    await act("management");
     await act("about:server");
     await act("switch:server");
     await act("tab:home");
@@ -91,11 +94,13 @@ const { chromium } = require("playwright"),
     console.log("disable/recover OK");
     await act("tab:store");
     await act("filter:生活");
+    await p.fill("#query", "water");
     await act("install:water");
     await act("confirm:water");
     await act("cup:11");
     assert((await text()).includes("250"));
-    await act("tab:manage");
+    await act("tab:store");
+    await act("management");
     await act("about:water");
     await act("uninstall:water");
     await act("erase:water");
@@ -193,7 +198,8 @@ const { chromium } = require("playwright"),
     await act("play:" + t.id);
     await p.reload();
     assert((await card(t.id)).until > 0);
-    await act("tab:manage");
+    await act("tab:store");
+    await act("management");
     await act("about:" + t.k);
     await act("switch:" + t.k);
     assert.equal((await card(t.id)).until, 0);
@@ -248,7 +254,8 @@ const { chromium } = require("playwright"),
       "mock Android responses, URL validation, failed refresh keeps snapshot OK",
     );
     await act("tab:store");
-    await act("filter:全部");
+    await act("filter:推荐");
+    await p.fill("#query", "planet");
     await act("install:planet");
     await act("confirm:planet");
     await p
@@ -256,10 +263,12 @@ const { chromium } = require("playwright"),
       .getByText(/照明度/)
       .waitFor();
     await act("tab:store");
+    await p.fill("#query", "cloud");
     await act("install:cloud");
     await act("confirm:cloud");
     assert((await text()).includes("成都"));
     await act("tab:store");
+    await p.fill("#query", "day");
     await act("install:day");
     await act("confirm:day");
     let d = (await state()).cards[0];
@@ -269,6 +278,7 @@ const { chromium } = require("playwright"),
     await act("days:" + d.id);
     assert.equal((await card(d.id)).target, Date.UTC(2030, 1, 3) / 86400000);
     await act("tab:store");
+    await p.fill("#query", "water");
     await act("install:water");
     await act("confirm:water");
     let water = (await state()).cards[0];
@@ -286,17 +296,18 @@ const { chromium } = require("playwright"),
     await p.reload();
     const installCard = async (k) => {
       await act("tab:store");
+      await p.fill("#query", k);
       await act("install:" + k);
       await act("confirm:" + k);
       return (await state()).cards[0].id;
     };
     await act("tab:store");
-    assert.equal(await p.locator("#results .item").count(), 40);
+    assert.equal(await p.locator("#results .item").count(), 8);
     await act("filter:监控");
     assert.equal(await p.locator("#results .item").count(), 5);
     await act("filter:设备");
     assert.equal(await p.locator("#results .item").count(), 7);
-    await act("filter:全部");
+    await act("filter:推荐");
     let battery = await installCard("battery");
     assert((await text()).includes("请在安卓版查看"));
     await p.evaluate(() => {
@@ -404,7 +415,8 @@ const { chromium } = require("playwright"),
     let custom = (await state()).cards[0];
     await act("cup:" + custom.id);
 
-    await act("tab:manage");
+    await act("tab:store");
+    await act("management");
     await act("about:" + custom.k);
     await act("copy:" + custom.k);
     assert.equal(await p.locator("#title").inputValue(), "测试water");
@@ -495,8 +507,7 @@ const { chromium } = require("playwright"),
     await p.reload();
     assert.equal((await privateState()).cards[0].step, 12);
     console.log("template editor, migration and native file bridge OK");
-    await act("tab:manage");
-    await act("info");
+    await act("tab:settings");
     await act("guide");
     await act("close");
     await require("./updates.cjs")({ p, act, shot, privateState });
@@ -509,7 +520,7 @@ const { chromium } = require("playwright"),
     console.log("updates, notices, drag navigation OK");
     for (let w of [320, 360, 390, 412, 1250]) {
       await p.setViewportSize({ width: w, height: 800 });
-      for (let t of ["home", "store", "make", "manage"]) {
+      for (let t of ["home", "store", "make", "settings"]) {
         await act("tab:" + t);
         let extra = await p
           .locator("main")

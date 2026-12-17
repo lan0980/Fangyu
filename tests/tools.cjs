@@ -18,14 +18,14 @@ module.exports = async ({ p, act, shot }) => {
   await p.mouse.move(80, 790, { steps: 6 });
   await p.mouse.up();
   assert.equal(await p.locator("#page").evaluate((el) => el.scrollTop), pos);
-  await act("tab:manage");
+  await act("tab:settings");
   await act("appearance");
   await shot("appearance");
   await act("theme:light");
   await act("close");
   await p.reload();
   assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
-  await act("tab:manage");
+  await act("tab:settings");
   await act("appearance");
   await act("theme:system");
   await act("close");

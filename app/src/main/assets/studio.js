@@ -35,7 +35,7 @@ function create() {
     [label, hint] = guidance[type];
   let form;
   if (mode === 2)
-    form = `<div class="dropbox">${I("import", 32)}<h2>导入模块</h2><p>选择 JSON 或 ZIP。ZIP 根目录只放一个<br>module.json，解压后最大 16 KB。</p>${B("file", "选择文件", "btn full blue")}<div class="grid2">${B("download", "示例 JSON", "tiny")}${B("archive", "示例 ZIP", "tiny")}</div></div>`;
+    form = `<div class="dropbox">${I("import", 32)}<h2>导入模块</h2><p>选择 JSON 或 ZIP。ZIP 根目录只放一个<br>module.json，解压后最大 256 KB。</p>${B("file", "选择文件", "btn full blue")}<div class="grid2">${B("download", "示例 JSON", "tiny")}${B("archive", "示例 ZIP", "tiny")}</div></div>`;
   else {
     const picker = `<div class="choices">${Object.keys(presets)
       .map((k) =>
@@ -57,7 +57,7 @@ function create() {
     form +
     (mode === 2 && !imported
       ? ""
-      : `<div class="between group"><h2>卡片预览</h2><small id="previewTitle">${catalog[type][0]}</small></div><div class="preview" inert>${previewOf(draft)}</div><p id="feedback" class="sub">保存后可在「管理」中找到，原文件可以移走。</p>
+      : `<div class="between group"><h2>卡片预览</h2><small id="previewTitle">${catalog[type][0]}</small></div><div class="preview" inert>${previewOf(draft)}</div><p id="feedback" class="sub">保存后可在「工具箱 → 管理」中找到，原文件可以移走。</p>
  ${mode === 2 ? B("revise", "编辑导入内容", "btn full") : ""}
  ${B("save", I("plus", 18) + "保存模块并添加到桌面", "btn full blue")}
  <div class="grid2 gap">${B("download", "导出 JSON")}${B("archive", "导出 ZIP")}</div>`)
@@ -114,6 +114,7 @@ window.receiveModule = (raw) => {
   if (tab !== "make" || mode !== 2) return;
   imported = false;
   try {
+    if (typeof raw !== "string" || new TextEncoder().encode(raw).length > 256 * 1024) throw Error("配置不能超过 256 KB");
     draft = validate(JSON.parse(raw));
     imported = true;
     paint();
@@ -127,7 +128,7 @@ $("#file").onchange = async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   try {
-    window.receiveModule(f.size <= 16384 ? await f.text() : null);
+    window.receiveModule(f.size <= 256 * 1024 ? await f.text() : null);
   } finally {
     e.target.value = "";
   }

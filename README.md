@@ -4,24 +4,25 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 4](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.4)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 5](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.5)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 4 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.4/Fangyu-3.2-preview.4.apk)**　在「管理 → 检查更新 → 测试版」下载，旧版入口叫「预览版」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
+**[下载方屿 3.2 Beta 5 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.5/Fangyu-3.2-preview.5.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 4 测试版
+### 3.2 Beta 5 测试版
 
-- 习惯打卡支持在一张卡片里添加多项习惯，分别设置目标、记录进度。桌面上下滑动或点页码即可切换，数码账本也支持翻页。
-- 管理页优先展示已有卡片的模块，收起暂无卡片的模块，给底部导航留出空间。日期选择器和创作预览适配深色模式。
-- 下载耗时支持 MB 和 GB。手填速度可离线估算，点「测速并填入」会从 Cloudflare 下载约 1 MB 数据，实际耗时还受下载源影响。
+- 习惯打卡、数码账本和服务器翻页时会滑入并高亮，支持减少动态效果。桌面滚动时顶部渐隐。
+- 下载耗时只需输入文件大小，点「开始测速」实时显示均速和预计耗时。MB 和 GB 在页面内切换。每次从 Cloudflare 最多下载约 8 MB，实际用时受下载源影响。
+- 工具箱默认推荐常用模块，优先显示桌面已有模块。搜索覆盖所有分类。模块管理移入工具箱，第四栏改为设置，集中显示版本、更新、使用说明、隐私和免责声明。
+- 文件导入支持最大 256 KiB 的 JSON，ZIP 最大 260 KiB，只接受根目录中的一个 module.json。暂不加载动画或其他外部资源。
 - 网络状态按系统提供的信息显示 Wi-Fi 代际、移动运营商和 VPN 状态。点「显示 Wi-Fi 名称」才申请前台精确位置权限。拒绝后仍可测速。
 
 <p>
-<img src="docs/beta4-manage.png" width="23%" alt="模块管理">
-<img src="docs/beta4-habits.png" width="23%" alt="多项习惯">
-<img src="docs/beta4-calendar.png" width="23%" alt="深色日期选择">
-<img src="docs/beta4-speed.png" width="23%" alt="下载耗时，使用模拟网络数据">
+<img src="docs/beta5-manage.png" width="23%" alt="模块管理">
+<img src="docs/beta5-habits.png" width="23%" alt="多项习惯">
+<img src="docs/beta5-settings.png" width="23%" alt="设置">
+<img src="docs/beta5-speed.png" width="23%" alt="下载耗时，使用模拟网络数据">
 </p>
 
 截图中的网络和测速结果为模拟数据。
@@ -171,7 +172,7 @@
 
 - **手动编辑**　选择基础功能，按字段提示填写，预览会同步变化。
 - **代码编辑**　修改 JSON 配置，可以在表单和代码间切换。只接受下表定义的字段，不执行脚本。
-- **文件导入**　通过系统文件选择器导入 UTF-8 JSON，或导入根目录只有 `module.json` 的 ZIP。整个文件上限 64 KiB，解压后的 JSON 上限 16 KiB。试试 [示例 ZIP](https://github.com/lan0980/Fangyu/raw/refs/heads/main/examples/timer.zip)。导入后可编辑，**确认保存**才会加入应用。
+- **文件导入**　通过系统文件选择器导入 UTF-8 JSON，或导入根目录只有 `module.json` 的 ZIP。Beta 5 整个文件上限 260 KiB，JSON 上限 256 KiB（3.1 分别为 64 和 16 KiB）。试试 [示例 ZIP](https://github.com/lan0980/Fangyu/raw/refs/heads/main/examples/timer.zip)。导入后可编辑，**确认保存**才会加入应用。
 
 每个定义包含 `title`、`type` 和一个模板参数。名称为 1～16 个字符。
 

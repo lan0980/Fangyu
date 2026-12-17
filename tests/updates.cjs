@@ -110,7 +110,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   assert.equal(await download.count(), 0);
   assert.equal((await privateState()).updateChannel, "stable");
   await p.reload();
-  await act("tab:manage");
+  await act("tab:settings");
   await set(release("v3.2-preview.20"));
   await act("update");
   assert.equal(
@@ -200,7 +200,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
     await p.evaluate(() => updatePrefs.enabled || updatePrefs.beta),
     false,
   );
-  await act("tab:manage");
+  await act("tab:settings");
   console.log(
     "Automatic interval, stable priority, beta consent, opt-out and persistence OK",
   );

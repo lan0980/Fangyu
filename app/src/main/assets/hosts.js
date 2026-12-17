@@ -79,16 +79,7 @@ function flipHost(c, dir) {
   persist();
   const card = page.querySelector(`[data-card="${c.id}"] .deck`);
   if (!card) return;
-  card.innerHTML = serverDeck(c);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    for (const child of card.querySelectorAll(".between,.metrics"))
-      child.animate?.(
-        [
-          { transform: `translateY(${dir * 24}px)`, opacity: 0.18 },
-          { transform: "none", opacity: 1 },
-        ],
-        { duration: 220, easing: "ease-out" },
-      );
+  transitionEntry(card, serverDeck(c), dir);
 }
 let swipe;
 page.addEventListener("pointerdown", (e) => {

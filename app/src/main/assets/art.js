@@ -83,9 +83,11 @@ const sheetIcons = {
   添加设备: "plus",
 };
 function sheet(title, body, symbol = sheetIcons[title] || "info") {
+  cancelSpeed();
   overlay.innerHTML = `<section class="sheet"><div role="dialog" aria-label="${title}"><div class="between sheetTitle"><span class="sheetMark">${I(symbol, 20)}</span><h2>${title}</h2>${R("close", "close", "关闭")}</div>${body}</div></section>`;
 }
 function closeSheet() {
+  cancelSpeed();
   $("#calendar")?.close();
   overlay.innerHTML = "";
 }

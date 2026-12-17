@@ -6,7 +6,7 @@ import java.util.zip.*;
 
 /** A portable module contains exactly one UTF-8 JSON document. Never extract user paths. */
 public final class ModuleFile {
-    private static final int LIMIT = 16384;
+    static final int LIMIT = 256 * 1024;
 
     private static byte[] read(InputStream in, int limit) throws IOException {
         if (in == null) throw new IOException();
@@ -21,7 +21,7 @@ public final class ModuleFile {
     }
 
     public static String decode(InputStream input) throws IOException {
-        byte[] bytes = read(input, 65536);
+        byte[] bytes = read(input, LIMIT + 4096);
         if (bytes.length >= 2 && bytes[0] == 'P' && bytes[1] == 'K') {
             try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
                 ZipEntry entry = zip.getNextEntry();

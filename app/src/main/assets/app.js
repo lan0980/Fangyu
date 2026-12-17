@@ -3,18 +3,24 @@ function item(k, manage = false) {
     has = installed.includes(k);
   return `<div class="item">${B((!manage && tab === "store" && toolCatalog[k] ? "tryTool:" : "about:") + k, icon(k) + `<div style="min-width:0"><strong>${esc(a[0])}</strong><small>${manage ? (off.has(k) ? "已停用" : cards.filter((c) => c.k === k).length + " 张卡片 · " + (a[5] ? "自行创建" : "工具箱")) : a[1]}</small></div>`, "row")}${B((manage ? "about:" : has ? "add:" : "install:") + k, manage ? I("arrow", 17) : has ? "添加" : "安装", manage ? "round muted" : "pill", "" + (manage ? "管理" : has ? "添加" : "安装") + a[0])}</div>`;
 }
-let query = "";
+let query = "", managing = false;
+function fadePage() {
+  page.style.setProperty("--fade", Math.min(Math.max(page.scrollTop,0),44)+"px");
+}
+page.addEventListener("scroll",fadePage,{passive:true});
 function search() {
   query = $("#query").value;
   let s = query.trim().toLowerCase();
   $("#clearQuery").hidden = !query;
-  $(".hero").hidden = !!s || filter !== "全部";
+  const daily = ["cloud","todo","timer","habit","water","downloadtime","convert","day"];
+  const rank = k => cards.filter(c => c.k === k && !off.has(k)).length * 10 + daily.slice().reverse().indexOf(k) + 1;
+  const keys = Object.keys(catalog).filter(k => !catalog[k][5]);
   $("#results").innerHTML =
-    Object.keys(catalog)
+    (!s && filter === "推荐" ? keys.sort((x,y)=>rank(y)-rank(x)).slice(0,8) : keys)
       .filter(
         (k) =>
           !catalog[k][5] &&
-          (filter === "全部" || filter === catalog[k][2]) &&
+          (filter === "推荐" || filter === catalog[k][2]) &&
           [...catalog[k].slice(0, 2), toolCatalog[k]?.[3] || "", k]
             .join(" ")
             .toLowerCase()
@@ -23,11 +29,11 @@ function search() {
       .map((k) => item(k))
       .join("") ||
     '<div class="noMatch">当前分类没有匹配的模块' +
-      B("clearSearch", "显示全部模块", "btn full") +
+      B("clearSearch", "返回推荐", "btn full") +
       "</div>";
 }
 
-const tabs = { home: "桌面", store: "工具箱", make: "创作", manage: "管理" };
+const tabs = { home: "桌面", store: "工具箱", make: "创作", settings: "设置" };
 function paint(reset = false) {
   if (lifting() && tab === "home") return persist();
   let pos = reset ? 0 : page.scrollTop;
@@ -43,9 +49,9 @@ function paint(reset = false) {
   let visible = cards.filter((c) => !off.has(c.k)),
     title = {
       home: esc(deskStyle.title),
-      store: "工具箱",
+      store: managing ? "模块管理" : "工具箱",
       make: "创建模块",
-      manage: "模块管理",
+      settings: "设置",
     }[tab];
   let actions =
     tab === "home"
@@ -53,23 +59,23 @@ function paint(reset = false) {
         ? R("design", "palette", "自定义桌面") + B("edit", "完成", "pill blue")
         : R("edit", "edit", "编辑桌面") + R("pick", "plus", "添加卡片", true)
       : tab === "store"
-        ? B("mode:2", I("import", 16) + " 导入", "pill")
-        : R("info", "settings", "设置");
-  page.classList.toggle("managing", tab === "manage");
+        ? B("management", managing ? "返回工具箱" : I("manage",17)+" 管理","pill")
+        : tab === "settings" ? "" : R("info","settings","设置");
+  page.classList.toggle("managing", tab === "store" && managing);
   page.innerHTML =
-    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "两侧滑动 · 拉边调宽" : md(), store: Object.values(catalog).filter((a) => !a[5]).length + " 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "两侧滑动 · 拉边调宽" : md(), store: managing ? "启用、停用与卸载" : Object.values(catalog).filter((a) => !a[5]).length + " 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", settings: "方屿 · 偏好与帮助" }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
       ? `${desktop(visible)}${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
-        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块、用途或单位" aria-label="搜索模块" id="query"><button id="clearQuery" data-act="clearQuery" aria-label="清空搜索">${I("close", 18)}</button></div>${toolBanner()}<div class="filters">${["全部", "工具", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div>${filter === "工具" ? '<p class="toolHint">点名称直接使用，点安装添加卡片。</p>' : ""}<div class="list" id="results"></div>`
+        ? managing ? managementPage() : `<div class="search row">${I("search", 20)}<input placeholder="搜索模块、用途或单位" aria-label="搜索模块" id="query"><button id="clearQuery" data-act="clearQuery" aria-label="清空搜索">${I("close", 18)}</button></div><div class="filters">${["推荐", "工具", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div>${filter === "工具" ? '<p class="toolHint">点名称直接使用，点安装添加卡片。</p>' : ""}<div class="list" id="results"></div>`
         : tab === "make"
           ? create()
-          : managementPage());
+          : settingsPage());
   if (entering) {
     page.querySelector(".desk").classList.add("entering");
     if (!wasMoving) page.querySelector("header").classList.add("entering");
   }
-  if (tab === "store") {
+  if (tab === "store" && !managing) {
     $("#query").value = query;
     $("#query").oninput = search;
     search();
@@ -80,6 +86,7 @@ function paint(reset = false) {
       '<p class="error">本次修改未保存，请检查本机存储空间</p>',
     );
   page.scrollTop = pos;
+  fadePage();
   observeRails();
   if (tab === "home" && addedId != null) {
     showTile(addedId);
@@ -118,6 +125,7 @@ function addForm(k) {
 }
 
 function go(k) {
+  managing=false;
   endCard(false);
   const changed = tab !== k;
   tab = k;
@@ -186,8 +194,9 @@ document.addEventListener("click", (e) => {
     switch (a) {
       case "close":
         return closeSheet();
+      case "management": managing = !managing; return paint(true);
       case "tab":
-        if (x === tab && !dialog) {
+        if (x === tab && !dialog && !managing) {
           page.scrollTop = 0;
           return;
         }
@@ -197,7 +206,7 @@ document.addEventListener("click", (e) => {
         return paint(true);
       case "clearSearch":
         query = "";
-        filter = "全部";
+        filter = "推荐";
         return paint(true);
       case "clearQuery":
         $("#query").value = "";
@@ -438,9 +447,15 @@ document.addEventListener("click", (e) => {
       }
       case "nextEntry":
         return flipEntry(c, 1);
-      case "chooseHabit":
+      case "chooseHabit": {
+        const dir = Math.sign(+y - (c.habitIndex || 0));
+        if (!dir) return;
         c.habitIndex = +y;
-        break;
+        paint();
+        details(c);
+        $(".habitTabs .blue")?.scrollIntoView({block:"nearest",inline:"center"});
+        return enterEntry($(".habitPanel"), dir);
+      }
       case "newHabit":
         return habitEditor(c, true);
       case "editHabit":
@@ -519,7 +534,9 @@ document.addEventListener("click", (e) => {
         return changeTheme(x);
       case "tryTool":
         return openTool(x);
-      case "info":
+      case "info": return go("settings");
+      case "disclaimer": return sheet("免责声明","<p>天气、网络测速、监控与费用估算仅供参考，实际结果以服务商或设备为准。测试版可能造成数据丢失，请备份重要记录。</p>", "book");
+      case "privacy":
         return settings();
       case "notice":
         return notice();
@@ -554,6 +571,7 @@ window.goBack = () => {
     return true;
   }
   if ($(".sheet")) closeSheet();
+  else if(managing) go("store");
   else if (edit || tab !== "home") go("home");
   else return false;
   return true;

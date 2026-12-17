@@ -31,14 +31,14 @@ public final class ModuleFileTest {
             if (!decode(out.toByteArray()).equals(timer)) throw new AssertionError();
         }
         if (!timer.equals(decode(Files.readAllBytes(Path.of("examples/timer.zip"))))) throw new AssertionError();
-        reject(new byte[65537]);
-        reject(new byte[16385]);
+        reject(new byte[266241]);
+        reject(new byte[262145]);
         reject(new byte[]{(byte) 0xff});
         reject(archive(1, "../module.json"));
         reject(archive(1, "module.json", "extra.json"));
         reject(archive(0));
-        reject(archive(16385, "module.json"));
-        if (decode(archive(16384,"module.json")).length()!=16384) throw new AssertionError();
+        reject(archive(262145, "module.json"));
+        if (decode(archive(262144,"module.json")).length()!=262144) throw new AssertionError();
         System.out.println("PASS Android module file round trips, example ZIP, limits and invalid files");
     }
 }

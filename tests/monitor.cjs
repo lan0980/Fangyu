@@ -73,6 +73,7 @@ module.exports = async ({ p, act, shot }) => {
     "format",
   ]);
   await act("tab:store");
+  await p.fill("#query", "health");
   await act("install:health");
   await act("confirm:health");
   const [{ id }] = await read();

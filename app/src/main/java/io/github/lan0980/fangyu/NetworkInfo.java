@@ -79,16 +79,21 @@ final class NetworkInfo {
     }
 
     // A single fixed HTTPS object. Never follow a portal, bypass the VPN or use a user URL.
-    static double sample(Context context) throws IOException {
+    interface Observer {
+        boolean active();
+        void progress(double speed, long elapsedMs);
+    }
+
+    static double sample(Context context, Observer observer) throws IOException {
         ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
         Network before = cm.getActiveNetwork();
         if (before == null) return 0;
-        final int size = 1_000_000;
+        final int size = 8_000_000;
         HttpsURLConnection conn = (HttpsURLConnection) new URL(
             "https://speed.cloudflare.com/__down?bytes=" + size).openConnection();
         try {
             conn.setConnectTimeout(6000);
-            conn.setReadTimeout(6000);
+            conn.setReadTimeout(4000);
             conn.setInstanceFollowRedirects(false);
             conn.setUseCaches(false);
             conn.setRequestProperty("Accept-Encoding", "identity");
@@ -97,15 +102,22 @@ final class NetworkInfo {
                 !"application/octet-stream".equalsIgnoreCase(conn.getContentType())) return 0;
             try (InputStream stream = conn.getInputStream()) {
                 byte[] buffer = new byte[16384];
-                long start = SystemClock.elapsedRealtimeNanos();
+                long start = SystemClock.elapsedRealtimeNanos(), previous = start;
                 int bytes = 0;
-                while (bytes < size) {
+                while (bytes < size && observer.active()) {
                     int n = stream.read(buffer, 0, Math.min(size - bytes, buffer.length));
-                    if (n <= 0 || SystemClock.elapsedRealtimeNanos() - start > 20_000_000_000L) return 0;
+                    if (n <= 0) return 0;
                     bytes += n;
+                    long now = SystemClock.elapsedRealtimeNanos();
+                    if (now - previous >= 150_000_000L) {
+                        if (!before.equals(cm.getActiveNetwork())) return 0;
+                        observer.progress(bytes * 8000.0 / (now - start), (now - start) / 1_000_000L);
+                        previous = now;
+                    }
+                    if (now - start >= 4_000_000_000L) break;
                 }
                 long elapsed = SystemClock.elapsedRealtimeNanos() - start;
-                if (elapsed <= 0 || !before.equals(cm.getActiveNetwork())) return 0;
+                if (!observer.active() || bytes < 16384 || elapsed <= 0 || !before.equals(cm.getActiveNetwork())) return 0;
                 return bytes * 8000.0 / elapsed;
             }
         } finally {

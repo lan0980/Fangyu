@@ -51,7 +51,7 @@
 #calendar button:disabled {opacity:.28}
 #calendar [aria-pressed=true] {background:#3968b1;color:#fff}
 
-.sizeRow {display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px}
+.sizeRow {display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:end;gap:12px}
 .speedPanel {display:grid;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .speedRow,#wifiControl:not([hidden]) {display:flex;align-items:center;gap:10px}
 .speedPanel button,#wifiControl button {flex:none;min-height:38px}
@@ -61,3 +61,19 @@
 .speedPanel .reading strong.n {font-size:19px}
 .reading[data-reading=network] small {overflow-wrap:anywhere}
 .desk .reading[data-reading=network] small {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+#app:not(.arranging) #page:not(.managing) {
+  -webkit-mask-image:linear-gradient(transparent,#000 var(--fade,0px));
+  mask-image:linear-gradient(transparent,#000 var(--fade,0px));
+}
+.settingsRows {margin-top:16px}
+.settingsRows .moduleLine {display:flex;gap:12px;align-items:center;min-height:54px;padding:0 16px;color:var(--ink)}
+.settingsRows b {flex:1;text-align:left;font-size:15px}
+.settingsRows svg:first-child {color:var(--blue)}
+.units {border:1px solid var(--line);display:flex;padding:3px;border-radius:16px;background:var(--pane)}
+.units button {flex:1;min-height:40px;border-radius:12px;font-size:14px;color:var(--ink)}
+.units [aria-pressed=true] {background:#3764ad;color:white;font-weight:600}
+.speedMeter {display:flex;align-items:center;gap:16px;font-size:20px;font-variant-numeric:tabular-nums}
+#trace {display:flex;align-items:end;gap:2px;flex:1;min-width:0;height:36px}
+#trace i {border-radius:3px;background:var(--blue);width:6px}
+#testSpeed {margin:0}

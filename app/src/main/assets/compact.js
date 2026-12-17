@@ -10,8 +10,7 @@ function managementPage() {
         status + "</small>" + I("arrow", 15), "moduleLine"));
   }
   const group = rows => '<div class="list">' + rows.join("") + '</div>';
-  return settingsLinks() +
-    '<div class="between manageTitle"><h3>已添加卡片 · ' + active.length +
+  return '<div class="between manageTitle"><h3>已添加卡片 · ' + active.length +
     '</h3>' + B("pick", I("plus", 16) + " 添加卡片", "pill") + '</div>' +
     (active.length ? group(active) : '<p class="sub">暂无桌面卡片</p>') +
     (spare.length ? '<details id="spare"' + (showSpare || !active.length ? " open" : "") +
@@ -79,11 +78,25 @@ function flipEntry(c, dir) {
   persist();
   const face = page.querySelector('[data-card="' + c.id + '"] .deck');
   if (!face) return;
-  face.innerHTML = type === "gear" ? gearCard(c).body : habitFace(c);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    for (const el of face.children)
-      el.animate?.([{transform:"translateY(" + dir * 15 + "px)",opacity:.4},
-        {transform:"none",opacity:1}], {duration:190,easing:"ease-out"});
+  transitionEntry(face, type === "gear" ? gearCard(c).body : habitFace(c), dir);
+}
+
+function enterEntry(el, dir) {
+  if (!el || reducedMotion.matches) return;
+  el.animate?.([
+    {transform:"translateY(" + dir * 46 + "px) scale(.96)", opacity:0},
+    {opacity:1, offset:.72},
+    {transform:"none", opacity:1}
+  ], {duration:330,easing:"cubic-bezier(.2,.72,.2,1)"});
+}
+function transitionEntry(face, html, dir) {
+  face.innerHTML = html;
+  if (reducedMotion.matches) return;
+  for (const child of face.children) enterEntry(child, dir);
+  face.animate([
+    {boxShadow:"inset 0 " + (dir * -5) + "px 0 #80baffaa"},
+    {boxShadow:"inset 0 0 0 transparent"}
+  ], {duration:460,easing:"ease-out"});
 }
 
 // Keep the original form controls, including their min/max and input listeners.
@@ -186,43 +199,74 @@ window.refreshNetwork = (afterPermission = false) => {
 };
 
 let speedSerial = 0, pendingSpeed;
-function setupSpeed(controls) {
-  controls.insertAdjacentHTML("beforebegin",
+function cancelSpeed() {
+  if (!pendingSpeed) return;
+  const { id, timer } = pendingSpeed;
+  pendingSpeed = null;
+  clearTimeout(timer);
+  window.Fangyu?.cancelSpeed?.(id);
+}
+function setupSpeed(controls, values, refresh) {
+  controls.insertAdjacentHTML("afterend",
     '<div class="speedPanel">' + deviceView("network") + wifiControl() +
-    '<div class="speedRow"><button class="pill" id="testSpeed">测速并填入</button>' +
-    '<small>每次从 Cloudflare 下载约 1 MB，消耗当前网络流量。</small></div>' +
-    '<small role="status" id="speedMessage"></small></div>');
-  const button = $("#testSpeed"), message = $("#speedMessage"), field = controls.querySelector('[name=b]');
+    '<div class="speedMeter"><strong id="rate">— Mbps</strong><div id="trace" aria-hidden="true"></div></div>' +
+    '<small role="status" id="speedMessage">仅点击后测速 · Cloudflare · 最多约 8 MB 流量</small>' +
+    '<button class="btn blue full" id="testSpeed">开始测速</button></div>');
+  const button = $("#testSpeed"), message = $("#speedMessage"), rate = $("#rate"), trace = $("#trace");
   if (!window.Fangyu?.testSpeed) {
     button.disabled = true;
-    message.textContent = "安卓版可测速，也可直接填写下载速度。";
+    message.textContent = "请在方屿安卓版中测速";
     return;
   }
   button.onclick = () => {
+    if (pendingSpeed) return;
     const id = ++speedSerial;
-    pendingSpeed = {id, field, button, message, last:field.value};
+    const timer = setTimeout(() => {
+      window.Fangyu?.cancelSpeed?.(id);
+      window.speedResult(id, 0);
+    }, 15000);
+    pendingSpeed = {id, values, button, message, rate, trace, timer, refresh, samples:[]};
+    values.b = "";
+    trace.replaceChildren();
+    rate.textContent = "连接中…";
     button.disabled = true;
     button.textContent = "测速中…";
-    message.textContent = "";
+    message.textContent = "正在连接 Cloudflare，最多约 8 MB 流量";
+    refresh();
     try { window.Fangyu.testSpeed(id); }
     catch { window.speedResult(id, 0); }
   };
 }
+function showRate(test, speed) {
+  const {values, rate, trace, samples} = test;
+  values.b = speed.toFixed(speed < 1 ? 3 : 2);
+  rate.textContent = Number(values.b) + " Mbps";
+  samples.push(speed);
+  const peak = Math.max(...samples);
+  trace.innerHTML = samples.map(v => '<i style="height:'+Math.max(5,v/peak*100)+'%"></i>').join("");
+  test.refresh();
+}
+window.speedProgress = (id, speed, ms) => {
+  const t = pendingSpeed;
+  if (t?.id !== id || !Number.isFinite(speed) || speed <= 0) return;
+  t.message.textContent = "实时均速 · " + (ms/1000).toFixed(1) + " 秒 · " + (speed/8).toFixed(2) + " MB/s";
+  showRate(t, speed);
+};
 window.speedResult = (id, speed) => {
-  if (pendingSpeed?.id !== id) return;
-  const {field, button, message, last} = pendingSpeed;
+  const t = pendingSpeed;
+  if (t?.id !== id) return;
+  clearTimeout(t.timer);
   pendingSpeed = null;
-  if (!button.isConnected) return;
-  button.disabled = false;
-  button.textContent = "重新测速";
-  pollDevice(true);
+  t.button.disabled = false;
+  t.button.textContent = "重新测速";
   if (!Number.isFinite(speed) || speed <= 0) {
-    message.textContent = speed === -1 ? "上次测速仍在进行，请稍后再试。" : "测速未完成，请检查网络或手动填写下载速度。";
+    t.values.b = "";
+    t.trace.replaceChildren();
+    t.rate.textContent = "— Mbps";
+    t.message.textContent = "测速未完成，请检查网络后重试";
+    t.refresh();
     return;
   }
-  const mbps = speed.toFixed(2);
-  message.textContent = "实测约 " + mbps + " Mbps，实际耗时随下载源和网络波动。";
-  if (field.value !== last) return;
-  field.value = mbps;
-  field.dispatchEvent(new Event("input", {bubbles:true}));
+  t.message.textContent = "实测均速 " + (speed/8).toFixed(2) + " MB/s · 实际用时受下载源影响";
+  showRate(t, speed);
 };

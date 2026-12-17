@@ -110,7 +110,7 @@ module.exports = async ({ p, act, shot }) => {
       .evaluate((n) => getComputedStyle(n).borderRadius),
     "30px",
   );
-  await act("tab:manage");
+  await act("tab:settings");
   await act("appearance");
   await act("design");
   await click("#resetDesign");
@@ -118,6 +118,7 @@ module.exports = async ({ p, act, shot }) => {
   await act("tab:home");
   assert.equal(await p.locator("header h1").innerText(), "晚风手记");
   await act("tab:store");
+  await p.fill("#query", "goal");
   await act("install:goal");
   await act("confirm:goal");
   await click(".desk .goal");
@@ -133,7 +134,6 @@ module.exports = async ({ p, act, shot }) => {
   await act("tab:store");
   await act("filter:工具");
   const samples = {
-    downloadtime: [[1, 100], "1分20秒"],
     scaleimage: [[1920, 1080, 640], "640 × 360 px"],
     pace: [[5, 25], "5分0秒/公里"],
     energy: [[1000, 2, 0.6], "2 度"],

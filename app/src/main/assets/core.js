@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.4";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.5";
 let updatePrefs = {
   enabled: true,
   beta: appVersion.includes("-preview."),
@@ -146,7 +146,7 @@ let updatePrefs = {
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let appearance = "system";
 let tab = "home",
-  filter = "全部",
+  filter = "推荐",
   edit = false,
   mode = 0,
   seq = 5,

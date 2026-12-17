@@ -54,7 +54,7 @@ const calculators = {
   downloadtime: {
     info: [
       "下载耗时",
-      "一键测速或手填网速估算时间",
+      "输入大小，实时测速估算用时",
       "#386acc",
       "测速 网速 宽带 Mbps GB MB",
     ],
@@ -63,7 +63,7 @@ const calculators = {
     run(gb, mbps) {
       return [
         durationText((gb * 8000) / mbps),
-        `理论速度 ${brief(mbps / 8)} MB/s`,
+        `参考速度 ${brief(mbps / 8)} MB/s`,
       ];
     },
   },
@@ -179,7 +179,7 @@ for (const [key, [label, summary, color]] of Object.entries(toolCatalog)) {
     key === "textcount"
       ? "本机统计，关闭后不保存原文或结果"
       : key === "downloadtime"
-        ? "手填可离线试算。主动测速每次从 Cloudflare 下载约 1 MB，保存卡片时只记录输入参数"
+        ? "点击测速从 Cloudflare 接收最多 8 MB 测试数据。保存时记录文件大小和测速结果"
         : "本机计算，保存卡片时记录输入参数",
   ];
 }
@@ -356,8 +356,19 @@ function openTool(k, card) {
     `<label>${label}<select class="field" name="${key}">${options.map((s) => `<option ${s === v[key] ? "selected" : ""}>${s}</option>`).join("")}</select></label>`;
   const drawInputs = () => {
     if (k === "downloadtime") {
+      v.unit = v.unit === "MB" ? "MB" : "GB";
+      v.b = "";
       controls.innerHTML = '<div class="sizeRow">' + field("a", "文件大小") +
-        pick("unit", "单位", ["GB","MB"]) + '</div>' + field("b","下载速度（Mbps）");
+        '<div class="units" role="group" aria-label="文件单位">' +
+        ["GB","MB"].map(u => '<button type="button" aria-pressed="'+(u === v.unit)+'">'+u+'</button>').join("") + '</div></div>';
+      for (const button of controls.querySelectorAll(".units button")) {
+        button.onclick = () => {
+          v.unit = button.textContent;
+          for (const item of button.parentElement.children)
+            item.setAttribute("aria-pressed", item === button);
+          refresh();
+        };
+      }
       return;
     }
     if (calculators[k]) {
@@ -425,9 +436,13 @@ function openTool(k, card) {
   };
   function refresh() {
     try {
+      if (k === "downloadtime") {
+        if (!v.a) throw Error("输入文件大小即可估算下载耗时");
+        if (!v.b) throw Error(pendingSpeed ? "正在测量当前网络…" : "点「开始测速」获取预计用时");
+      }
       const [value, detail] = calculate(k, v);
       out.innerHTML = `<strong>${esc(value)}</strong><span>${esc(detail)}</span>`;
-      if (save) save.disabled = false;
+      if (save) save.disabled = k === "downloadtime" && !!pendingSpeed;
     } catch (err) {
       out.textContent = err.message;
       if (save) save.disabled = true;
@@ -457,6 +472,6 @@ function openTool(k, card) {
       );
     };
   drawInputs();
-  if (k === "downloadtime") setupSpeed(controls);
+  if (k === "downloadtime") setupSpeed(controls, v, refresh);
   refresh();
 }
