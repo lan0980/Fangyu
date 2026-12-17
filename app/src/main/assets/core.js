@@ -114,7 +114,7 @@ const catalog = {
   ],
   cloud: [
     "城市天气",
-    "不同城市的天气与温度",
+    "当地天气、逐小时气温与降水概率",
     "生活",
     "#299ddc",
     "向 Open-Meteo 发送手选城市坐标，或授权后在前台发送大致位置",
@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.0.1";
+const appVersion = window.Fangyu?.appVersion?.() || "3.1";
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let appearance = "system";
 let tab = "home",
@@ -315,6 +315,7 @@ function persist() {
       updateChannel,
       channelBuild: appVersion,
       appearance,
+      deskStyle,
     });
     if (json !== lastSaved) {
       if (hasFiles) {
@@ -365,6 +366,7 @@ function restore() {
     ids.add(c.id);
   }
   if (native != null) lastSaved = raw;
+  deskStyle = deskPrefs(saved.deskStyle);
   installed = saved.installed;
   if (["system", "light", "dark"].includes(saved.appearance))
     appearance = saved.appearance;

@@ -1,0 +1,343 @@
+/* Each tint follows the current system or app theme. */
+[data-tint="mist"] {
+  --wash: #c6e8e8;
+  --accent-wash: #d3dcf2;
+  --paper: #f4f3f0;
+}
+[data-tint="mint"] {
+  --wash: #aee0d0;
+  --accent-wash: #daeac1;
+  --paper: #ebf7f1;
+}
+[data-tint="lilac"] {
+  --wash: #d6cbff;
+  --accent-wash: #efcbe0;
+  --paper: #f6f3ff;
+}
+[data-tint="sand"] {
+  --wash: #ffd0ad;
+  --accent-wash: #f6d3d9;
+  --paper: #faf4e8;
+}
+[data-tint="stone"] {
+  --wash: #b8c6d2;
+  --accent-wash: #d8d9db;
+  --paper: #f4f4f4;
+}
+[data-theme="dark"] [data-tint="mist"] {
+  --wash: #1d343a;
+  --accent-wash: #202940;
+  --paper: #0d1118;
+}
+[data-theme="dark"] [data-tint="mint"] {
+  --wash: #104239;
+  --accent-wash: #283925;
+  --paper: #101815;
+}
+[data-theme="dark"] [data-tint="lilac"] {
+  --wash: #39325e;
+  --accent-wash: #442943;
+  --paper: #171421;
+}
+[data-theme="dark"] [data-tint="sand"] {
+  --wash: #553622;
+  --accent-wash: #422937;
+  --paper: #1b1614;
+}
+[data-theme="dark"] [data-tint="stone"] {
+  --wash: #303c44;
+  --accent-wash: #2e2f32;
+  --paper: #111315;
+}
+#app[data-tint]:not([data-tint="mist"]),
+#sampleDesk {
+  background:
+    radial-gradient(ellipse at -8% 0%, var(--wash), transparent 65%),
+    radial-gradient(ellipse at 100% 10%, var(--accent-wash), transparent 62%),
+    var(--paper);
+}
+#page header > div:first-child {
+  min-width: 0;
+}
+#page header h1,
+.utility.goal h3 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#page header > .row {
+  flex-shrink: 0;
+}
+#page header.editing > div:first-child,
+#page.moving header > div:first-child {
+  margin-right: 36px;
+}
+.wide.clock.hasHours .between > div:nth-child(2) {
+  display: flex;
+  align-items: center;
+  max-width: 64%;
+  gap: 8px;
+  height: 38px;
+}
+.wide.clock.hasHours .cityCaption {
+  order: -1;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wide.clock.hasHours .row {
+  flex: none;
+}
+.wide.clock.hasHours .between:first-of-type > div:first-child {
+  min-width: 0;
+}
+.wide.clock.hasHours .between:first-of-type > svg {
+  flex: none;
+}
+.wide.clock.hasHours .between:first-of-type .num {
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .wide.clock.hasHours .between .row svg {
+    display: none;
+  }
+}
+.desk {
+  gap: var(--desk-gap, 13px);
+}
+.desk .tile > .card,
+.desk .vacant,
+.desk .slot,
+.card.floating {
+  border-radius: var(--desk-radius, 24px);
+}
+#sampleDesk {
+  border-radius: 22px;
+  padding: 16px 18px;
+  margin: 15px 0 20px;
+}
+#sampleDesk strong {
+  display: block;
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#sampleDesk > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--desk-gap) * 0.65);
+  margin-top: 10px;
+}
+#sampleDesk i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 50px;
+  border-radius: calc(var(--desk-radius) * 0.65);
+  background: var(--pane);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  box-shadow: 0 4px 10px #14284b10;
+}
+#sampleDesk i:first-child {
+  grid-column: 1/-1;
+  background: linear-gradient(110deg, #336abf, #7297df);
+  color: white;
+  font-size: 20px;
+}
+#designForm label,
+#goalForm label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+#designForm .field,
+#goalForm .field {
+  margin: 7px 0 0;
+}
+.tints {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 22px;
+}
+.tints button {
+  font-size: 13px;
+  width: 19%;
+  padding: 6px 0;
+  color: var(--gray);
+}
+.tints i {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 9px;
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+  background: linear-gradient(130deg, var(--wash), var(--accent-wash));
+  border: 1px solid var(--line);
+}
+.tints button[aria-pressed="true"] i {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.tints button[aria-pressed="true"],
+.designRange output {
+  color: var(--blue);
+  font-weight: 600;
+}
+.tints button[aria-pressed="false"] svg {
+  visibility: hidden;
+}
+.designRange input {
+  width: 100%;
+  height: 32px;
+  margin: 4px 0 0;
+  accent-color: var(--blue);
+}
+.utility.goal {
+  background: linear-gradient(145deg, #f1fff4, #b3ebdf);
+  color: #125547;
+}
+[data-theme="dark"] .card.utility.goal {
+  background: linear-gradient(145deg, #173936, #162a30);
+  color: #aff2dc;
+}
+.goalTrack {
+  height: 7px;
+  border-radius: 5px;
+  background: #42928433;
+  overflow: hidden;
+}
+.goalTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #149194, #45bc87);
+}
+/* Temperature and forecast columns share the exact same horizontal scale. */
+.hoursScroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.hourTitle {
+  border-top: 1px solid #6a95b94d;
+  margin-top: 12px;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.hourTitle span {
+  font-size: 11px;
+}
+.hourLine {
+  position: relative;
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+}
+.hourLine > div {
+  scroll-snap-align: start;
+  white-space: nowrap;
+}
+.hourLine span {
+  display: block;
+  font-size: 11px;
+  opacity: 0.9;
+}
+.hourLine b,
+.hourLine em {
+  display: block;
+  font-style: normal;
+}
+.hourLine b {
+  font-size: 16px;
+  margin: 6px 0 34px;
+}
+.hourLine em {
+  font-weight: 600;
+  margin-top: 3px;
+}
+.hourLine svg {
+  position: absolute;
+  left: 0;
+  top: 42px;
+  height: 32px;
+  width: 100%;
+  color: #2465ce;
+  pointer-events: none;
+}
+.hourLine circle {
+  fill: var(--solid);
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+[data-theme="dark"] .hourLine svg {
+  color: #9ad5ff;
+}
+.square .miniForecast,
+.wide.clock.hasHours .date {
+  display: none;
+}
+.wide.clock.hasHours {
+  padding: 11px 16px 10px;
+}
+.wide.clock.hasHours .num {
+  font-size: 35px;
+  letter-spacing: -1px;
+}
+.wide.clock.hasHours h3 {
+  font-size: 14px;
+}
+.wide.clock.hasHours > .between:first-of-type > div:has(h3) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wide.clock.hasHours > .between > svg {
+  height: 34px;
+}
+.wide.clock.hasHours > .between:last-child {
+  font-size: 10.5px !important;
+  white-space: nowrap;
+}
+.miniForecast {
+  background: #0a285d83;
+  border-radius: 14px;
+  padding: 6px 0;
+  line-height: 15px;
+  font-size: 12px;
+}
+.miniForecast b {
+  font-size: 13px;
+  margin: 2px 0 25px;
+}
+.clock .miniForecast svg {
+  top: 38px;
+  height: 23px;
+  color: white;
+}
+.miniForecast circle {
+  fill: #ffdc88;
+  stroke: #325786;
+  stroke-width: 1;
+}
+@media (max-width: 360px) {
+  #page header.editing small {
+    font-size: 10px;
+  }
+  .wide.clock.hasHours {
+    padding-inline: 12px;
+  }
+  .wide.clock.hasHours > .between:last-child > span + span {
+    display: none;
+  }
+  .utility h3 {
+    font-size: 13px;
+  }
+}

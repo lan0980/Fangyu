@@ -20,6 +20,156 @@ const toolCatalog = {
     "字数 文本 汉字",
   ],
 };
+// Each calculator declares its own fields, search terms and offline computation.
+function durationText(seconds) {
+  if (seconds < 1) return "不到 1 秒";
+  const n = Math.round(seconds);
+  return (
+    (n >= 3600 ? Math.floor(n / 3600) + "时" : "") +
+    (n >= 60 ? Math.floor((n % 3600) / 60) + "分" : "") +
+    (n % 60) +
+    "秒"
+  );
+}
+const calculators = {
+  split: {
+    info: ["AA 分账", "按分均摊，自动分配余数", "#14806e", "聚餐 平摊 分摊"],
+    icon: "M3 6h18v12H3zM12 6v12M6 10h3m6 4h3",
+    fields: ["总金额（元）", "人数"],
+    run(total, count) {
+      if (!Number.isInteger(count)) throw Error("人数应为整数");
+
+      const cents = Math.round(total * 100),
+        base = Math.floor(cents / count),
+        rem = cents % count;
+      const amount = (base / 100).toFixed(2) + " 元";
+      return [
+        amount,
+        rem
+          ? `${count - rem} 人付此金额，${rem} 人付 ${((base + 1) / 100).toFixed(2)} 元`
+          : `${count} 人均摊 · 每人同额`,
+      ];
+    },
+  },
+  downloadtime: {
+    info: [
+      "下载耗时",
+      "用文件大小与带宽估算时间",
+      "#386acc",
+      "网速 宽带 Mbps GB",
+    ],
+    icon: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+    fields: ["文件大小（GB）", "带宽（Mbps）"],
+    run(gb, mbps) {
+      return [
+        durationText((gb * 8000) / mbps),
+        `理论速度 ${brief(mbps / 8)} MB/s`,
+      ];
+    },
+  },
+  scaleimage: {
+    info: [
+      "图片尺寸",
+      "按比例计算缩放后的高度",
+      "#814ac0",
+      "等比 缩放 分辨率 像素 宽高",
+    ],
+    icon: "M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.2",
+    fields: ["原宽度（px）", "原高度（px）", "新宽度（px）"],
+    run(w, h, target) {
+      if (![w, h, target].every(Number.isInteger))
+        throw Error("像素数应为整数");
+      const height = Math.round((h * target) / w);
+      if (height < 1) throw Error("新宽度过小");
+      return [
+        target + " × " + height + " px",
+        "缩放至 " + brief((100 * target) / w) + "%",
+      ];
+    },
+  },
+  pace: {
+    info: [
+      "跑步配速",
+      "计算每公里用时和平均速度",
+      "#167d89",
+      "跑步 公里 时速 运动",
+    ],
+    icon: "M3 12a9 9 0 0 1 18 0v5H3zM12 14l4-6M7 20h10",
+    fields: ["距离（公里）", "用时（分钟）"],
+    run(km, min) {
+      return [
+        durationText((min * 60) / km) + "/公里",
+        brief((60 * km) / min) + " 公里/小时",
+      ];
+    },
+  },
+  energy: {
+    info: ["用电量", "估算设备耗电与电费", "#ad6426", "度数 电价 功率 千瓦时"],
+    icon: "M14 2 4 14h7l-1 8 10-13h-7z",
+    fields: ["功率（W）", "用时（小时）", "每度电价（元）"],
+    run(w, h, price) {
+      const units = (w * h) / 1000;
+      return [
+        brief(units) + " 度",
+        "按恒定功率估算约 " + (units * price).toFixed(2) + " 元",
+      ];
+    },
+  },
+  mileage: {
+    info: [
+      "百公里油耗",
+      "按行驶距离与用油量计算",
+      "#3266b7",
+      "汽车 加油 里程 油耗",
+    ],
+    icon: "M3 21V4h11v17M3 10h11m0 3h2q2 0 2 2v2a1.5 1.5 0 0 0 3 0V9l-4-4M2 21h13",
+    fields: ["行驶距离（公里）", "耗油量（升）"],
+    run(km, liters) {
+      return [
+        ((liters * 100) / km).toFixed(2) + " 升/百公里",
+        brief(km / liters) + " 公里/升",
+      ];
+    },
+  },
+  video: {
+    info: ["视频体积", "按总码率估算文件大小", "#8052aa", "录屏 录像 Mbps MB"],
+    icon: "M3 6h12v12H3zM15 10l6-3v10l-6-3",
+    fields: ["音视频总码率（Mbps）", "时长（分钟）"],
+    run(rate, min) {
+      const mb = (rate * 60 * min) / 8;
+      return [brief(mb) + " MB", brief(mb / 1000) + " GB · 不含封装开销"];
+    },
+  },
+  compareprice: {
+    info: [
+      "单价对比",
+      "对比两种规格谁更划算",
+      "#af4961",
+      "购物 比价 价格 性价比",
+    ],
+    icon: "M3 5h18m-9-2v18m-5 0h10M6 5l-4 9h8zm12 0-4 9h8z",
+    fields: [
+      "A 总价（元）",
+      "A 数量（同一单位）",
+      "B 总价（元）",
+      "B 数量（同一单位）",
+    ],
+    run(a, b, c, d) {
+      const x = a / b,
+        y = c / d;
+      return [
+        Math.abs(x - y) <= Number.EPSILON * Math.max(x, y)
+          ? "单价相同"
+          : (x < y ? "A" : "B") + " 更划算",
+        `单价 A ${brief(x)} 元 · B ${brief(y)} 元`,
+      ];
+    },
+  },
+};
+for (const [k, tool] of Object.entries(calculators)) {
+  toolCatalog[k] = tool.info;
+  paths[k] = tool.icon;
+}
 for (const [key, [label, summary, color]] of Object.entries(toolCatalog)) {
   catalog[key] = [
     label,
@@ -73,6 +223,7 @@ const scales = {
 };
 const isoDay = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
 function initialValues(k) {
+  if (calculators[k]) return { a: "", b: "", c: "", d: "" };
   return {
     convert: { group: "长度", a: "1", from: "米", to: "厘米" },
     discount: { a: "", b: "8", coupon: "0" },
@@ -111,6 +262,18 @@ function calculate(k, v) {
       Math.abs(b - a) / 86400000 + (v.inclusive ? 1 : 0) + " 天",
       v.a + " 至 " + v.b + (v.inclusive ? " · 含首尾" : ""),
     ];
+  }
+  const spec = calculators[k];
+  if (spec) {
+    const inputs = spec.fields.map((_, i) => v["abcd"[i]]);
+    if (inputs.some((s) => !s.trim())) throw Error("填写下方数值即可试算");
+    const values = inputs.map(toolNumber);
+    if (values.some((n) => n <= 0)) throw Error("请输入大于零的数值");
+    if (k === "split" && (inputs[0].trim().split(".")[1]?.length || 0) > 2)
+      throw Error("金额最多两位小数");
+    const result = spec.run(...values);
+    if (/Infinity|NaN/.test(result.join(""))) throw Error("结果超出可计算范围");
+    return result;
   }
   const a = toolNumber(v.a);
   if (k === "convert") {
@@ -188,6 +351,12 @@ function openTool(k, card) {
   const pick = (key, label, options) =>
     `<label>${label}<select class="field" name="${key}">${options.map((s) => `<option ${s === v[key] ? "selected" : ""}>${s}</option>`).join("")}</select></label>`;
   const drawInputs = () => {
+    if (calculators[k]) {
+      controls.innerHTML = calculators[k].fields
+        .map((label, i) => field("abcd"[i], label))
+        .join("");
+      return;
+    }
     switch (k) {
       case "convert": {
         const units = Object.keys(scales[v.group]);

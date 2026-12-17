@@ -35,7 +35,9 @@ function appearanceSheet() {
           `<button data-act="theme:${k}" aria-pressed="${appearance === k}"><span class="sample ${k}"><i></i><i></i><b></b></span>${I(k, 16)} ${title}</button>`,
       )
       .join("")}</div>
-    <p id="themeHint" role="status"></p>` + B("close", "完成", "btn full blue"),
+    <p id="themeHint" role="status"></p>` +
+      B("design", "自定义桌面", "btn full") +
+      B("close", "完成", "btn full blue"),
   );
   syncTheme();
 }

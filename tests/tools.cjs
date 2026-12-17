@@ -52,7 +52,7 @@ module.exports = async ({ p, act, shot }) => {
   assert.equal(await p.inputValue("#query"), "api");
   await act("clearQuery");
   await act("filter:工具");
-  assert.equal(await p.locator("#results .item").count(), 5);
+  assert.equal(await p.locator("#results .item").count(), 13);
   assert.notEqual(
     await p
       .locator(".filters .on")

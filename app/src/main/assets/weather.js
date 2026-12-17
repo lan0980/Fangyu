@@ -33,9 +33,80 @@ let finding = null,
   locationSeq = 0,
   cityOptions = [],
   lastAuto = 0;
+const attemptedWeather = new WeakMap();
+function needsWeather(c) {
+  const now = Date.now();
+  return (
+    !refreshing.has(c.id) &&
+    (!c.at ||
+      !c.data?.hours?.length ||
+      now >= c.data.nextHour ||
+      now - c.at >= 1800000) &&
+    (!attemptedWeather.has(c) ||
+      now - attemptedWeather.get(c) >= 300000 ||
+      (!c.failed && c.data?.nextHour > c.at && now >= c.data.nextHour))
+  );
+}
+
+// Compare the provider's local timestamps directly, even for a city in another time zone.
+function hourlyData(r) {
+  const h = r.hourly,
+    current = r.current.time;
+  if (typeof current !== "string" || !Array.isArray(h?.time)) return {};
+  const first = h.time.indexOf(current.slice(0, 13) + ":00");
+  if (first < 0) return {};
+  const hours = [];
+  for (let i = first; i < Math.min(first + 24, h.time.length); i++) {
+    const time = h.time[i],
+      temp = h.temperature_2m?.[i],
+      code = h.weather_code?.[i],
+      rain = h.precipitation_probability?.[i];
+    if (
+      typeof time !== "string" ||
+      !/^\d{4}-\d\d-\d\dT\d\d:00$/.test(time) ||
+      !Number.isFinite(temp) ||
+      !percent(code)
+    )
+      break;
+    hours.push({
+      time,
+      temp: Math.round(temp),
+      sky: weatherName(code),
+      rain: percent(rain) ? Math.round(rain) : null,
+    });
+  }
+  const now = Date.now(),
+    offset = (r.utc_offset_seconds || 0) * 1000;
+  return {
+    hours,
+    nextHour: (Math.floor((now + offset) / 3600000) + 1) * 3600000 - offset,
+  };
+}
+function hourlyChart(c, compact = false) {
+  const hours = c.data?.hours?.slice(0, compact ? 6 : 24);
+  if (!hours?.length) return "";
+  const temps = hours.map((h) => h.temp),
+    min = Math.min(...temps),
+    range = Math.max(...temps) - min;
+  const points = temps.map((t, i) => [
+    30 + i * 60,
+    range ? 26 - (21 * (t - min)) / range : 16,
+  ]);
+  const graph = `<svg viewBox="0 0 ${hours.length * 60} 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points.join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5"/>`).join("")}</svg>`;
+  const columns = hours
+    .map((h, i) => {
+      const label = h.time.slice(11, 13);
+      return `<div><span>${label === "00" && i && !compact ? esc(h.time.slice(5, 10).replace("-", "/")) + " " : ""}${esc(label)}时</span><b>${esc(h.temp)}°</b>${esc(h.sky)}${compact ? "" : `<em>${h.rain == null ? "—" : esc(h.rain) + "%"}</em>`}</div>`;
+    })
+    .join("");
+  const strip = `<div class="hourLine ${compact ? "miniForecast" : ""}" style="grid-template-columns:repeat(${hours.length},1fr);width:${compact ? "100%" : hours.length * 68 + "px"}">${graph}${columns}</div>`;
+  return compact
+    ? strip
+    : `<div class="hourTitle between"><strong>逐小时预报</strong><span>当地时间 · 降水概率 · 横滑</span></div><div class="hoursScroll" tabindex="0" aria-label="横滑查看逐小时预报">${strip}</div>`;
+}
 function weatherSetup() {
   if (
-    !window.Fangyu?.locate ||
+    !window.Fangyu ||
     tab !== "home" ||
     document.hidden ||
     $(".sheet") ||
@@ -46,10 +117,10 @@ function weatherSetup() {
     return;
   const live = cards.filter((c) => weatherCard(c) && !off.has(c.k));
   const added = live.find((c) => c.auto === "ask");
-  if (added) {
+  if (added && window.Fangyu.locate) {
     added.auto = false;
     persist();
-    if (window.Fangyu.canLocate()) {
+    if (window.Fangyu.canLocate?.()) {
       useLocation(added, false);
       return;
     }
@@ -59,11 +130,24 @@ function weatherSetup() {
     );
     return;
   }
-  if (Date.now() - lastAuto < 300000) return;
-  const due = live.filter(
-    (c) => c.auto === true && Date.now() - (c.at || 0) >= 1800000,
-  );
-  if (due.length && window.Fangyu.canLocate()) useLocation(due[0], false, due);
+  if (!window.Fangyu.readMetrics) return;
+  const groups = new Map();
+  for (const c of live) {
+    if (c.auto !== false || !c.manualPoint || !needsWeather(c)) continue;
+    const key = String(c.manualPoint);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(c);
+  }
+  for (const group of groups.values())
+    fetchWeather(group, group[0].manualPoint, true);
+  const due = live.filter((c) => c.auto === true && needsWeather(c));
+  if (
+    due.length &&
+    (Date.now() - lastAuto >= 300000 ||
+      due.some((c) => c.at > lastAuto && !c.failed)) &&
+    window.Fangyu.canLocate?.()
+  )
+    useLocation(due[0], false, due);
 }
 function useLocation(c, prompt = true, targets = [c]) {
   if (!window.Fangyu?.locate) return toast("请在安卓版使用定位");
@@ -131,7 +215,7 @@ function weatherEditor(c) {
   }));
   return `<div class="weatherNow"><div class="between"><div><h2>${esc(c.city)}</h2><small>${w ? esc(w.sky) + " · 湿度 " + w.humidity + "%" : "选择地点查看天气"}</small></div><div class="n">${w ? w.temp : "–"}°</div></div>
  <small>${c.failed ? "刷新失败 · " : ""}${stamp(c)} · Open-Meteo</small>
- ${w?.days?.length ? '<div class="forecast">' + w.days.map((d) => "<div>" + esc(d.label) + "<b>" + d.min + "° / " + d.max + "°</b>" + esc(d.sky) + "</div>").join("") + "</div>" : ""}</div>
+ ${hourlyChart(c)}${w?.days?.length ? '<div class="forecast">' + w.days.map((d) => "<div>" + esc(d.label) + "<b>" + d.min + "° / " + d.max + "°</b>" + esc(d.sky) + "</div>").join("") + "</div>" : ""}</div>
  ${B("locate:" + c.id, I("locate", 19) + (c.auto === true ? "重新定位并刷新" : "使用当前位置"), "btn full blue")}
  <p>仅在前台读取大致位置，向 Open-Meteo 发送四舍五入到两位小数的坐标。选择城市即可停止跟随。</p>
  <div class="between"><h3>手动选择城市</h3>${c.auto === true ? B("manual:" + c.id, "关闭自动定位", "link") : !c.manualPoint && !cities[c.city] ? "<small>请选择城市</small>" : B("fetch:" + c.id, "刷新当前城市", "link")}</div>
@@ -224,20 +308,22 @@ function chooseCity(c, choice) {
     c.city = choice.name;
     c.manualPoint = point;
   }
+  const request = fetchWeather([c], point);
   paint();
-  return fetchWeather([c], point);
+  return request;
 }
-async function fetchWeather(targets, [lat, lon]) {
+async function fetchWeather(targets, [lat, lon], quiet = false) {
+  targets.forEach((c) => attemptedWeather.set(c, Date.now()));
   targets.forEach((v) => refreshing.add(v.id));
   const live = () => targets.filter((v) => cards.includes(v) && !off.has(v.k));
-  toast("正在刷新天气…");
+  if (!quiet) toast("正在刷新天气…");
   try {
     const r = await readJson(
       "https://api.open-meteo.com/v1/forecast?latitude=" +
         lat +
         "&longitude=" +
         lon +
-        "&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto",
+        "&current=temperature_2m,relative_humidity_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto",
     );
     const w = r?.current,
       d = r?.daily;
@@ -272,15 +358,16 @@ async function fetchWeather(targets, [lat, lon]) {
         temp: Math.round(w.temperature_2m),
         humidity: w.relative_humidity_2m,
         sky: weatherName(w.weather_code),
+        ...hourlyData(r),
         days,
       };
       c.at = Date.now();
       c.failed = false;
     }
-    if (live().length) toast("天气已更新");
+    if (!quiet && live().length) toast("天气已更新");
   } catch {
     for (const c of live()) c.failed = true;
-    if (live().length) toast("天气暂不可用，请稍后再试");
+    if (!quiet && live().length) toast("天气暂不可用，请稍后再试");
   } finally {
     targets.forEach((v) => refreshing.delete(v.id));
     persist();

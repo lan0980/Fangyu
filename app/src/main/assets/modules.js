@@ -146,15 +146,17 @@ function draw(c, entry, cols) {
     body = "",
     name = esc(c.name);
 
-  if (t === "clock" || t === "cloud") cls += " clock";
+  if (t === "clock" || t === "cloud")
+    cls += " clock" + (c.data?.hours?.length ? " hasHours" : "");
   if (t === "clock") {
     let w = c.data;
-    body = `${mountain}<div class="between" style="align-items:flex-start"><div><div class="num" data-clock>${hm()}</div><div class="date">${md()}</div></div><div style="text-align:right"><span class="row" style="gap:5px">${I("cloud", 25)}<span class="n" style="font-size:28px">${w ? w.temp : "–"}°</span></span><span class="cityCaption">${esc(c.city)} · ${w ? w.sky : "天气"}</span></div></div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
+    body = `${mountain}<div class="between" style="align-items:flex-start"><div><div class="num" data-clock>${hm()}</div><div class="date">${md()}</div></div><div style="text-align:right"><span class="row" style="gap:5px">${I("cloud", 25)}<span class="n" style="font-size:28px">${w ? w.temp : "–"}°</span></span><span class="cityCaption">${esc(c.city)} · ${w ? w.sky : "天气"}</span></div></div>${hourlyChart(c, true)}<div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
   }
   if (t === "cloud") {
     const w = c.data;
-    body = `${mountain}<div class="between"><div><h3>${esc(c.city)} · ${w ? w.sky : "天气"}</h3><div class="num">${w ? w.temp : "–"}°</div></div>${I("cloud", 48)}</div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
+    body = `${mountain}<div class="between"><div><h3>${esc(c.city)} · ${w ? w.sky : "天气"}</h3><div class="num">${w ? w.temp : "–"}°</div></div>${I("cloud", 48)}</div>${hourlyChart(c, true)}<div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
   }
+
   if (t === "server") {
     cls += " server";
     body = serverDeck(c);
@@ -195,7 +197,11 @@ function draw(c, entry, cols) {
     body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * (c.ml || 250)} <small>/ 2000 ml</small></div>`;
   }
   if (t === "water") cls += " water";
-  let extra = toolCard(c) || extraCard(c) || serviceCard(c);
+  let extra =
+    (t === "goal" && goalCard(c)) ||
+    toolCard(c) ||
+    extraCard(c) ||
+    serviceCard(c);
   if (extra) ({ cls, body } = extra);
   const span = entry?.span ?? cardSpan(c);
   const placement = entry ? gridStyle(entry.cell, span, cols) : "";
