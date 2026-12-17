@@ -1,0 +1,298 @@
+#app {
+  padding-top: var(--safe-top, 0px);
+  padding-bottom: var(--safe-bottom, 0px);
+}
+.sheet {
+  padding-top: var(--safe-top, 0px);
+}
+.sheet > div {
+  padding-bottom: calc(32px + var(--safe-bottom, 0px));
+}
+#toast {
+  bottom: calc(101px + var(--safe-bottom, 0px));
+}
+nav {
+  bottom: calc(14px + var(--safe-bottom, 0px));
+  background: linear-gradient(
+    120deg,
+    #ffffffa6,
+    #e9f4ff75 36%,
+    #fbffff90 84%,
+    #c8eaff70
+  );
+  backdrop-filter: blur(23px) saturate(175%) brightness(1.1);
+  -webkit-backdrop-filter: blur(23px) saturate(175%) brightness(1.1);
+  box-shadow:
+    inset 1px 1px 2px #fff,
+    inset -2px -2px 6px #f4ffffcb,
+    inset 1px -5px 12px #618dcc23,
+    0 12px 30px -6px #2246814a,
+    0 1px 4px #4d7fba30;
+}
+nav button {
+  color: #2b3d58;
+  text-shadow:
+    0 1px 4px #fff,
+    0 0 6px white;
+  transition:
+    color 0.18s,
+    transform 0.26s;
+}
+nav button svg {
+  filter: drop-shadow(0 0 3px #ffffffc9);
+  transition: transform 0.32s cubic-bezier(0.24, 1.8, 0.33, 1);
+}
+nav.pressed button.on svg {
+  transform: translateY(-2px) scale(1.15);
+}
+nav .lens {
+  background:
+    radial-gradient(ellipse at var(--glint, 50%) 2%, white, transparent 54%),
+    linear-gradient(148deg, #e7fdff89, #63a8ff5c 63%, #c2feffaa);
+  box-shadow:
+    inset 2px 2px 4px #fff,
+    inset -2px -3px 6px #4681df55,
+    inset 0 -2px 3px white,
+    0 4px 8px #24599e29;
+  transition:
+    transform 0.52s cubic-bezier(0.2, 1.55, 0.35, 1),
+    box-shadow 0.2s;
+}
+nav.pressed .lens {
+  transform: translateX(calc(var(--slot) * 100%)) scale(1.06, 1.1);
+  box-shadow:
+    inset 2px 3px 6px white,
+    inset 0 -4px 6px #598ea940,
+    0 7px 14px #3768ad38;
+}
+nav.drag .lens {
+  transition: transform 65ms ease-out;
+  transform: translateX(calc(var(--slot) * 100%)) skewX(var(--tilt, 0deg))
+    scale(var(--stretch, 1), 1.1);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  nav {
+    background: #f7fbffed;
+  }
+}
+.desk {
+  position: relative;
+}
+.desk,
+#page.moving {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+header.editing {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #e1eeffde;
+  backdrop-filter: blur(18px);
+  margin: 0 -18px 10px;
+  padding: 0 18px;
+  height: 68px;
+}
+@keyframes rock {
+  from {
+    transform: rotate(-0.72deg);
+  }
+  to {
+    transform: rotate(0.72deg);
+  }
+}
+.jiggle > div:not(.slot) > .card {
+  animation: rock 0.18s ease-in-out alternate infinite;
+}
+.jiggle > div:nth-child(even) > .card {
+  animation-delay: -0.19s;
+}
+.desk .slot {
+  border-radius: 24px;
+  outline: 2px dashed #4674dd99;
+  outline-offset: -3px;
+  background: #4778ee16;
+}
+.slot > * {
+  visibility: hidden;
+}
+.card.floating {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  pointer-events: none;
+  box-shadow:
+    0 21px 40px #254b874d,
+    0 4px 12px #20499930;
+  will-change: transform;
+  opacity: 0.96;
+}
+.timer .controls .row {
+  gap: 5px;
+}
+.timer .controls button {
+  width: 39px;
+  height: 39px;
+}
+.timer .controls .small {
+  font-size: 11px;
+}
+.timer .controls button:first-child {
+  color: #244fae;
+  background: #ffffffad;
+}
+@media (max-width: 374px) {
+  .timer .controls {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .timer .controls .row {
+    width: 100%;
+    justify-content: space-around;
+  }
+}
+.skyLead,
+.weatherNow {
+  padding: 19px;
+  border-radius: 21px;
+  margin-top: 14px;
+  background:
+    radial-gradient(ellipse at top right, #b9f0f6, transparent 65%),
+    linear-gradient(125deg, #dbeaff, #c7ddff);
+  color: #14366a;
+}
+.weatherNow {
+  margin: 0 -6px 10px;
+}
+.weatherNow .n {
+  font-size: 41px;
+}
+.weatherNow small,
+.skyLead p {
+  color: #305581;
+}
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 15px;
+  text-align: center;
+  font-size: 12px;
+  gap: 4px;
+}
+.forecast div {
+  padding: 9px 1px;
+  background: #ffffff7d;
+  border-radius: 13px;
+}
+.forecast b {
+  display: block;
+  margin: 6px 0;
+}
+.sheet .search {
+  padding: 0 10px;
+  gap: 6px;
+  background: #edf3fc;
+}
+.sheet .search input {
+  min-width: 0;
+  flex: 1;
+  width: 0;
+  font-size: 14px;
+}
+.sheet .link {
+  flex-shrink: 0;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 15px 0;
+}
+.places button {
+  border-radius: 14px;
+  background: #eff4fc;
+  min-height: 44px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: 4px;
+}
+.places .picked {
+  background: #245be9;
+  color: white;
+}
+.places button small {
+  display: block;
+  font-size: 10px;
+  margin-top: 2px;
+  color: inherit;
+}
+.card.service {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(120deg, #fbfeff, #dceaff);
+  color: #224571;
+}
+.card.service strong {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.card.service small {
+  color: #526884;
+}
+.service.quota,
+.service.health {
+  background: linear-gradient(135deg, #f5fffb, #c6f4e8);
+  color: #146252;
+}
+.service.plugins {
+  background: linear-gradient(135deg, #fafaff, #e8ddff);
+  color: #563e99;
+}
+.service.ledger {
+  background: linear-gradient(135deg, #fffaf0, #ffe5d3);
+  color: #833915;
+}
+.meter {
+  background: #27497914;
+  height: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jiggle > div:not(.slot) > .card {
+    animation: none;
+  }
+  nav *,
+  nav.drag .lens {
+    transition: none !important;
+  }
+}
+.clock .between > div:nth-child(2) {
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timer .controls .row {
+  flex-shrink: 0;
+}
+@media (max-width: 386px) {
+  .timer .controls .small {
+    font-size: 10px;
+  }
+  .timer .controls button {
+    width: 36px;
+    height: 36px;
+  }
+}

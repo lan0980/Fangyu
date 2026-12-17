@@ -117,7 +117,7 @@ const catalog = {
     "不同城市的天气与温度",
     "生活",
     "#299ddc",
-    "按需向 Open-Meteo 发送所选城市的坐标",
+    "向 Open-Meteo 发送手选城市坐标，或授权后在前台发送大致位置",
   ],
   todo: [
     "今日清单",
@@ -131,7 +131,7 @@ const catalog = {
     "时钟、日期与城市天气",
     "生活",
     "#4073d2",
-    "读取本机时钟，按需向 Open-Meteo 发送所选城市的坐标",
+    "读取本机时钟，向 Open-Meteo 发送手选城市坐标，或授权后在前台发送大致位置",
   ],
 };
 
@@ -272,6 +272,7 @@ function instance(k, id, name, def = catalog[k][5]) {
       break;
     case "clock":
     case "cloud":
+      c.auto = "ask";
       c.city = k === "cloud" ? "成都" : "重庆";
       break;
   }

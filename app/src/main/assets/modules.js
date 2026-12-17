@@ -38,7 +38,7 @@ function stamp(c) {
 }
 const pending = new Map();
 let request = 0;
-function readJson(url) {
+function readJson(url, temporaryKey) {
   return new Promise((resolve, reject) => {
     if (!window.Fangyu) return reject(Error("请使用安卓版联网刷新"));
     const id = ++request;
@@ -51,7 +51,8 @@ function readJson(url) {
         reject(Error("返回内容不是 JSON"));
       }
     });
-    window.Fangyu.readMetrics(id, url);
+    if (temporaryKey) window.Fangyu.readBalance(id, temporaryKey);
+    else window.Fangyu.readMetrics(id, url);
   });
 }
 window.onMetrics = (id, s) => {
@@ -80,50 +81,23 @@ const percent = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
 const refreshing = new Set();
 async function refresh(c) {
   if (refreshing.has(c.id)) return toast("正在刷新中");
-  const server = c.k === "server",
-    city = c.city,
-    url = c.url;
-  const current = () =>
-    cards.includes(c) && !off.has(c.k) && c.city === city && c.url === url;
+  const url = c.url;
+  const current = () => cards.includes(c) && !off.has(c.k) && c.url === url;
   refreshing.add(c.id);
   toast("正在获取数据…");
   try {
     let data;
-    if (server) {
-      const r = await readJson(endpoint(url));
-      if (
-        !r ||
-        !percent(r.cpu) ||
-        !percent(r.memory) ||
-        !Number.isFinite(r.upload) ||
-        r.upload < 0
-      )
-        throw Error("读取失败，请检查网络和指标格式");
-      data = [r.cpu, r.memory, r.upload].map((n) => +n.toFixed(1));
-    } else {
-      const [lat, lon] = cities[city];
-      const w = (
-        await readJson(
-          "https://api.open-meteo.com/v1/forecast?latitude=" +
-            lat +
-            "&longitude=" +
-            lon +
-            "&current=temperature_2m,relative_humidity_2m,weather_code",
-        )
-      )?.current;
-      if (
-        !w ||
-        !Number.isFinite(w.temperature_2m) ||
-        !percent(w.relative_humidity_2m) ||
-        !percent(w.weather_code)
-      )
-        throw Error("天气暂不可用，请稍后重试");
-      data = {
-        temp: Math.round(w.temperature_2m),
-        humidity: w.relative_humidity_2m,
-        sky: weatherName(w.weather_code),
-      };
-    }
+
+    const r = await readJson(endpoint(url));
+    if (
+      !r ||
+      !percent(r.cpu) ||
+      !percent(r.memory) ||
+      !Number.isFinite(r.upload) ||
+      r.upload < 0
+    )
+      throw Error("读取失败，请检查网络和指标格式");
+    data = [r.cpu, r.memory, r.upload].map((n) => +n.toFixed(1));
     if (!current()) return;
     c.data = data;
     c.at = Date.now();
@@ -137,7 +111,7 @@ async function refresh(c) {
     refreshing.delete(c.id);
     persist();
     if (current() && tab === "home") {
-      if ($(".sheet")) needsPaint = true;
+      if ($(".sheet") || edit || lifting()) needsPaint = true;
       else paint();
     }
   }
@@ -185,11 +159,11 @@ function draw(c) {
   if (t === "clock" || t === "cloud") cls += " clock";
   if (t === "clock") {
     let w = c.data;
-    body = `${mountain}<div class="between" style="align-items:flex-start"><div><div class="num" data-clock>${hm()}</div><div class="date">${md()}</div></div><div style="text-align:right"><span class="row" style="gap:5px">${I("cloud", 25)}<span class="n" style="font-size:28px">${w ? w.temp : "–"}°</span></span>${esc(c.city)} · ${w ? w.sky : "天气"}</div></div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点选择城市并刷新"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
+    body = `${mountain}<div class="between" style="align-items:flex-start"><div><div class="num" data-clock>${hm()}</div><div class="date">${md()}</div></div><div style="text-align:right"><span class="row" style="gap:5px">${I("cloud", 25)}<span class="n" style="font-size:28px">${w ? w.temp : "–"}°</span></span>${esc(c.city)} · ${w ? w.sky : "天气"}</div></div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
   }
   if (t === "cloud") {
     const w = c.data;
-    body = `${mountain}<div class="between"><div><h3>${esc(c.city)}　·　${w ? w.sky : "城市天气"}</h3><div class="num">${w ? w.temp : "–"}°</div></div>${I("cloud", 48)}</div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点选择城市并刷新"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
+    body = `${mountain}<div class="between"><div><h3>${esc(c.city)}　·　${w ? w.sky : "城市天气"}</h3><div class="num">${w ? w.temp : "–"}°</div></div>${I("cloud", 48)}</div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
   }
   if (t === "server") {
     cls += " server";
@@ -197,7 +171,7 @@ function draw(c) {
   }
   if (t === "timer") {
     cls = "compact timer";
-    body = `<h3 class="row">${I("timer", 19)}${name}</h3><div class="n" data-time="${id}">${timer(c)}</div><div class="between"><span class="small">${c.until ? "专注中" : c.sec === c.duration ? "准备开始" : c.sec ? "已暂停" : "已完成"}</span>${B("play:" + id, I(c.until ? "pause" : "play", 16), "round blue", "开始或暂停")}</div>`;
+    body = `<h3 class="row">${I("timer", 19)}${name}</h3><div class="n" data-time="${id}">${timer(c)}</div><div class="between controls"><span class="small">${c.until ? "专注中" : c.sec === c.duration ? "准备开始" : c.sec ? "已暂停" : "已完成"}</span><div class="row">${B("reset:" + id, I("reset", 17), "round", "重置计时")}${B("play:" + id, I(c.until ? "pause" : "play", 16), "round blue", "开始或暂停")}</div></div>`;
   }
   if (t === "todo") {
     cls = "compact todo";
@@ -229,7 +203,7 @@ function draw(c) {
   if (t === "water") {
     body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * (c.ml || 250)} <small>/ 2000 ml</small></div>`;
   }
-  let extra = extraCard(c);
+  let extra = extraCard(c) || serviceCard(c);
   if (extra) ({ cls, body } = extra);
   return `<div class="${cls.startsWith("wide") ? "wide" : ""}"><div class="card ${cls}" style="margin:0" role="button" tabindex="0" data-act="detail:${id}">${body}</div>${edit ? `<div class="editbar">${B("up:" + id, I("up"), "", "前移")}${B("down:" + id, I("down"), "", "后移")}${B("remove:" + id, "移除", "red")}</div>` : ""}</div>`;
 }
@@ -255,13 +229,7 @@ function details(c, selected) {
       break;
     case "clock":
     case "cloud":
-      main = `<h2>${esc(c.city)}　${c.data ? c.data.temp + "° " + c.data.sky : ""}</h2><p>${stamp(c)} · 数据来自 Open-Meteo</p><label>选择城市<select class="field" id="city">${Object.keys(
-        cities,
-      )
-        .map((s) => `<option ${s === c.city ? "selected" : ""}>${s}</option>`)
-        .join(
-          "",
-        )}</select></label><p>刷新时仅发送所选城市的坐标，不使用手机定位。</p>${B("fetch:" + id, "刷新天气", "btn full blue")}`;
+      main = weatherEditor(c);
       break;
     case "water":
       main = `<h2>今日已喝 ${c.cups} 杯</h2><p>每日按本地日期重新计数。</p>${B("cup:" + id, "喝一杯 · " + (c.ml || 250) + " ml", "btn full blue")}${B("undo:" + id, "撤销一杯", "tiny")}`;
@@ -270,7 +238,7 @@ function details(c, selected) {
       main = `<label>名称<input class="field" maxlength="16" id="label" value="${esc(c.name)}"></label><label>目标日期<input class="field" type="date" id="target" value="${new Date(c.target * 86400000).toISOString().slice(0, 10)}"></label>${B("days:" + id, "保存修改", "btn full blue")}`;
       break;
     default:
-      main = extraDetails(c, selected);
+      main = extraDetails(c, selected) || serviceDetails(c);
       break;
     case "planet":
       main = moon() + "<p>用平均朔望月和当前时间估算，供日常参考。</p>";

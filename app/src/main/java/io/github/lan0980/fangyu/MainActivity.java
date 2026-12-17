@@ -22,6 +22,59 @@ public final class MainActivity extends Activity {
     private WebView web;
     private boolean exportArchive;
     private String exportBody;
+    private WeatherLocation location;
+    private int topInset, bottomInset;
+
+    private void pushInsets() {
+        float scale = getResources().getDisplayMetrics().density;
+        web.evaluateJavascript("document.documentElement.style.setProperty('--safe-top','"
+            + Math.round(topInset / scale) + "px');document.documentElement.style.setProperty('--safe-bottom','"
+            + Math.round(bottomInset / scale) + "px')", null);
+    }
+
+    private void configureInsets(FrameLayout frame) {
+        Window win = getWindow();
+        win.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        if (android.os.Build.VERSION.SDK_INT >= 27) win.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            win.setStatusBarContrastEnforced(false);
+            win.setNavigationBarContrastEnforced(false);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            win.setDecorFitsSystemWindows(false);
+        } else {
+            View decor = win.getDecorView();
+            decor.setSystemUiVisibility(decor.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                var bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                topInset = bars.top;
+                bottomInset = bars.bottom;
+                int keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                v.setPadding(bars.left, 0, bars.right, Math.max(0, keyboard - bottomInset));
+                pushInsets();
+                return WindowInsets.CONSUMED;
+            }
+            topInset = insets.getSystemWindowInsetTop();
+            bottomInset = Math.min(insets.getStableInsetBottom(), insets.getSystemWindowInsetBottom());
+            v.setPadding(insets.getSystemWindowInsetLeft(), 0, insets.getSystemWindowInsetRight(),
+                Math.max(0, insets.getSystemWindowInsetBottom() - bottomInset));
+            pushInsets();
+            return insets.consumeSystemWindowInsets();
+        });
+        frame.requestApplyInsets();
+    }
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request == WeatherLocation.REQUEST) location.afterPermission();
+    }
+
+    @Override protected void onStop() {
+        location.cancel();
+        super.onStop();
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -29,16 +82,8 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         frame.addView(web);
         setContentView(frame);
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            getWindow().setDecorFitsSystemWindows(false);
-            frame.setOnApplyWindowInsetsListener((v, insets) -> {
-                var bars = insets.getInsets(WindowInsets.Type.systemBars() |
-                    WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsets.CONSUMED;
-            });
-            frame.requestApplyInsets();
-        }
+        configureInsets(frame);
+        location = new WeatherLocation(this, web);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -46,6 +91,7 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) { pushInsets(); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 return true;
             }
@@ -76,6 +122,13 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public boolean canLocate() { return location.granted(); }
+        @JavascriptInterface public void locate(int id, boolean prompt) {
+            runOnUiThread(() -> location.start(id, prompt));
+        }
+        @JavascriptInterface public void liftFeedback() {
+            runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS));
+        }
         @JavascriptInterface public void readDevice(int id, String modules) {
             workers.execute(() -> {
                 JSONObject snapshot = DeviceSnapshot.read(getApplicationContext(), modules);
@@ -139,8 +192,21 @@ public final class MainActivity extends Activity {
             });
         }
 
-        // Only user-initiated, read-only HTTPS requests. Credentials and redirects are not accepted.
+        // Read-only HTTPS. Generic requests reject embedded credentials and redirects.
         @JavascriptInterface public void readMetrics(int request, String endpoint) {
+            getJson(request, endpoint, null);
+        }
+
+        // The temporary key can only be sent to the provider's own balance endpoint.
+        @JavascriptInterface public void readBalance(int request, String key) {
+            if (key == null || !key.matches("[a-zA-Z0-9_.-]{8,256}")) {
+                runOnUiThread(() -> web.evaluateJavascript("window.onMetrics(" + request + ",null)", null));
+                return;
+            }
+            getJson(request, "https://api.deepseek.com/user/balance", key);
+        }
+
+        private void getJson(int request, String endpoint, String key) {
             workers.execute(() -> {
                 String result = "null";
                 HttpsURLConnection conn = null;
@@ -149,7 +215,9 @@ public final class MainActivity extends Activity {
                     if (!"https".equals(u.getProtocol()) || u.getUserInfo() != null) throw new IOException();
                     conn = (HttpsURLConnection) u.openConnection();
                     conn.setInstanceFollowRedirects(false);
-                    conn.setRequestProperty("User-Agent", "Fangyu-Android/2.0");
+                    conn.setUseCaches(false);
+                    if (key != null) conn.setRequestProperty("Authorization", "Bearer " + key);
+                    conn.setRequestProperty("User-Agent", "Fangyu-Android/3.0-preview.1");
                     conn.setConnectTimeout(7000);
                     conn.setReadTimeout(9000);
                     conn.setRequestProperty("Accept", "application/json");

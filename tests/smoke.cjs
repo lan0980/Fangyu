@@ -112,13 +112,11 @@ const { chromium } = require("playwright"),
     await act("preview");
     let [dl] = await Promise.all([p.waitForEvent("download"), act("download")]);
     await act("mode:2");
-    await p
-      .locator("#file")
-      .setInputFiles({
-        name: "day.json",
-        mimeType: "application/json",
-        buffer: require("fs").readFileSync(await dl.path()),
-      });
+    await p.locator("#file").setInputFiles({
+      name: "day.json",
+      mimeType: "application/json",
+      buffer: require("fs").readFileSync(await dl.path()),
+    });
     await p.waitForTimeout(200);
     await act("save");
     assert((await text()).includes("去西藏"));
@@ -173,13 +171,11 @@ const { chromium } = require("playwright"),
       '{"type":"unknown"}',
       "{",
     ]) {
-      await p
-        .locator("#file")
-        .setInputFiles({
-          name: "bad.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(bad),
-        });
+      await p.locator("#file").setInputFiles({
+        name: "bad.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(bad),
+      });
       await p.waitForFunction(() => !document.querySelector("#file").value);
       assert.equal(await p.locator("[data-act=save]").count(), 0);
     }
@@ -218,8 +214,7 @@ const { chromium } = require("playwright"),
       };
     });
     await open(6);
-    await p.locator("#city").selectOption({ label: "深圳" });
-    await act("fetch:6");
+    await p.getByRole("button", { name: "深圳", exact: true }).click();
     await p.waitForFunction(() =>
       document.querySelector(".clock").innerText.includes("22°"),
     );
@@ -286,8 +281,10 @@ const { chromium } = require("playwright"),
       return (await state()).cards[0].id;
     };
     await act("tab:store");
-    assert.equal(await p.locator("#results .item").count(), 20);
-    await act("deviceHub");
+    assert.equal(await p.locator("#results .item").count(), 25);
+    await act("monitorHub");
+    assert.equal(await p.locator("#results .item").count(), 5);
+    await act("filter:设备");
     assert.equal(await p.locator("#results .item").count(), 7);
     await act("filter:全部");
     let battery = await installCard("battery");
@@ -392,11 +389,27 @@ const { chromium } = require("playwright"),
     await act("save");
     let custom = (await state()).cards[0];
     await act("cup:" + custom.id);
+
     await act("tab:manage");
     await act("about:" + custom.k);
     await act("copy:" + custom.k);
     assert.equal(await p.locator("#title").inputValue(), "测试water");
     const before = await state();
+    await p.evaluate(() => localStorage.clear());
+    await p.reload();
+    await require("./preview.cjs")({
+      p,
+      act,
+      open,
+      card,
+      state,
+      installCard,
+      shot,
+    });
+    await p.evaluate(
+      (previous) => localStorage.setItem("fangyu.v1", JSON.stringify(previous)),
+      before,
+    );
     await p.addInitScript(() => {
       window.Fangyu = {
         loadWorkspace() {
@@ -458,16 +471,18 @@ const { chromium } = require("playwright"),
     await p.evaluate(() => (window.latest = { tag_name: "v2.0.0" }));
     await act("update");
     assert(
-      (await p.locator("#versionResult").innerText()).includes("已是最新版本"),
+      (await p.locator("#versionResult").innerText()).includes(
+        "暂无更高正式版",
+      ),
     );
     await act("close");
     await p.evaluate(
-      () => (window.latest = { tag_name: "v2.10", body: "<img src=x>" }),
+      () => (window.latest = { tag_name: "v3.10", body: "<img src=x>" }),
     );
     await act("update");
     assert.equal(await p.locator("#versionResult img").count(), 0);
-    await act("release:v2.10");
-    assert.equal(await p.evaluate(() => window.tag), "v2.10");
+    await act("release:v3.10");
+    assert.equal(await p.evaluate(() => window.tag), "v3.10");
     assert.equal(
       await p.evaluate(() => window.updateURL),
       "https://api.github.com/repos/lan0980/Fangyu/releases/latest",

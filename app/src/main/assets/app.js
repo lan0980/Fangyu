@@ -42,11 +42,11 @@ function paint(reset = false) {
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
   page.innerHTML =
-    `<header><div><h1>${title}</h1><small>${{ home: md(), store: "20 个内置模块 · 3 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　2.0" }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: md(), store: "25 个内置模块 · 4 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　3.0 预览版" }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
-      ? `<div class="desk">${visible.map(draw).join("")}</div>${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
+      ? `<div class="desk ${edit ? "jiggle" : ""}">${visible.map(draw).join("")}</div>${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
-        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块" id="query"></div>${deviceBanner()}<div class="filters">${["全部", "效率", "生活", "设备"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div><div class="list" id="results"></div>`
+        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块" id="query"></div>${monitorBanner()}<div class="filters">${["全部", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div><div class="list" id="results"></div>`
         : tab === "make"
           ? create()
           : `<div class="panel manage"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div>${settingsLinks()}<div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览模块库", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
@@ -61,6 +61,7 @@ function paint(reset = false) {
     );
   page.scrollTop = pos;
   pollDevice();
+  weatherSetup();
 }
 function about(k, install = false) {
   let a = catalog[k],
@@ -91,14 +92,20 @@ function addForm(k) {
 }
 
 function go(k) {
+  endCard(false);
   tab = k;
   edit = false;
   paint(true);
 }
-let lastDay = today(),
+let lastWeatherCheck = Date.now(),
+  lastDay = today(),
   needsPaint = false;
 function tick() {
   liveExtra();
+  if (Date.now() - lastWeatherCheck > 60000) {
+    lastWeatherCheck = Date.now();
+    weatherSetup();
+  }
   if (lastDay !== today()) {
     lastDay = today();
     resetWater();
@@ -115,7 +122,7 @@ function tick() {
       needsPaint = true;
       toast(c.name + " · 计时结束");
     }
-  if (needsPaint && tab === "home" && !$(".sheet")) {
+  if (needsPaint && !edit && !lifting() && tab === "home" && !$(".sheet")) {
     needsPaint = false;
     paint();
   }
@@ -154,8 +161,8 @@ document.addEventListener("click", (e) => {
         paint();
         $("#query").value = q;
         return search();
-      case "deviceHub":
-        filter = "设备";
+      case "monitorHub":
+        filter = "监控";
         return paint(true);
       case "mode":
         if (tab === "make" && mode !== 2 && +x !== 2) draft = parse();
@@ -249,6 +256,19 @@ document.addEventListener("click", (e) => {
       case "detail":
         return details(c);
 
+      case "service":
+        return requestService(c);
+      case "city":
+        return chooseCity(c, cityOptions[+y]);
+      case "locate":
+        return useLocation(c);
+      case "findCity":
+        return findCity(c);
+      case "manual":
+        if (finding) finding.targets = finding.targets.filter((v) => v !== c);
+        c.auto = false;
+        persist();
+        return details(c);
       case "fetch": {
         if (refreshing.has(c.id)) return toast("正在刷新中，请稍后再试");
         if (c.k === "server") {
@@ -262,15 +282,7 @@ document.addEventListener("click", (e) => {
           }
           c.url = url;
           c.name = name;
-        } else {
-          let city = $("#city").value;
-          if (c.city !== city) {
-            c.city = city;
-            delete c.at;
-            delete c.data;
-            delete c.failed;
-          }
-        }
+        } else return chooseCity(c);
         paint();
         return refresh(c);
       }
@@ -434,6 +446,10 @@ document.addEventListener("click", (e) => {
   }
 });
 window.goBack = () => {
+  if (lifting()) {
+    endCard(false);
+    return true;
+  }
   if ($(".sheet")) closeSheet();
   else if (edit || tab !== "home") go("home");
   else return false;
@@ -445,10 +461,13 @@ document.addEventListener("keydown", (e) => {
 });
 try {
   restore();
-  tick();
   paint();
+  tick();
   setInterval(tick, 1000);
-  document.addEventListener("visibilitychange", tick);
+  document.addEventListener("visibilitychange", () => {
+    tick();
+    weatherSetup();
+  });
 } catch (e) {
   page.innerHTML =
     '<p class="panel">未能读取桌面，已保留本机数据。请重新打开方屿。</p>';
