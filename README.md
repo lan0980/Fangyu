@@ -4,7 +4,7 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 30 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载 3.0 预览版 3 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.3/Fangyu-3.0-preview.3.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.3)
+**[下载 3.0 预览版 4 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.4/Fangyu-3.0-preview.4.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.4)
 
 **[下载方屿 2.0 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v2.0/Fangyu-2.0.apk)**　·　[版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
@@ -21,17 +21,17 @@
 <img src="docs/manage.png" width="23%" alt="检查更新、说明、公告与模块管理">
 </p>
 
-以下说明与截图对应 3.0 预览版 3。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
+以下说明与截图对应 3.0 预览版 4。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
 
 ## 安装与升级
 
 - 支持 Android 8.0 及以上，需要支持现代 JavaScript 的系统 WebView。希望稳定使用请从 [GitHub 正式发布页](https://github.com/lan0980/Fangyu/releases/latest) 下载 APK。
-- **已装 3.0 预览版 2** 可从「管理 → 检查更新 → 预览版」找到本次更新，打开发布页下载 APK。
+- **已装 3.0 预览版 2 或 3** 可从「管理 → 检查更新 → 预览版」找到本次更新。这次仍需手动下载 APK 覆盖安装。从预览版 4 开始，可以在方屿内下载后续版本。
 - 已装本仓库的旧版时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
-- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 3 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
+- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 4 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
 - 本次发布使用关闭调试的 Release 构建。为支持覆盖升级，沿用了首版在本机生成的 Android Debug 测试证书。自编译版本通常使用不同签名，无法直接覆盖官方包。
 
-3.0 预览版 3 SHA-256 为 `803481e31c62bc49f4a67ebaa796694b7325bab386734880165420e4778b070c`。
+3.0 预览版 4 SHA-256 为 `9b5b89ee0b009bdf8257e56e94c7c21f3a60e52aaec5603d5557749834b10fdb`。
 
 2.0 正式版 SHA-256 为 `26fa663d6b2a94312f8cb45bc281707ff73eda0a2e11b5cd8c2abaf52f7229fa`。
 
@@ -41,7 +41,7 @@
 
 进入「模块库 → 工具」，点名称就能离线试算。比如在折扣计算里输入原价 199、折数 8、折后再减 10，可看到实付 149.20 元，节省 49.80 元。点「添加到桌面」保存参数，再次打开卡片可以继续计算。文字统计只保留工具入口。
 
-## 选择更新通道
+## 应用内更新
 
 <img src="docs/updates.png" width="205" align="right" alt="检查更新页，已选择预览版">
 
@@ -49,9 +49,21 @@
 
 - **正式版** 只检查 GitHub 最新正式发布。适合日常使用。
 - **预览版** 从最近 10 次发布里比较带有 APK 的预览版和正式版，适合提前试用新模块。相同版本的正式版优先于预览版。
-- 有更新时会显示发布说明。点「打开 GitHub 下载页」，选择 APK 并按系统提示安装。下载和安装都由你确认。
+- 有更新时，查看更新内容并点「下载更新」。方屿直接从本仓库下载 APK，无需打开浏览器。关闭面板后可再次进入查看进度。可以取消下载，失败后可重新检查。
 - 切回正式版只改变检查范围。例如已装 3.0 预览版时，若正式版仍为 2.0，页面会提示当前版本较新。可等待 3.0 正式版发布后再覆盖升级。
 - 若网络不可用或未取得有效安装包信息，可以稍后重试。版本公告和使用说明可以离线查看。
+
+<br clear="both">
+
+<img src="docs/download.png" width="205" align="right" alt="模拟后续版本下载进度">
+
+### 下载完成后
+
+1. 等待方屿核对大小、SHA-256、包名、版本和签名。安装包必须与当前应用签名一致，版本号必须更高。
+2. 点「安装更新」。如果尚未授权，请在系统设置里允许方屿安装应用并返回。随后在 Android 安装界面确认。取消安装后可以重试或删除安装包。
+3. 安装完成后重新打开方屿。安装包临时存放在应用私有缓存，应用进程重启或缓存被清理后需要重新下载。
+
+进度截图使用模拟的后续版本和下载数据。实际可用版本以 [GitHub 发布记录](https://github.com/lan0980/Fangyu/releases) 为准。
 
 <br clear="both">
 
@@ -141,14 +153,16 @@
 .\gradlew.bat :app:assembleDebug :app:assembleRelease :app:lintRelease
 javac -encoding UTF-8 -d build/classes app/src/main/java/io/github/lan0980/fangyu/ModuleFile.java tests/ModuleFileTest.java
 java -cp build/classes ModuleFileTest
+javac -encoding UTF-8 -d build/classes app/src/main/java/io/github/lan0980/fangyu/UpdateFile.java tests/UpdateFileTest.java
+java -cp build/classes io.github.lan0980.fangyu.UpdateFileTest
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、长按触摸排序、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动、系统主题切换、工具计算与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
+浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、模拟下载与安装状态、长按触摸排序、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动、系统主题切换、工具计算与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
 
-[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`theme.js` 同步外观，`tools.js` 提供离线工具，`updates.js` 负责筛选发布与比较版本，`app.js` 处理页面切换和操作。
+[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`theme.js` 同步外观，`tools.js` 提供离线工具，`updates.js` 负责筛选发布、比较版本并显示进度，`UpdateFile.java` 和 `UpdateManager.java` 负责下载、校验和请求系统安装，`app.js` 处理页面切换和操作。
 
 ## 许可与协作
 

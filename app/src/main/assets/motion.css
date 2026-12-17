@@ -368,3 +368,31 @@ header.editing {
 #versionResult .panel p:last-child {
   margin-bottom: 0;
 }
+#versionResult progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  margin: 18px 0 8px;
+}
+#versionResult progress::-webkit-progress-bar {
+  background: #7895ca33;
+}
+#versionResult progress::-webkit-progress-value {
+  background: linear-gradient(100deg, #3963ed, #26b6aa);
+  border-radius: 10px;
+}
+#versionResult #percent {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.updateNotes summary {
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 42px;
+  font-size: 14px;
+}

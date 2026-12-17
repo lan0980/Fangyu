@@ -455,8 +455,10 @@ document.addEventListener("click", (e) => {
         return checkVersion();
       case "update":
         return checkVersion();
-      case "release":
-        return window.Fangyu?.openRelease(x);
+      case "installUpdate":
+        return window.Fangyu.installUpdate();
+      case "cancelUpdate":
+        return window.Fangyu.cancelUpdate();
     }
     paint();
     if (dialog && c) details(c);

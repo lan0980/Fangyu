@@ -101,6 +101,22 @@ public final class MainActivity extends Activity {
         if (request == WeatherLocation.REQUEST) location.afterPermission();
     }
 
+    private UpdateManager updates() { return (UpdateManager) getApplication(); }
+
+    void refreshUpdate() {
+        if (!isDestroyed()) web.evaluateJavascript("window.refreshUpdate && window.refreshUpdate()", null);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updates().resume(this);
+    }
+
+    @Override protected void onPause() {
+        updates().pause(this);
+        super.onPause();
+    }
+
     @Override protected void onStop() {
         location.cancel();
         super.onStop();
@@ -208,14 +224,18 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface public String appVersion() { return BuildConfig.VERSION_NAME; }
 
-        @JavascriptInterface public void openRelease(String version) {
-            if (version == null || !version.matches("v[0-9]{1,5}([.][0-9]{1,5}){1,2}(-preview[.][1-9][0-9]{0,5})?")) return;
-            runOnUiThread(() -> {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
-                        "https://github.com/lan0980/Fangyu/releases/tag/" + version)));
-                } catch (RuntimeException e) { note("请使用浏览器打开 GitHub 发布页"); }
-            });
+        @JavascriptInterface public String updateState() { return updates().status(); }
+
+        @JavascriptInterface public void downloadUpdate(String tag, int size, String digest) {
+            runOnUiThread(() -> updates().start(tag, size, digest));
+        }
+
+        @JavascriptInterface public void cancelUpdate() {
+            runOnUiThread(() -> updates().discard());
+        }
+
+        @JavascriptInterface public void installUpdate() {
+            runOnUiThread(() -> updates().install());
         }
 
         @JavascriptInterface public void saveModule(String json, boolean archive) {
@@ -285,6 +305,10 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == UpdateManager.SETTINGS) {
+            updates().afterSettings();
+            return;
+        }
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         if (uri != null && !"content".equals(uri.getScheme())) uri = null;
         if (code == OPEN && uri != null) {

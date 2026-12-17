@@ -57,21 +57,94 @@ function updateChannelButton(id, label) {
   return `<button data-act="channel:${id}" class="${active ? "on" : ""}" aria-pressed="${active}">${label}</button>`;
 }
 
+function apkSize(n) {
+  return n >= 1048576
+    ? (n / 1048576).toFixed(1) + " MB"
+    : Math.ceil(n / 1024) + " KB";
+}
+
+function updateState() {
+  return JSON.parse(window.Fangyu?.updateState?.() || "null");
+}
+
+// The native transfer survives closing this sheet. Read its current snapshot on each callback.
+function refreshUpdate() {
+  const box = $("#versionResult");
+  if (!box) return;
+  const state = updateState();
+  if (!state) {
+    if (box.dataset.stage) checkVersion();
+    return;
+  }
+  const { stage, tag, size, bytes, message, allowed } = state;
+  const downloading = stage === "downloading",
+    ready = stage === "ready",
+    failed = stage === "failed";
+  const titles = {
+    downloading: "正在下载",
+    checking: "正在校验安装包",
+    ready: "安装包已验证",
+    installing: "等待系统安装",
+    failed: "更新未完成",
+  };
+  const hint =
+    message ||
+    (ready
+      ? allowed
+        ? "点击安装后，请在安卓系统界面确认更新。"
+        : "首次更新需要允许方屿安装应用。授权返回后，请在系统安装界面确认。"
+      : downloading
+        ? "可以关闭此窗口，在「检查更新」中查看进度。"
+        : stage === "checking"
+          ? "正在核对文件、版本与应用签名。"
+          : "请在系统安装界面确认，安装完成后重新打开方屿。");
+  if (!downloading || box.dataset.stage !== stage) {
+    box.dataset.stage = stage;
+    document
+      .querySelectorAll(".channels button")
+      .forEach((b) => (b.disabled = true));
+    $("#channelHint").textContent =
+      "方屿 " + formatVersion(tag.slice(1)) + "　·　" + apkSize(size);
+    box.innerHTML =
+      `<div class="panel"><div class="between"><h3 class="row">${I(ready ? "check" : failed ? "info" : "import", 19)}${titles[stage]}</h3><b id="percent"></b></div>
+    ${downloading ? '<progress max="100" aria-label="安装包下载进度"></progress><small id="downloadBytes"></small>' : ""}
+    <p>${esc(hint)}</p></div>` +
+      (ready
+        ? B(
+            "installUpdate",
+            allowed ? "安装更新" : "去授权并继续安装",
+            "btn full blue",
+          ) + B("cancelUpdate", "删除安装包", "tiny")
+        : downloading || stage === "checking"
+          ? B("cancelUpdate", "取消下载", "btn full")
+          : failed
+            ? B("cancelUpdate", "重新检查", "btn full blue")
+            : "");
+  }
+  if (downloading) {
+    const percent = Math.floor((bytes * 100) / size);
+    $("#percent").textContent = percent + "%";
+    box.querySelector("progress").value = percent;
+    $("#downloadBytes").textContent = apkSize(bytes) + " / " + apkSize(size);
+  }
+}
+
 async function checkVersion() {
   const preview = updateChannel === "preview";
   sheet(
     "检查更新",
     `<div class="buildInfo row"><span>${I("manage", 25)}</span><div><small>当前安装</small><h3>方屿 ${esc(formatVersion(appVersion))}</h3></div></div>
     <div class="switch channels" role="group" aria-label="更新通道">${updateChannelButton("stable", "正式版")}${updateChannelButton("preview", "预览版")}</div>
-    <p>${preview ? "提前体验新功能，可能遇到问题。也会检查更新的正式版。" : "只检查正式版，适合日常使用。切换通道不会更改已安装的版本。"}</p>
+    <p id="channelHint">${preview ? "提前体验新功能，可能遇到问题。也会检查更新的正式版。" : "只检查正式版，适合日常使用。切换通道不会更改已安装的版本。"}</p>
     <div id="versionResult" role="status" aria-live="polite"><p>正在查询 GitHub…</p></div>`,
   );
   const box = $("#versionResult");
+  if (updateState()) return refreshUpdate();
   try {
     const data = await readJson(
       releasesUrl + (preview ? "?per_page=10" : "/latest"),
     );
-    if (!box.isConnected) return;
+    if (!box.isConnected || box.dataset.stage) return;
     const candidate = selectRelease(data, preview);
     if (!candidate) throw Error();
     const { release, parts } = candidate;
@@ -79,25 +152,46 @@ async function checkVersion() {
     const label = esc(formatVersion(release.tag_name.slice(1)));
     const title =
       diff > 0 ? "发现新版本" : diff === 0 ? "已是最新版本" : "当前版本较新";
+    const asset = release.assets.find(
+      (a) =>
+        a?.state === "uploaded" &&
+        a.name === "Fangyu-" + release.tag_name.slice(1) + ".apk",
+    );
+    if (
+      diff > 0 &&
+      (!Number.isSafeInteger(asset.size) ||
+        asset.size <= 0 ||
+        asset.size > 64 * 1024 * 1024 ||
+        typeof asset.digest !== "string" ||
+        !/^sha256:[a-f0-9]{64}$/.test(asset.digest))
+    )
+      throw Error();
     const detail =
       diff < 0
         ? "保留当前版本，等有更高版本再更新。"
         : diff > 0
-          ? "在发布页下载 APK，按系统提示覆盖安装。请保留原应用。"
+          ? "在应用内下载并校验安装包，安装前由你确认。"
           : "";
     const notes =
       diff > 0 && release.body
-        ? `<p class="releaseNotes">${esc(String(release.body).slice(0, 1500))}</p>`
+        ? `<details class="updateNotes"><summary>查看更新内容</summary><p class="releaseNotes">${esc(String(release.body).slice(0, 1500))}</p></details>`
         : "";
     box.innerHTML =
-      `<div class="panel"><h3 class="row">${I(diff > 0 ? "import" : diff < 0 ? "info" : "check", 19)}${title}</h3><p>最新发布　${label}</p>${detail ? "<p>" + detail + "</p>" : ""}</div>` +
+      `<div class="panel"><h3 class="row">${I(diff > 0 ? "import" : diff < 0 ? "info" : "check", 19)}${title}</h3><p>最新发布　${label}</p>${detail ? "<p>" + detail + "</p>" : ""}${notes}</div>` +
       (diff > 0
-        ? B(
-            "release:" + release.tag_name,
-            "打开 GitHub 下载页",
-            "btn full blue",
-          ) + notes
+        ? `<button class="btn full blue" id="downloadUpdate">下载更新　${apkSize(asset.size)}</button>`
         : B("update", "重新检查", "btn full blue"));
+    if (diff > 0) {
+      box.querySelector("button").onclick = () => {
+        if (!window.Fangyu?.downloadUpdate)
+          return toast("请在安卓应用中下载更新");
+        window.Fangyu.downloadUpdate(
+          release.tag_name,
+          asset.size,
+          asset.digest,
+        );
+      };
+    }
   } catch {
     if (!box.isConnected) return;
     box.innerHTML =

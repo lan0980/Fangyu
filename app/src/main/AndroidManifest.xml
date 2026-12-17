@@ -2,8 +2,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <application tools:targetApi="31" android:label="方屿 Fangyu" android:icon="@mipmap/launcher" android:allowBackup="false" android:fullBackupContent="false"
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application android:name=".UpdateManager" tools:targetApi="31" android:label="方屿 Fangyu" android:icon="@mipmap/launcher" android:allowBackup="false" android:fullBackupContent="false"
         android:theme="@style/AppTheme" android:usesCleartextTraffic="false" android:dataExtractionRules="@xml/extraction_rules">
+        <receiver android:name=".UpdateManager$Result" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true"
             android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
             <intent-filter>

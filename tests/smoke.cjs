@@ -22,7 +22,10 @@ const { chromium } = require("playwright"),
       if (m.type() === "error") console.log(m.text());
     });
     const shot = async (name) => {
-      if (process.env.SCREENSHOTS) {
+      if (
+        process.env.SCREENSHOTS === "1" ||
+        process.env.SCREENSHOTS?.split(",").includes(name)
+      ) {
         await p.waitForTimeout(510);
         await p.evaluate(
           () => (document.querySelector("#toast").textContent = ""),
@@ -433,8 +436,27 @@ const { chromium } = require("playwright"),
           window.updateURL = url;
           window.onMetrics(id, JSON.stringify(window.latest));
         },
-        openRelease(tag) {
-          window.tag = tag;
+        updateState() {
+          return JSON.stringify(window.transfer || null);
+        },
+        downloadUpdate(tag, size, digest) {
+          window.downloadArgs = [tag, size, digest];
+          window.transfer = {
+            tag,
+            size,
+            bytes: size / 4,
+            stage: "downloading",
+            allowed: false,
+            message: "",
+          };
+          window.refreshUpdate();
+        },
+        cancelUpdate() {
+          window.transfer = null;
+          window.refreshUpdate();
+        },
+        installUpdate() {
+          window.installCalls = (window.installCalls || 0) + 1;
         },
       };
     });
