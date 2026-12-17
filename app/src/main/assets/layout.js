@@ -2,6 +2,7 @@
 const tablet = matchMedia("(min-width: 600px)");
 const columns = () => (tablet.matches ? 4 : 2);
 const defaultWide = new Set([
+  "gear",
   "clock",
   "cloud",
   "server",

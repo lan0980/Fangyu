@@ -2,11 +2,17 @@
 
 [![授权 MIT](https://img.shields.io/badge/License-MIT-2867df.svg)](LICENSE) [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-147858.svg)](docs/device-test.md)　[正式发布](https://github.com/lan0980/Fangyu/releases/latest) · [全部版本](https://github.com/lan0980/Fangyu/releases) · [反馈问题](https://github.com/lan0980/Fangyu/issues/new/choose) · [参与开发](CONTRIBUTING.md) · [隐私说明](PRIVACY.md)
 
-把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
+把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[历史预览版 5](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.5)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 预览版 2](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.2)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
+
+**[下载方屿 3.2 预览版 2 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.2/Fangyu-3.2-preview.2.apk)**　已安装 3.1 可在「管理 → 检查更新 → 预览版 → 下载更新」覆盖安装。请先备份重要数据，切回正式通道无法直接降级到 3.1，卸载会清除本地数据。
+
+预览版支持检测网站、纯文本健康接口、Better Stack、Atlassian Statuspage 和可选的云主机快照。[配置说明](docs/monitor.md) 包括无法直连时的选择。
+
+本次预览还在「工具箱 → 生活」新增数码账本。每本可记录多台设备，选一台在桌面展示。日均成本为（实付价 ＋ 维修费 − 转卖回款）÷ 使用天数，按自然日计算，含购买日和停用日。使用中算到今天，停用后保留历史记录。
 
 <p>
 <img src="docs/home.png" width="23%" alt="桌面与浮动玻璃导航">
@@ -174,7 +180,7 @@
 ## 网络与隐私
 
 - 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号、Wi-Fi 名称、系统日历。
-- 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。在线监控均需手动刷新。
+- 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。3.1 在线监控需手动刷新。3.2 预览版 2 可为服务状态卡片单独开启前台定时检测。
 - 自动天气启用后，在应用桌面前台按需更新，向 [Open-Meteo](https://open-meteo.com/en/docs) 发送四舍五入至两位小数的经纬度。方屿不申请后台和精确定位，不保存设备坐标。手选会保存所选地点的坐标并用于刷新。联网搜索会把输入地名发送至 [地名服务](https://open-meteo.com/en/docs/geocoding-api)。免费服务适用于[非商业使用](https://open-meteo.com/en/pricing)，网络可用性因地区而异。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
 - 服务器卡片默认标明「示例」。填写自有的 HTTPS 只读地址后，应用按需发起 GET 请求。成功时显示读数和本地读取时间，失败时标注并保留该地址的上次读数。曲线仅用于示例，不推算真实历史。
 - 指标接口需返回 HTTP 200，JSON 正文上限 64 KB。`cpu` 和 `memory` 为 0 到 100 的百分数，`upload` 为非负 MB/s。禁止在地址中放置密码、密钥等敏感信息。当前版本不支持查询参数、登录或重定向。请仅连接有访问权限的服务。
@@ -183,7 +189,7 @@
 {"cpu":28,"memory":64,"upload":3.8}
 ```
 
-- 服务状态要求返回 `{"ok":true,"version":"1.2"}`，其中版本可选，耗时包括本次网络往返。请求失败和服务报告异常分开显示。
+- 3.1 的服务状态要求返回 `{"ok":true,"version":"1.2"}`，其中版本可选，耗时包括本次网络往返。请求失败和服务报告异常分开显示。
 - API 余量要求返回 `{"remaining":760,"total":1000,"unit":"次"}`，单位可以自定。没有接口时可用「用量预算」手动记账。两种自有接口都沿用上面的 HTTPS 限制。
 - [DeepSeek 余额](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/) 只向 `https://api.deepseek.com/user/balance` 发送单次输入的密钥。方屿不保存密钥，接口地址、余额读数、账户可用状态和时间等信息保存在本机。请勿向他人分享密钥或未遮挡的截图。
 

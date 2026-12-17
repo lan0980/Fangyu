@@ -198,6 +198,7 @@ function draw(c, entry, cols) {
   }
   if (t === "water") cls += " water";
   let extra =
+    (t === "gear" && gearCard(c)) ||
     (t === "goal" && goalCard(c)) ||
     toolCard(c) ||
     extraCard(c) ||
@@ -210,6 +211,7 @@ function draw(c, entry, cols) {
 }
 
 function details(c, selected) {
+  if (c.k === "health") return monitorSheet(c);
   let t = kind(c.k),
     id = c.id,
     main = "";

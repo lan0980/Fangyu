@@ -36,6 +36,7 @@ function hostEditor(c, append = false) {
       ? ""
       : B("newHost:" + c.id, "在这张卡片添加主机", "btn full") +
         B("add:server", "添加独立卡片", "btn full") +
+        B("monitorNew", "没有指标接口？添加服务状态", "btn full") +
         (c.hosts?.length
           ? B("removeHost:" + c.id, "移除当前主机", "tiny")
           : ""))

@@ -69,6 +69,16 @@ module.exports = async ({ p, act, open, card, state, installCard, shot }) => {
           5,
         );
       },
+      probeService(id) {
+        window.onProbe(
+          id,
+          200,
+          35,
+          0,
+          "",
+          JSON.stringify({ ok: true, version: "<img>" }),
+        );
+      },
       readMetrics(id, url) {
         let data = url.includes("forecast")
           ? {

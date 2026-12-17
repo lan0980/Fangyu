@@ -110,6 +110,7 @@ function addForm(k) {
   let c = add(k);
   if (kind(k) === "cloud") c.city = "成都";
   go("home");
+  if (k === "gear") return gearEditor(c);
   toast("已添加到桌面");
 }
 
@@ -133,6 +134,7 @@ let lastWeatherCheck = Date.now(),
   needsPaint = false;
 function tick() {
   liveExtra();
+  monitorTick();
   if (Date.now() - lastWeatherCheck > 60000) {
     lastWeatherCheck = Date.now();
     weatherSetup();
@@ -251,7 +253,9 @@ document.addEventListener("click", (e) => {
             esc(catalog[x][0]) +
             "」会移除关联的 " +
             cards.filter((c) => c.k === x).length +
-            " 张卡片及其配置。自建模块请先导出定义。</p>" +
+            (x === "gear"
+              ? " 张卡片及全部设备记录。</p>"
+              : " 张卡片及其配置。自建模块请先导出定义。</p>") +
             B("erase:" + x, "确认卸载", "btn full red") +
             B("close", "取消", "tiny"),
         );
@@ -273,7 +277,11 @@ document.addEventListener("click", (e) => {
           "移除卡片？",
           "<p>将清除「" +
             esc(c.name) +
-            "」的内容和设置。<br>模块和其他卡片会保留。</p>" +
+            (c.k === "gear"
+              ? "」中全部 " +
+                (c.devices?.length || 0) +
+                " 条设备记录。此操作无法撤销。</p>"
+              : "」的内容和设置。<br>模块和其他卡片会保留。</p>") +
             '<div class="grid2 removeActions">' +
             B("close", "取消", "btn") +
             B("removeYes:" + x, "确认移除", "btn red") +
@@ -285,10 +293,26 @@ document.addEventListener("click", (e) => {
         return toast("仅移除这张卡片，模块仍保留");
 
       case "detail":
+        if (c.k === "gear") return gearBook(c);
         if (c.k === "goal") return goalSheet(c);
         if (toolCatalog[c.k]) return openTool(c.k, c);
         return details(c);
 
+      case "monitorOne":
+        if (refreshing.has(c.id)) return toast("正在检测中");
+        toast("正在检测已保存的地址…");
+        return checkMonitor(c, true);
+      case "monitorAll":
+        return monitorOverview();
+      case "monitorRefresh":
+        return refreshMonitors();
+      case "monitorNew": {
+        if (!installed.includes("health")) return about("health", true);
+        if (off.has("health")) return about("health");
+        const target = add("health");
+        go("home");
+        return monitorSheet(target);
+      }
       case "service":
         return requestService(c);
       case "city":

@@ -1,0 +1,249 @@
+.card.gear,
+.gearSummary {
+  color: #f6fffc;
+  background:
+    radial-gradient(ellipse at 100% 10%, #418f80, transparent 67%),
+    linear-gradient(115deg, #123f44, #176457);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  position: relative;
+}
+.gear.wide::after,
+.gearSummary::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  right: -42px;
+  top: -100px;
+  width: 154px;
+  height: 200px;
+  transform: rotate(31deg);
+  border: 1px solid #ccffef38;
+  border-radius: 42%;
+  box-shadow:
+    0 0 0 11px #afffe513,
+    0 0 0 25px #afffe510,
+    0 0 0 41px #afffe509;
+}
+.gearHead,
+.gearFoot,
+.gearStats,
+.gearName,
+.gearPin,
+.gearEstimate {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gearHead {
+  font-weight: 600;
+  font-size: 14px;
+}
+.gearHead span,
+.gearName small {
+  margin-left: auto;
+  flex: none;
+  color: #edfffa;
+  background: #eefffa26;
+  border-radius: 20px;
+  font-size: 11px;
+  padding: 3px 9px;
+  font-weight: 500;
+}
+.gearFoot,
+.gearStats,
+.gearEstimate {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.gearFoot {
+  color: #d6f6ed;
+  border-top: 1px solid #dbfff434;
+  padding-top: 8px;
+  gap: 2px;
+}
+.gearFocus b,
+.gearName b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.gearFocus b {
+  display: block;
+  font-weight: 500;
+  color: #d6f6ed;
+}
+.gearFocus strong,
+.gearSummary strong {
+  display: block;
+  font-size: 31px;
+  line-height: 1.23;
+  letter-spacing: -0.9px;
+}
+.gearFocus strong.longPrice {
+  font-size: 22px;
+}
+.gear em,
+.gearStats em,
+.gearEstimate em {
+  font-size: 13px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.gear.square {
+  padding: 14px;
+}
+.square .gearHead {
+  font-size: 12px;
+  gap: 4px;
+}
+.square .gearHead span {
+  padding: 2px 5px;
+}
+.square .gearFoot {
+  font-size: 11px;
+  flex-direction: column;
+  align-items: start;
+  padding-top: 5px;
+}
+.square .gearFocus strong {
+  font-size: 21px;
+}
+.square .gearFocus strong.longPrice {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.square .gearFocus em {
+  font-size: 11px;
+}
+@media (max-width: 360px) {
+  .square .gearHead svg {
+    display: none;
+  }
+  .square.gear {
+    padding: 11px;
+  }
+  .square .gearFocus strong {
+    font-size: 17px;
+  }
+}
+.gearSummary {
+  border-radius: 21px;
+  padding: 17px 20px;
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+.gearSummary strong {
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.gearList {
+  background: var(--pane);
+  border: 1px solid var(--edge);
+  border-radius: 19px;
+  margin-top: 9px;
+}
+.gearRow {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 32px 14px 15px;
+  position: relative;
+}
+.gearRow + .gearRow {
+  border-top: 1px solid #74919d38;
+}
+.gearName {
+  font-size: 16px;
+}
+.gearName small {
+  margin-left: 0;
+  background: #39b89921;
+  color: var(--gear-ink);
+}
+.gearRow svg {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 10px;
+  color: var(--gray);
+}
+.gearPeriod,
+.gearStats {
+  color: var(--gray);
+  font-size: 12px;
+}
+.gearStats {
+  margin-top: 6px;
+  gap: 2px 6px;
+}
+.gearStats strong,
+.gearEstimate strong {
+  font-size: 17px;
+  color: var(--gear-ink);
+}
+:root {
+  --gear-ink: #086257;
+}
+:root[data-theme="dark"] {
+  --gear-ink: #91edd6;
+}
+#gearForm {
+  margin-top: 18px;
+}
+#gearForm .field {
+  font-size: 15px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px;
+}
+#gearForm .switch {
+  margin: 4px 0 16px;
+}
+.gearPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+}
+.gearPair label,
+.gearPair > div {
+  min-width: 0;
+}
+#gearSale,
+#gearForm .gearPair:has(#gearEndDate[hidden]) > label {
+  grid-column: 1/-1;
+}
+.gearPin {
+  min-height: 45px;
+}
+.gearPin input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+.gearEstimate {
+  border-radius: 15px;
+  background: #39b8991c;
+  padding: 12px;
+  min-height: 51px;
+  color: var(--gear-ink);
+}
+#gearForm > small {
+  display: block;
+  margin: 10px 0;
+}
+#gearForm > .grid2 {
+  margin-top: 12px;
+}
+#gearForm [hidden] {
+  display: none;
+}
+#deleteGear {
+  color: var(--gray);
+}
+@media (max-width: 355px) {
+  .gearPair {
+    display: block;
+  }
+}

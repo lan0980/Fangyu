@@ -20,6 +20,10 @@ module.exports = async ({ p, act, shot, privateState }) => {
   const base = "https://api.github.com/repos/lan0980/Fangyu/releases";
   await act("notice");
   await act("update");
+  if (
+    await p.locator('[data-act="channel:preview"][aria-pressed="true"]').count()
+  )
+    await act("channel:stable");
   assert.match(await result.innerText(), /重试/);
   assert.equal(
     await p.evaluate(() => window.updateURL),
@@ -34,7 +38,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
     };
   });
   await act("update");
-  assert.match(await result.innerText(), /已是最新版本/);
+  assert.match(await result.innerText(), /当前版本较新/);
   assert.match(await p.evaluate(() => window.updateURL), /stable\.json$/);
   await shot("updates");
   await set([

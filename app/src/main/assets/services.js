@@ -15,10 +15,10 @@ Object.assign(catalog, {
   ],
   health: [
     "服务状态",
-    "检查服务健康、版本与响应耗时",
+    "服务器、网站与云端状态页",
     "监控",
     "#047da7",
-    "手动访问你自己的 HTTPS 健康接口",
+    "访问你设置的 HTTPS 地址，可选前台定时检测",
   ],
   plugins: [
     "模块总览",
@@ -43,6 +43,7 @@ Object.assign(paths, {
   ledger: paths.book,
 });
 function serviceCard(c) {
+  if (c.k === "health") return monitorCard(c);
   let d = c.data,
     value = "",
     note = "",
@@ -58,12 +59,7 @@ function serviceCard(c) {
         note = d.available ? "账户可用" : "账户不可用";
       }
       break;
-    case "health":
-      if (d) {
-        value = d.ok ? "运行正常" : "服务异常";
-        note = d.ms + " ms　" + esc(d.version);
-      }
-      break;
+
     case "ledger":
     case "quota":
       if (d) {
@@ -121,12 +117,12 @@ function serviceDetails(c) {
         label +
         `<label>只读 HTTPS 地址<input class="field" id="url" type="url" maxlength="500" value="${esc(c.url || "")}" placeholder="https://example.com/status"></label>
  <p>仅手动读取。请填写自己的接口，不含密钥或查询参数。返回 JSON 示例</p>
- <code>${c.k === "quota" ? '{"remaining":760,"total":1000,"unit":"次"}' : '{"ok":true,"version":"1.2"}'}</code>` +
+ <code>{"remaining":760,"total":1000,"unit":"次"}</code>` +
         action
       );
   }
 }
-function parseService(k, r, ms) {
+function parseService(k, r) {
   if (k === "balance") {
     if (
       typeof r?.is_available !== "boolean" ||
@@ -159,22 +155,16 @@ function parseService(k, r, ms) {
       throw Error();
     return { total: r.total, remaining: r.remaining, unit: r.unit };
   }
-  if (typeof r?.ok !== "boolean") throw Error();
-  return {
-    ok: r.ok,
-    version: typeof r.version === "string" ? r.version.slice(0, 32) : "",
-    ms,
-  };
+  throw Error();
 }
 async function readService(c, secret) {
   refreshing.add(c.id);
   const current = () => cards.includes(c) && !off.has(c.k);
   toast("正在读取…");
   try {
-    const start = performance.now(),
-      r = await readJson(c.url, secret);
+    const r = await readJson(c.url, secret);
     if (!current()) return;
-    c.data = parseService(c.k, r, Math.round(performance.now() - start));
+    c.data = parseService(c.k, r);
     c.at = Date.now();
     c.failed = false;
     toast("已更新 · " + c.name);
@@ -195,6 +185,7 @@ async function readService(c, secret) {
 }
 function requestService(c) {
   if (refreshing.has(c.id)) return toast("正在读取，请稍候");
+  if (c.k === "health") return saveMonitor(c);
   let secret;
   if (c.k === "balance") {
     secret = $("#secret").value.trim();

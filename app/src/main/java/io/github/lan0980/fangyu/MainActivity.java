@@ -256,6 +256,18 @@ public final class MainActivity extends Activity {
         }
 
         // Read-only HTTPS. Generic requests reject embedded credentials and redirects.
+        @JavascriptInterface public void probeService(int request, String endpoint, boolean cloud) {
+            workers.execute(() -> {
+                ServiceProbe result = ServiceProbe.run(endpoint, cloud);
+                String js = "window.onProbe(" + request + ","
+                        + result.code + "," + result.ms + "," + result.expires + ","
+                        + JSONObject.quote(result.error) + "," + JSONObject.quote(result.body) + ")";
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) web.evaluateJavascript(js, null);
+                });
+            });
+        }
+
         @JavascriptInterface public void readMetrics(int request, String endpoint) {
             getJson(request, endpoint, null);
         }
