@@ -1,0 +1,18 @@
+name: 建议新功能
+description: 提议卡片、交互或更新体验改进
+title: "[建议] "
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: 在什么场景下使用
+      description: 现在要经过哪些操作，哪一步最麻烦？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 希望方屿怎样做
+      description: 如果涉及新卡片，可以描述想显示的内容、操作和数据来源。请使用虚构数据。
+    validations:
+      required: true

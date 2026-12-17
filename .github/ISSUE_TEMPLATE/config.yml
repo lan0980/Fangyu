@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 私密报告安全问题
+    url: https://github.com/lan0980/Fangyu/security/advisories/new
+    about: 涉及隐私泄露或安全漏洞时，请勿提交公开 Issue。

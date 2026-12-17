@@ -136,6 +136,8 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
+const appVersion = window.Fangyu?.appVersion?.() || "3.0-preview.2";
+let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let tab = "home",
   filter = "全部",
   edit = false,
@@ -292,7 +294,14 @@ function persist() {
   try {
     let defs = {};
     for (let k of installed) if (catalog[k][5]) defs[k] = catalog[k][5];
-    const json = JSON.stringify({ installed, off: [...off], seq, cards, defs });
+    const json = JSON.stringify({
+      installed,
+      off: [...off],
+      seq,
+      cards,
+      defs,
+      updateChannel,
+    });
     if (json !== lastSaved) {
       if (hasFiles) {
         if (!window.Fangyu.saveWorkspace(json)) throw Error("写入失败");
@@ -343,6 +352,8 @@ function restore() {
   }
   if (native != null) lastSaved = raw;
   installed = saved.installed;
+  if (["stable", "preview"].includes(saved.updateChannel))
+    updateChannel = saved.updateChannel;
   off = new Set(saved.off);
   seq = saved.seq;
   cards = saved.cards;

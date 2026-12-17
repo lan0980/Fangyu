@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+def copyLicense = tasks.register('copyLicense', Copy) {
+    from rootProject.file('LICENSE')
+    into layout.buildDirectory.dir('generated/licenseAssets')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/licenseAssets'))
+tasks.named('preBuild').configure { dependsOn copyLicense }
+
 android {
     namespace 'io.github.lan0980.fangyu'
     compileSdk 36
@@ -7,9 +14,10 @@ android {
         applicationId 'io.github.lan0980.fangyu'
         minSdk 26
         targetSdk 36
-        versionCode 3
-        versionName '3.0-preview.1'
+        versionCode 4
+        versionName '3.0-preview.2'
     }
+    buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

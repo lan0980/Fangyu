@@ -169,8 +169,10 @@ public final class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public String appVersion() { return BuildConfig.VERSION_NAME; }
+
         @JavascriptInterface public void openRelease(String version) {
-            if (version == null || !version.matches("v[0-9]{1,5}([.][0-9]{1,5}){1,2}")) return;
+            if (version == null || !version.matches("v[0-9]{1,5}([.][0-9]{1,5}){1,2}(-preview[.][1-9][0-9]{0,5})?")) return;
             runOnUiThread(() -> {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
@@ -217,16 +219,18 @@ public final class MainActivity extends Activity {
                     conn.setInstanceFollowRedirects(false);
                     conn.setUseCaches(false);
                     if (key != null) conn.setRequestProperty("Authorization", "Bearer " + key);
-                    conn.setRequestProperty("User-Agent", "Fangyu-Android/3.0-preview.1");
+                    conn.setRequestProperty("User-Agent", "Fangyu-Android/" + BuildConfig.VERSION_NAME);
                     conn.setConnectTimeout(7000);
                     conn.setReadTimeout(9000);
                     conn.setRequestProperty("Accept", "application/json");
                     if (conn.getResponseCode() != 200) throw new IOException();
                     try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                        int limit = "https://api.github.com/repos/lan0980/Fangyu/releases?per_page=10"
+                                .equals(endpoint) ? 512 * 1024 : 65536;
                         byte[] buf = new byte[4096];
                         int n;
                         while ((n = in.read(buf)) != -1) {
-                            if (out.size() + n > 65536) throw new IOException();
+                            if (out.size() + n > limit) throw new IOException();
                             out.write(buf, 0, n);
                         }
                         result = JSONObject.quote(out.toString("UTF-8"));

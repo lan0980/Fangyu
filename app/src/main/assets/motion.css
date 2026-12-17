@@ -296,3 +296,38 @@ header.editing {
     height: 36px;
   }
 }
+.buildInfo {
+  padding: 22px 0 20px;
+  gap: 13px;
+}
+.buildInfo span {
+  display: grid;
+  place-items: center;
+  height: 47px;
+  width: 47px;
+  color: white;
+  background: linear-gradient(140deg, #649dff, #435de6);
+  border-radius: 16px;
+  box-shadow:
+    0 6px 14px #375de624,
+    inset 0 1px 1px #ffffff88;
+}
+.buildInfo h3 {
+  margin: 4px 0 0;
+}
+.channels button {
+  min-height: 44px;
+}
+#versionResult .panel {
+  margin-top: 18px;
+}
+#versionResult h3 {
+  gap: 8px;
+  margin: 0;
+}
+#versionResult h3 svg {
+  color: var(--blue);
+}
+#versionResult .panel p:last-child {
+  margin-bottom: 0;
+}

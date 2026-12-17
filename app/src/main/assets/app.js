@@ -42,7 +42,7 @@ function paint(reset = false) {
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
   page.innerHTML =
-    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: md(), store: "25 个内置模块 · 4 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　3.0 预览版" }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: md(), store: "25 个内置模块 · 4 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
       ? `<div class="desk ${edit ? "jiggle" : ""}">${visible.map(draw).join("")}</div>${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
@@ -430,6 +430,11 @@ document.addEventListener("click", (e) => {
         return notice();
       case "guide":
         return guide();
+      case "channel":
+        if (!["stable", "preview"].includes(x) || x === updateChannel) return;
+        updateChannel = x;
+        persist();
+        return checkVersion();
       case "update":
         return checkVersion();
       case "release":

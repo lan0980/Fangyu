@@ -465,29 +465,7 @@ const { chromium } = require("playwright"),
     await act("info");
     await act("guide");
     await act("close");
-    await act("notice");
-    await act("update");
-    await p.waitForSelector("[data-act=update].full");
-    await p.evaluate(() => (window.latest = { tag_name: "v2.0.0" }));
-    await act("update");
-    assert(
-      (await p.locator("#versionResult").innerText()).includes(
-        "暂无更高正式版",
-      ),
-    );
-    await act("close");
-    await p.evaluate(
-      () => (window.latest = { tag_name: "v3.10", body: "<img src=x>" }),
-    );
-    await act("update");
-    assert.equal(await p.locator("#versionResult img").count(), 0);
-    await act("release:v3.10");
-    assert.equal(await p.evaluate(() => window.tag), "v3.10");
-    assert.equal(
-      await p.evaluate(() => window.updateURL),
-      "https://api.github.com/repos/lan0980/Fangyu/releases/latest",
-    );
-    await act("close");
+    await require("./updates.cjs")({ p, act, shot, privateState });
     let nav = await p.locator("nav").boundingBox();
     await p.mouse.move(nav.x + nav.width - 45, nav.y + 35);
     await p.mouse.down();

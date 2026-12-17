@@ -1,0 +1,34 @@
+name: 报告问题
+description: 反馈闪退、升级、布局或卡片异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 请隐藏真实姓名、位置、服务地址、余额和密钥。涉及数据泄露或安全漏洞时请使用[私密报告](https://github.com/lan0980/Fangyu/security/advisories/new)。
+  - type: input
+    id: version
+    attributes:
+      label: 方屿版本和更新通道
+      description: 打开管理页查看已安装版本。更新问题请注明所选通道。
+      placeholder: 例如 3.0 预览版 2，选择正式版
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      placeholder: 手机型号、Android 版本、系统 WebView 版本（如知道）
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎样复现
+      description: 从哪个页面开始，依次点了什么？新装还是从旧版升级？
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期待的结果与实际情况
+      description: 可附已遮挡个人信息的截图。
+    validations:
+      required: true

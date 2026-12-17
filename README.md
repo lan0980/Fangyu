@@ -1,10 +1,12 @@
 # 方屿 Fangyu
 
+[![授权 MIT](https://img.shields.io/badge/License-MIT-2867df.svg)](LICENSE) [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-147858.svg)](docs/device-test.md)　[正式发布](https://github.com/lan0980/Fangyu/releases/latest) · [全部版本](https://github.com/lan0980/Fangyu/releases) · [反馈问题](https://github.com/lan0980/Fangyu/issues/new/choose) · [参与开发](CONTRIBUTING.md) · [隐私说明](PRIVACY.md)
+
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 25 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载 3.0 预览版 1 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.1/Fangyu-3.0-preview.1.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.1)
+**[下载 3.0 预览版 2 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.2/Fangyu-3.0-preview.2.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.2)
 
-**[下载方屿 2.0 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v2.0/Fangyu-2.0.apk)**　·　[版本记录](CHANGELOG.md)　·　[导入样例](examples)　·　[反馈问题](https://github.com/lan0980/Fangyu/issues)
+**[下载方屿 2.0 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v2.0/Fangyu-2.0.apk)**　·　[版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
 <p>
 <img src="docs/home.png" width="23%" alt="桌面与浮动玻璃导航">
@@ -13,18 +15,32 @@
 <img src="docs/manage.png" width="23%" alt="检查更新、说明、公告与模块管理">
 </p>
 
-以下说明与截图对应 3.0 预览版 1。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
+以下说明与截图对应 3.0 预览版 2。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
 
 ## 安装与升级
 
 - 支持 Android 8.0 及以上，需要支持现代 JavaScript 的系统 WebView。希望稳定使用请从 [GitHub 正式发布页](https://github.com/lan0980/Fangyu/releases/latest) 下载 APK。
-- 已装本仓库的 v0.1.0 或 2.0 时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
-- 在「管理 → 检查更新」手动查询最新正式版。发现新版本时，可查看说明，打开 GitHub 下载并按 Android 提示安装。公告随安装包更新，离线也能阅读。
+- 已装本仓库的 v0.1.0、2.0 或 3.0 预览版 1 时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
+- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 2 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
 - 本次发布使用关闭调试的 Release 构建。为支持覆盖升级，沿用了首版在本机生成的 Android Debug 测试证书。自编译版本通常使用不同签名，无法直接覆盖官方包。
 
-3.0 预览版 1 SHA-256 为 `d82d2dd5141d705387e19bf503974e8f67c07bd6b237ce24191dd905262fd914`。
+3.0 预览版 2 SHA-256 为 `f4a08fb0d7d707981bf1cf0541ac5ea9a2ebd119fb93ce4cd21a71a514e649ed`。
 
 2.0 正式版 SHA-256 为 `26fa663d6b2a94312f8cb45bc281707ff73eda0a2e11b5cd8c2abaf52f7229fa`。
+
+## 选择更新通道
+
+<img src="docs/updates.png" width="205" align="right" alt="检查更新页，已选择预览版">
+
+打开 **管理 → 检查更新**，点选通道即可查询。选择随桌面一起保存在本机。首次使用时，预览包默认检查预览版，正式包默认检查正式版。
+
+- **正式版** 只检查 GitHub 最新正式发布。适合日常使用。
+- **预览版** 从最近 10 次发布里比较带有 APK 的预览版和正式版，适合提前试用新模块。相同版本的正式版优先于预览版。
+- 有更新时会显示发布说明。点「打开 GitHub 下载页」，选择 APK 并按系统提示安装。下载和安装都由你确认。
+- 切回正式版只改变检查范围。例如已装 3.0 预览版时，若正式版仍为 2.0，页面会提示当前版本较新。可等待 3.0 正式版发布后再覆盖升级。
+- 若网络不可用或未取得有效安装包信息，可以稍后重试。版本公告和使用说明可以离线查看。
+
+<br clear="both">
 
 ## 第一次使用
 
@@ -89,7 +105,7 @@
 ## 网络与隐私
 
 - 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号、Wi-Fi 名称、系统日历。
-- 检查更新时访问 GitHub 的 `releases/latest` 接口。在线监控均需手动刷新。
+- 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。在线监控均需手动刷新。
 - 自动天气启用后，在应用桌面前台约每 30 分钟更新，向 [Open-Meteo](https://open-meteo.com/en/docs) 发送四舍五入至两位小数的经纬度。方屿不申请后台和精确定位，不保存设备坐标。手选会保存所选地点的坐标并用于刷新。联网搜索会把输入地名发送至 [地名服务](https://open-meteo.com/en/docs/geocoding-api)。免费服务适用于[非商业使用](https://open-meteo.com/en/pricing)，网络可用性因地区而异。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
 - 服务器卡片默认标明「示例」。填写自有的 HTTPS 只读地址后，应用按需发起 GET 请求。成功时显示读数和本地读取时间，失败时标注并保留该地址的上次读数。曲线仅用于示例，不推算真实历史。
 - 指标接口需返回 HTTP 200，JSON 正文上限 64 KB。`cpu` 和 `memory` 为 0 到 100 的百分数，`upload` 为非负 MB/s。禁止在地址中放置密码、密钥等敏感信息。当前版本不支持查询参数、登录或重定向。请仅连接有访问权限的服务。
@@ -117,4 +133,10 @@ node tests/smoke.cjs
 
 浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、长按触摸排序、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
 
-[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`app.js` 处理页面切换和操作。
+[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`updates.js` 负责筛选发布与比较版本，`app.js` 处理页面切换和操作。
+
+## 许可与协作
+
+方屿的原创代码按 [MIT 许可证](LICENSE) 发布。允许商用、修改和闭源分发，分发副本或实质性部分时请保留版权与许可声明。该声明随 APK 放在 `assets/LICENSE`。第三方数据和服务有各自的条款，商业部署前请核对天气服务的使用条件。
+
+欢迎[提出建议](https://github.com/lan0980/Fangyu/issues/new/choose)或按[贡献指南](CONTRIBUTING.md)提交改动。请遵守[社区行为准则](CODE_OF_CONDUCT.md)，涉及漏洞或敏感数据请[私密报告](SECURITY.md)。
