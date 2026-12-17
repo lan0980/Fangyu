@@ -1,0 +1,319 @@
+/* Satin surface with a fixed, low-contrast grain. */
+:root {
+  color-scheme: light;
+  --pane: #ffffffba;
+  --solid: #f9fbff;
+  --film: #ffffff73;
+  --edge: #ffffffec;
+  --shine-color: #ffffffab;
+  --lens-tint: #5facff54;
+  --dock-text: #172a43;
+  --active: #0046c6;
+  --halo: #ffffffc9;
+  --shadow: #2744672c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pane: #202833d9;
+  --solid: #26313d;
+  --film: #121b2b8c;
+  --edge: #e7f4ff52;
+  --shine-color: #ffffff46;
+  --lens-tint: #7faaff43;
+  --dock-text: #e1e9f5;
+  --active: #c6ebff;
+  --halo: #060e20bd;
+  --shadow: #01050db0;
+}
+#app {
+  background:
+    radial-gradient(ellipse at -8% -2%, #c6e8e8, transparent 53%),
+    radial-gradient(ellipse at 100% 9%, #d3dcf2, transparent 54%),
+    radial-gradient(ellipse at 12% 102%, #d7e4ee, transparent 68%), #f4f3f0;
+}
+#app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='black' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
+}
+#page {
+  position: relative;
+}
+.panel:not(.manage),
+.list,
+.quick,
+.search,
+header .round,
+.choices button:not(.chosen) {
+  background: var(--pane);
+}
+header .round,
+.panel,
+.list,
+.search,
+.choices button,
+.quick,
+.card {
+  box-shadow:
+    inset 0 1px 1px var(--edge),
+    0 8px 24px -17px var(--shadow);
+}
+.quick {
+  grid-template-columns: repeat(4, 1fr);
+}
+.quick button {
+  min-height: 46px;
+  align-content: center;
+}
+.manage small {
+  color: #e3f4ff;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.themes button {
+  font-size: 13px;
+  padding: 7px 5px 11px;
+  border: 2px solid transparent;
+  background: var(--pane);
+  border-radius: 18px;
+}
+.themes button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 600;
+}
+.sample {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 10px 8px 20px;
+  border-radius: 12px;
+  background: #d8e5ee;
+  margin-bottom: 10px;
+}
+.sample:before {
+  content: "";
+  grid-column: 1/-1;
+  height: 32px;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #426ae0, #8bdad5);
+}
+.sample i {
+  height: 26px;
+  border-radius: 6px;
+  background: #fff;
+}
+.sample b {
+  position: absolute;
+  bottom: 9px;
+  left: 12%;
+  width: 76%;
+  height: 15px;
+  background: #c2deff85;
+  border: 1px solid #fff9;
+  border-radius: 20px;
+  backdrop-filter: blur(3px);
+}
+.sample.dark {
+  background: #101a27;
+}
+.sample.dark i,
+.sample.system i:nth-child(2) {
+  background: #2f415c;
+}
+.sample.system {
+  background: linear-gradient(90deg, #d8e5ee 50%, #101a27 50%);
+}
+.sample.dark:before {
+  background: linear-gradient(155deg, #1a305d, #5881a2);
+}
+.sample.system:before {
+  background: linear-gradient(90deg, #669bdd 50%, #30507b 50%);
+}
+.nightSky {
+  display: none;
+}
+[data-theme="dark"] body {
+  --ink: #edf3fb;
+  --gray: #b6c2d3;
+  --line: #ffffff1c;
+  --s: #16202e;
+  --blue: #9dc5ff;
+  color: var(--ink);
+  background: #0f141e;
+}
+[data-theme="dark"] #app {
+  background:
+    radial-gradient(ellipse at 0 0, #1d343a, transparent 53%),
+    radial-gradient(ellipse at 100% 5%, #202940, transparent 52%),
+    radial-gradient(ellipse at 5% 100%, #1a2332, transparent 70%), #0d1118;
+}
+[data-theme="dark"] #app::before {
+  opacity: 0.032;
+}
+[data-theme="dark"] .nightSky {
+  display: inline;
+}
+[data-theme="dark"] .clock stop {
+  stop-color: #0b1834;
+}
+[data-theme="dark"] .clock #sky stop:nth-child(2) {
+  stop-color: #223863;
+}
+[data-theme="dark"] .clock #sky stop:last-child {
+  stop-color: #945d85;
+}
+[data-theme="dark"] .clock #halo stop:first-child {
+  stop-color: #7fbaff;
+  stop-opacity: 0.2;
+}
+[data-theme="dark"] .clock .art path[fill="#859cd1"] {
+  fill: #596a8e;
+}
+[data-theme="dark"] .clock .art path[fill="#5e81c4"] {
+  fill: #405783;
+}
+[data-theme="dark"] .clock .art path[fill="#345fa4"] {
+  fill: #234171;
+}
+[data-theme="dark"] .clock .art path[fill="#224580"] {
+  fill: #172f57;
+}
+[data-theme="dark"] .clock .art path[fill="#112e60"] {
+  fill: #0c1f41;
+}
+[data-theme="dark"] .clock .art ellipse {
+  opacity: 0.06;
+}
+[data-theme="dark"]
+  :is(
+    .round,
+    .field,
+    .filters button,
+    .month button,
+    .places button,
+    .switch button.on,
+    .editbar button,
+    .timer .controls :where(button:first-child),
+    .sheet .search
+  ) {
+  background: var(--solid);
+  border-color: #ffffff29;
+}
+[data-theme="dark"] .field::placeholder,
+[data-theme="dark"] input::placeholder {
+  color: #98a9bf;
+}
+[data-theme="dark"]
+  :is(
+    .switch button,
+    .dim,
+    .tiny,
+    .sheet p,
+    .sub,
+    .card.service small,
+    .timer .small,
+    .skyLead p,
+    .weatherNow small
+  ) {
+  color: var(--gray);
+}
+[data-theme="dark"]
+  :is(
+    .filters button.on,
+    .month button.chosen,
+    .places button.picked,
+    .choices button.chosen
+  ) {
+  background: #315dc0;
+  color: white;
+}
+[data-theme="dark"]
+  :is(.pill, .btn, .tag):not(.blue, .red, .server *, .hero *, .manage *) {
+  background: #314467;
+  color: #c1dcff;
+}
+[data-theme="dark"]
+  :is(.switch, .preview, .dropbox, .forecast div, .meter, .gauge) {
+  background: #839cbe26;
+  border-color: #87b1e374;
+}
+[data-theme="dark"] .sheet {
+  background: #03081582;
+}
+[data-theme="dark"] .sheet > div {
+  background: linear-gradient(#1b2432, #101823);
+  border-color: #ffffff32;
+}
+[data-theme="dark"] .icon {
+  background: #e2edffed !important;
+}
+[data-theme="dark"] .sheet .manage p {
+  color: #e4eeff;
+}
+[data-theme="dark"] .taskline {
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.extra, .card.service, .weatherNow, .skyLead) {
+  background: linear-gradient(140deg, #253447, #1c283a);
+  color: #d0e6ff;
+}
+[data-theme="dark"] .timer {
+  background: linear-gradient(130deg, #293d69, #222e50);
+  color: #d6e5ff;
+}
+[data-theme="dark"] .timer .controls button:first-child {
+  color: #cae1ff;
+  background: #ffffff1e;
+}
+[data-theme="dark"] :is(.todo, .note, .service.ledger) {
+  background: linear-gradient(140deg, #493825, #362d23);
+  color: #ffe5ac;
+}
+[data-theme="dark"] :is(.battery, .habit, .service.health, .service.quota) {
+  background: linear-gradient(135deg, #153f37, #163332);
+  color: #aeefdc;
+}
+[data-theme="dark"] .marks i:not(.marked) {
+  background: #d0faff1f;
+}
+[data-theme="dark"] :is(.world, .service.plugins) {
+  background: linear-gradient(145deg, #292952, #403e77);
+  color: #eeeaff;
+}
+[data-theme="dark"] :is(.calendar, .counter, .countdown) {
+  background: linear-gradient(140deg, #533337, #392528);
+  color: #ffcfbf;
+}
+[data-theme="dark"] .countdown small {
+  color: #ffc4a3;
+}
+[data-theme="dark"] header.editing {
+  background: #151f2ee0;
+}
+[data-theme="dark"] :is(.error, .red) {
+  background: #52262f;
+  color: #ffc8c8;
+}
+[data-theme="dark"] #toast {
+  background: #e8efff;
+  color: #182539;
+}
+[data-theme="dark"] .server {
+  background: linear-gradient(125deg, #142235, #20304b);
+}
+@media (max-width: 360px) {
+  .themes button {
+    font-size: 11px;
+  }
+  .quick button {
+    font-size: 12px;
+  }
+}

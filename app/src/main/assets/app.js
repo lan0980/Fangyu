@@ -1,10 +1,13 @@
 function item(k, manage = false) {
   let a = catalog[k],
     has = installed.includes(k);
-  return `<div class="item">${B("about:" + k, icon(k) + `<div style="min-width:0"><strong>${esc(a[0])}</strong><small>${manage ? (off.has(k) ? "已停用" : cards.filter((c) => c.k === k).length + " 张卡片 · " + (a[5] ? "自行创建" : "模块库")) : a[1]}</small></div>`, "row")}${B((manage ? "about:" : has ? "add:" : "install:") + k, manage ? I("arrow", 17) : has ? "添加" : "安装", manage ? "round muted" : "pill", "" + (manage ? "管理" : has ? "添加" : "安装") + a[0])}</div>`;
+  return `<div class="item">${B((!manage && tab === "store" && toolCatalog[k] ? "tryTool:" : "about:") + k, icon(k) + `<div style="min-width:0"><strong>${esc(a[0])}</strong><small>${manage ? (off.has(k) ? "已停用" : cards.filter((c) => c.k === k).length + " 张卡片 · " + (a[5] ? "自行创建" : "模块库")) : a[1]}</small></div>`, "row")}${B((manage ? "about:" : has ? "add:" : "install:") + k, manage ? I("arrow", 17) : has ? "添加" : "安装", manage ? "round muted" : "pill", "" + (manage ? "管理" : has ? "添加" : "安装") + a[0])}</div>`;
 }
+let query = "";
 function search() {
-  let s = $("#query").value.trim();
+  query = $("#query").value;
+  let s = query.trim().toLowerCase();
+  $("#clearQuery").hidden = !query;
   $(".hero").hidden = !!s || filter !== "全部";
   $("#results").innerHTML =
     Object.keys(catalog)
@@ -12,11 +15,16 @@ function search() {
         (k) =>
           !catalog[k][5] &&
           (filter === "全部" || filter === catalog[k][2]) &&
-          catalog[k].slice(0, 2).join("").includes(s),
+          [...catalog[k].slice(0, 2), toolCatalog[k]?.[3] || "", k]
+            .join(" ")
+            .toLowerCase()
+            .includes(s),
       )
       .map((k) => item(k))
       .join("") ||
-    '<p style="padding:22px 0" class="muted">暂时没有匹配的模块</p>';
+    '<div class="noMatch">当前分类没有匹配的模块' +
+      B("clearSearch", "显示全部模块", "btn full") +
+      "</div>";
 }
 
 const tabs = { home: "桌面", store: "模块库", make: "创作", manage: "管理" };
@@ -42,15 +50,16 @@ function paint(reset = false) {
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
   page.innerHTML =
-    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: md(), store: "25 个内置模块 · 4 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: md(), store: "30 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
       ? `<div class="desk ${edit ? "jiggle" : ""}">${visible.map(draw).join("")}</div>${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
-        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块" id="query"></div>${monitorBanner()}<div class="filters">${["全部", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div><div class="list" id="results"></div>`
+        ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块、用途或单位" aria-label="搜索模块" id="query"><button id="clearQuery" data-act="clearQuery" aria-label="清空搜索">${I("close", 18)}</button></div>${toolBanner()}<div class="filters">${["全部", "工具", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div>${filter === "工具" ? '<p class="toolHint">点名称直接使用，点安装添加卡片。</p>' : ""}<div class="list" id="results"></div>`
         : tab === "make"
           ? create()
           : `<div class="panel manage"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div>${settingsLinks()}<div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览模块库", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
   if (tab === "store") {
+    $("#query").value = query;
     $("#query").oninput = search;
     search();
   }
@@ -157,13 +166,15 @@ document.addEventListener("click", (e) => {
         return go(x);
       case "filter":
         filter = x;
-        let q = $("#query").value;
-        paint();
-        $("#query").value = q;
-        return search();
-      case "monitorHub":
-        filter = "监控";
         return paint(true);
+      case "clearSearch":
+        query = "";
+        filter = "全部";
+        return paint(true);
+      case "clearQuery":
+        $("#query").value = "";
+        search();
+        return $("#query").focus();
       case "mode":
         if (tab === "make" && mode !== 2 && +x !== 2) draft = parse();
         if (+x === 2) imported = false;
@@ -254,6 +265,7 @@ document.addEventListener("click", (e) => {
         return paint();
       }
       case "detail":
+        if (toolCatalog[c.k]) return openTool(c.k, c);
         return details(c);
 
       case "service":
@@ -424,6 +436,12 @@ document.addEventListener("click", (e) => {
             : "已保存到本机并添加到桌面",
         );
       }
+      case "appearance":
+        return appearanceSheet();
+      case "theme":
+        return changeTheme(x);
+      case "tryTool":
+        return openTool(x);
       case "info":
         return settings();
       case "notice":
@@ -466,6 +484,7 @@ document.addEventListener("keydown", (e) => {
 });
 try {
   restore();
+  syncTheme();
   paint();
   tick();
   setInterval(tick, 1000);

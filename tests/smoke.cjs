@@ -42,6 +42,7 @@ const { chromium } = require("playwright"),
       text = () => p.locator("#page").innerText();
     console.log((await p.locator("body").ariaSnapshot()).slice(0, 500));
     await shot("home");
+    await require("./tools.cjs")({ p, act, shot });
     await act("tab:store");
     await shot("store");
     await act("tab:make");
@@ -281,8 +282,8 @@ const { chromium } = require("playwright"),
       return (await state()).cards[0].id;
     };
     await act("tab:store");
-    assert.equal(await p.locator("#results .item").count(), 25);
-    await act("monitorHub");
+    assert.equal(await p.locator("#results .item").count(), 30);
+    await act("filter:监控");
     assert.equal(await p.locator("#results .item").count(), 5);
     await act("filter:设备");
     assert.equal(await p.locator("#results .item").count(), 7);

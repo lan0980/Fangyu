@@ -30,6 +30,7 @@ function syncDock() {
       if (!e.isPrimary) return;
       blockClick = false;
       start = prev = e.clientX;
+      nav.style.setProperty("--shine", (slot(e.clientX) + 0.5) * 25 + "%");
       when = e.timeStamp;
       nav.classList.add("pressed");
     });
@@ -49,6 +50,7 @@ function syncDock() {
         prev = e.clientX;
         when = e.timeStamp;
         nav.style.setProperty("--slot", pos);
+        nav.style.setProperty("--shine", (pos + 0.5) * 25 + "%");
         nav.style.setProperty("--stretch", 1 + Math.abs(v) * 0.19);
         nav.style.setProperty("--tilt", -v * 6 + "deg");
         nav.style.setProperty("--glint", 50 + v * 38 + "%");
@@ -69,7 +71,8 @@ function syncDock() {
       drag = false;
       blockClick = true;
       nav.classList.remove("drag");
-      if (e.type === "pointerup") go(keys[Math.round(slot(e.clientX))]);
+      const dest = keys[Math.round(slot(e.clientX))];
+      if (e.type === "pointerup" && dest !== tab) go(dest);
       else syncDock();
     };
     nav.addEventListener("pointerup", finish);
@@ -89,23 +92,25 @@ function syncDock() {
     );
   }
   nav.style.setProperty("--slot", keys.indexOf(tab));
+  nav.style.setProperty("--shine", (keys.indexOf(tab) + 0.5) * 25 + "%");
   nav.querySelectorAll("button").forEach((b, i) => {
     b.classList.toggle("on", keys[i] === tab);
     if (keys[i] === tab) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
 }
-function monitorBanner() {
+function toolBanner() {
   return B(
-    "monitorHub",
-    `<span class="tag">3.0 新增</span><h2>服务与用量</h2><p>查余额、看余量和服务状态</p><div class="row">查看 5 个模块 ${I("arrow", 14)}</div><div class="handset"><i></i><b>${I("health", 29)}</b><em>${I("balance", 25)}</em></div>`,
-    "hero device",
+    "filter:工具",
+    `<span class="tag">新增 · 离线可用</span><h2>随身工具箱</h2><p>换算、算折扣、统计字数</p><div class="row">试用 5 个工具 ${I("arrow", 14)}</div><div class="handset"><i></i><b>${I("convert", 28)}</b><em>${I("percent", 25)}</em></div>`,
+    "hero device toolbox",
   );
 }
 function settingsLinks() {
   return (
     '<div class="quick">' +
     [
+      ["appearance", "palette", "外观"],
       ["update", "uptime", "检查更新"],
       ["guide", "book", "使用说明"],
       ["notice", "bell", "公告"],
@@ -133,13 +138,14 @@ function guide() {
 <h3>03　导入和分享</h3><p>选择 JSON 或 ZIP 文件，核对预览，点保存。ZIP 根目录只放 module.json。管理页可以编辑副本、导出初始配置，导出不包含之后的使用记录。</p>
 <h3>04　保留数据</h3><p>清理缓存、移走导入原件均不影响已保存的模块。不要清除应用数据或卸载方屿。升级时直接覆盖安装。</p>
 <h3>05　真实数据</h3><p>天气由 Open-Meteo 提供，允许大致定位即可跟随位置，也可点卡片手选城市。监控分类支持手动查询服务状态、接口余量与 DeepSeek 余额。服务器默认显示示例，需自行绑定只读 HTTPS 指标接口。计时结束提示仅在应用内显示。</p>
-<h3>06　选择更新通道</h3><p>打开「管理 → 检查更新」。正式版只看稳定发布，预览版还会显示测试中的新功能。选择会保存在本机。找到新版本后，从 GitHub 下载 APK 覆盖安装，无需卸载。</p></div>`,
+<h3>06　选择更新通道</h3><p>打开「管理 → 检查更新」。正式版只看稳定发布，预览版还会显示测试中的新功能。选择会保存在本机。找到新版本后，从 GitHub 下载 APK 覆盖安装，无需卸载。</p>
+<h3>07　外观与工具</h3><p>在「管理 → 外观」选择跟随系统、浅色或深色。在「模块库 → 工具」点名称即可试用，点安装可添加卡片。计算结果实时预览，点保存才会写入卡片。文字统计不会保存原文。</p></div>`,
   );
 }
 function notice() {
   sheet(
     "方屿公告",
-    `<div class="panel"><span class="tag">版本公告 · ${formatVersion(appVersion)}</span><h2 class="gap">自己选择更新通道</h2><p>想要稳定使用，选正式版。想先试新模块，选预览版。切换通道不会更改已安装的版本。</p><p>卡片可拖动排序，专注计时增加重置键。底部玻璃导航随手指滑动，顶部背景延伸到状态栏。</p><p>天气新增可选定位、城市搜索与三日预报。监控分类新增 5 个模块，内置模块共 25 个。</p><small>本公告随安装包更新</small></div>` +
+    `<div class="panel"><span class="tag">版本公告 · ${formatVersion(appVersion)}</span><h2 class="gap">白天和夜晚，两种桌面</h2><p>底栏透出卡片的颜色，滑动时高光跟随手指。「管理 → 外观」可以跟随系统，或固定深浅色。</p><p>模块库现有 30 个模块。新增单位换算、折扣、百分比、日期间隔和文字统计，点工具名称就能离线试用。</p><small>本公告随安装包更新</small></div>` +
       B("update", "检查更新", "btn full blue"),
   );
 }

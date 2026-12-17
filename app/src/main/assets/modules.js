@@ -203,7 +203,7 @@ function draw(c) {
   if (t === "water") {
     body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * (c.ml || 250)} <small>/ 2000 ml</small></div>`;
   }
-  let extra = extraCard(c) || serviceCard(c);
+  let extra = toolCard(c) || extraCard(c) || serviceCard(c);
   if (extra) ({ cls, body } = extra);
   return `<div class="${cls.startsWith("wide") ? "wide" : ""}"><div class="card ${cls}" style="margin:0" role="button" tabindex="0" data-act="detail:${id}">${body}</div>${edit ? `<div class="editbar">${B("up:" + id, I("up"), "", "前移")}${B("down:" + id, I("down"), "", "后移")}${B("remove:" + id, "移除", "red")}</div>` : ""}</div>`;
 }

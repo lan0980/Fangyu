@@ -1,0 +1,179 @@
+#clearQuery {
+  width: 36px;
+  height: 40px;
+  color: var(--gray);
+}
+.filters {
+  gap: 5px;
+}
+.filters button {
+  min-height: 40px;
+}
+.toolHint,
+.noMatch {
+  color: var(--gray);
+  font-size: 13px;
+  text-align: center;
+  padding: 0 0 12px;
+}
+.noMatch {
+  padding: 24px 0;
+}
+.hero.toolbox {
+  background:
+    radial-gradient(ellipse at 89% 114%, #9be9dc, transparent 56%),
+    linear-gradient(123deg, #102e45, #175e79 60%, #30979a);
+}
+.toolbox .handset {
+  background: linear-gradient(
+    145deg,
+    #cbffe6,
+    #43babf 42%,
+    #13617b 72%,
+    #dafefe
+  );
+}
+.toolbox p {
+  color: #d4faff;
+}
+.card.utility {
+  background: linear-gradient(135deg, #f4feff, #cae7ed);
+  color: #164760;
+  padding: 15px;
+}
+.utility h3 {
+  font-size: 14px;
+  gap: 5px;
+}
+.utility strong,
+.utility small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.utility strong {
+  font-size: 21px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.utility small {
+  color: inherit;
+  opacity: 0.85;
+}
+.utility.discount {
+  background: linear-gradient(135deg, #fff9f0, #ffdcc8);
+  color: #713620;
+}
+.utility.percent {
+  background: linear-gradient(135deg, #fcfaff, #dcd8ff);
+  color: #513b89;
+}
+.utility.interval {
+  background: linear-gradient(135deg, #fff9fe, #f7dae2);
+  color: #823249;
+}
+.utility.textcount {
+  background: linear-gradient(135deg, #f6fffe, #c3ebdf);
+  color: #155949;
+}
+[data-theme="dark"] .card.utility {
+  background: linear-gradient(135deg, #20384a, #1d2a39);
+  color: #d0efff;
+}
+[data-theme="dark"] .utility.discount,
+[data-theme="dark"] .utility.interval {
+  background: linear-gradient(135deg, #443337, #362c2c);
+  color: #ffd2ba;
+}
+[data-theme="dark"] .utility.percent {
+  background: linear-gradient(135deg, #373553, #292738);
+  color: #e1dcff;
+}
+[data-theme="dark"] .utility.textcount {
+  background: linear-gradient(135deg, #193d3e, #142e2a);
+  color: #b4f6db;
+}
+.readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 96px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  color: #ecffff;
+  background: linear-gradient(115deg, #103653, #137a78);
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.readout strong {
+  font-size: 27px;
+  line-height: 1.28;
+  font-variant-numeric: tabular-nums;
+}
+.readout span {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.calculator label {
+  min-width: 0;
+  font-size: 13px;
+}
+.calculator .field {
+  min-width: 0;
+  font-size: 16px;
+  min-height: 46px;
+}
+.swap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+}
+.swap select {
+  padding: 8px;
+}
+.swapSign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  gap: 8px;
+  align-items: center;
+}
+.swapSign .round,
+.swap .round {
+  margin: 16px auto 0;
+  color: var(--blue);
+  background: #628ade20;
+  width: 42px;
+  height: 42px;
+}
+.inclusive {
+  min-height: 46px;
+}
+.inclusive input {
+  width: 19px;
+  height: 19px;
+  accent-color: #3864de;
+}
+@media (max-width: 355px) {
+  .filters {
+    gap: 3px;
+  }
+  .filters button {
+    font-size: 12px;
+  }
+  .card.utility {
+    padding: 12px;
+  }
+  .utility h3 {
+    font-size: 13px;
+  }
+  .calculator {
+    padding: 12px;
+  }
+  .swap select {
+    padding: 4px;
+    font-size: 14px;
+  }
+}

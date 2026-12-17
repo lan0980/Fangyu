@@ -13,66 +13,103 @@
 }
 nav {
   bottom: calc(14px + var(--safe-bottom, 0px));
-  background: linear-gradient(
-    120deg,
-    #ffffffa6,
-    #e9f4ff75 36%,
-    #fbffff90 84%,
-    #c8eaff70
-  );
-  backdrop-filter: blur(23px) saturate(175%) brightness(1.1);
-  -webkit-backdrop-filter: blur(23px) saturate(175%) brightness(1.1);
+  border-color: var(--edge);
+  background:
+    linear-gradient(
+      125deg,
+      var(--shine-color),
+      transparent 19% 78%,
+      var(--shine-color)
+    ),
+    var(--film);
+  backdrop-filter: blur(11px) saturate(150%);
+  -webkit-backdrop-filter: blur(11px) saturate(150%);
   box-shadow:
-    inset 1px 1px 2px #fff,
-    inset -2px -2px 6px #f4ffffcb,
-    inset 1px -5px 12px #618dcc23,
-    0 12px 30px -6px #2246814a,
-    0 1px 4px #4d7fba30;
+    inset 0 1px 1px var(--edge),
+    inset 1px -2px 4px var(--shine-color),
+    0 12px 24px -5px var(--shadow),
+    0 2px 5px var(--shadow);
+}
+nav:before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 32% 85% at var(--shine, 50%) 0%,
+    var(--edge),
+    transparent 79%
+  );
+  opacity: 0.55;
+  transition: opacity 0.18s;
+}
+nav.pressed:before {
+  opacity: 1;
 }
 nav button {
-  color: #2b3d58;
+  color: var(--dock-text);
   text-shadow:
-    0 1px 4px #fff,
-    0 0 6px white;
+    0 1px 3px var(--halo),
+    0 0 5px var(--halo);
   transition:
     color 0.18s,
     transform 0.26s;
 }
 nav button svg {
-  filter: drop-shadow(0 0 3px #ffffffc9);
+  filter: drop-shadow(0 0 3px var(--halo));
   transition: transform 0.32s cubic-bezier(0.24, 1.8, 0.33, 1);
+}
+nav button.on {
+  color: var(--active);
 }
 nav.pressed button.on svg {
   transform: translateY(-2px) scale(1.15);
 }
 nav .lens {
+  border-color: var(--edge);
   background:
-    radial-gradient(ellipse at var(--glint, 50%) 2%, white, transparent 54%),
-    linear-gradient(148deg, #e7fdff89, #63a8ff5c 63%, #c2feffaa);
+    radial-gradient(
+      ellipse at var(--glint, 50%) 0%,
+      var(--edge),
+      transparent 52%
+    ),
+    linear-gradient(130deg, var(--film), var(--lens-tint));
   box-shadow:
-    inset 2px 2px 4px #fff,
-    inset -2px -3px 6px #4681df55,
-    inset 0 -2px 3px white,
-    0 4px 8px #24599e29;
+    inset 1px 1px 3px var(--edge),
+    inset -1px -2px 5px var(--shine-color),
+    0 3px 9px var(--shadow);
   transition:
-    transform 0.52s cubic-bezier(0.2, 1.55, 0.35, 1),
+    transform 0.5s cubic-bezier(0.2, 1.48, 0.35, 1),
     box-shadow 0.2s;
+}
+nav .lens:after {
+  background: linear-gradient(var(--shine-color), transparent 60%);
 }
 nav.pressed .lens {
   transform: translateX(calc(var(--slot) * 100%)) scale(1.06, 1.1);
   box-shadow:
-    inset 2px 3px 6px white,
-    inset 0 -4px 6px #598ea940,
-    0 7px 14px #3768ad38;
+    inset 1px 2px 5px var(--edge),
+    inset 0 -3px 5px var(--shine-color),
+    0 6px 12px var(--shadow);
 }
 nav.drag .lens {
-  transition: transform 65ms ease-out;
+  transition: transform 55ms ease-out;
   transform: translateX(calc(var(--slot) * 100%)) skewX(var(--tilt, 0deg))
     scale(var(--stretch, 1), 1.1);
 }
 @supports not (backdrop-filter: blur(1px)) {
   nav {
-    background: #f7fbffed;
+    background: var(--solid);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.pressed .lens,
+  nav.drag .lens {
+    transform: translateX(calc(var(--slot) * 100%));
+  }
+  nav.pressed button.on svg {
+    transform: none;
   }
 }
 .desk {

@@ -2,6 +2,7 @@ package io.github.lan0980.fangyu;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
@@ -24,6 +25,35 @@ public final class MainActivity extends Activity {
     private String exportBody;
     private WeatherLocation location;
     private int topInset, bottomInset;
+
+    private boolean systemNight() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private void applyBars(boolean dark) {
+        Window win = getWindow();
+        int bg = android.graphics.Color.parseColor(dark ? "#10151D" : "#EDF2F7");
+        web.setBackgroundColor(bg);
+        win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController ic = win.getInsetsController();
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (ic != null) ic.setSystemBarsAppearance(dark ? 0 : light, light);
+        } else {
+            View decor = win.getDecorView();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (android.os.Build.VERSION.SDK_INT >= 27) light |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int old = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(dark ? old & ~light : old | light);
+        }
+    }
+
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        web.evaluateJavascript("window.syncTheme && window.syncTheme()", null);
+    }
 
     private void pushInsets() {
         float scale = getResources().getDisplayMetrics().density;
@@ -83,6 +113,7 @@ public final class MainActivity extends Activity {
         frame.addView(web);
         setContentView(frame);
         configureInsets(frame);
+        applyBars(systemNight());
         location = new WeatherLocation(this, web);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -167,6 +198,12 @@ public final class MainActivity extends Activity {
                 try { startActivityForResult(intent, OPEN); }
                 catch (RuntimeException e) { note("无法打开文件选择器"); }
             });
+        }
+
+        @JavascriptInterface public boolean isNight() { return systemNight(); }
+
+        @JavascriptInterface public void setDarkBars(boolean dark) {
+            runOnUiThread(() -> { if (!isDestroyed()) applyBars(dark); });
         }
 
         @JavascriptInterface public String appVersion() { return BuildConfig.VERSION_NAME; }

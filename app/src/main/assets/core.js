@@ -136,8 +136,9 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.0-preview.2";
+const appVersion = window.Fangyu?.appVersion?.() || "3.0-preview.3";
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
+let appearance = "system";
 let tab = "home",
   filter = "全部",
   edit = false,
@@ -301,6 +302,7 @@ function persist() {
       cards,
       defs,
       updateChannel,
+      appearance,
     });
     if (json !== lastSaved) {
       if (hasFiles) {
@@ -352,6 +354,8 @@ function restore() {
   }
   if (native != null) lastSaved = raw;
   installed = saved.installed;
+  if (["system", "light", "dark"].includes(saved.appearance))
+    appearance = saved.appearance;
   if (["stable", "preview"].includes(saved.updateChannel))
     updateChannel = saved.updateChannel;
   off = new Set(saved.off);

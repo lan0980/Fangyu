@@ -2,31 +2,44 @@
 
 [![授权 MIT](https://img.shields.io/badge/License-MIT-2867df.svg)](LICENSE) [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-147858.svg)](docs/device-test.md)　[正式发布](https://github.com/lan0980/Fangyu/releases/latest) · [全部版本](https://github.com/lan0980/Fangyu/releases) · [反馈问题](https://github.com/lan0980/Fangyu/issues/new/choose) · [参与开发](CONTRIBUTING.md) · [隐私说明](PRIVACY.md)
 
-把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 25 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
+把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 30 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载 3.0 预览版 2 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.2/Fangyu-3.0-preview.2.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.2)
+**[下载 3.0 预览版 3 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.3/Fangyu-3.0-preview.3.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.3)
 
 **[下载方屿 2.0 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v2.0/Fangyu-2.0.apk)**　·　[版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
 <p>
 <img src="docs/home.png" width="23%" alt="桌面与浮动玻璃导航">
-<img src="docs/store.png" width="23%" alt="模块库与监控分类">
+<img src="docs/dark.png" width="23%" alt="深色桌面与夜景时钟">
+<img src="docs/appearance.png" width="23%" alt="跟随系统、浅色和深色">
+<img src="docs/store.png" width="23%" alt="模块库与随身工具箱">
+</p>
+<p>
+<img src="docs/tools.png" width="23%" alt="工具分类">
+<img src="docs/discount.png" width="23%" alt="折扣计算">
 <img src="docs/create.png" width="23%" alt="手动编辑与八个模板">
 <img src="docs/manage.png" width="23%" alt="检查更新、说明、公告与模块管理">
 </p>
 
-以下说明与截图对应 3.0 预览版 2。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
+以下说明与截图对应 3.0 预览版 3。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
 
 ## 安装与升级
 
 - 支持 Android 8.0 及以上，需要支持现代 JavaScript 的系统 WebView。希望稳定使用请从 [GitHub 正式发布页](https://github.com/lan0980/Fangyu/releases/latest) 下载 APK。
-- 已装本仓库的 v0.1.0、2.0 或 3.0 预览版 1 时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
-- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 2 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
+- **已装 3.0 预览版 2** 可从「管理 → 检查更新 → 预览版」找到本次更新，打开发布页下载 APK。
+- 已装本仓库的旧版时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
+- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 3 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
 - 本次发布使用关闭调试的 Release 构建。为支持覆盖升级，沿用了首版在本机生成的 Android Debug 测试证书。自编译版本通常使用不同签名，无法直接覆盖官方包。
 
-3.0 预览版 2 SHA-256 为 `f4a08fb0d7d707981bf1cf0541ac5ea9a2ebd119fb93ce4cd21a71a514e649ed`。
+3.0 预览版 3 SHA-256 为 `803481e31c62bc49f4a67ebaa796694b7325bab386734880165420e4778b070c`。
 
 2.0 正式版 SHA-256 为 `26fa663d6b2a94312f8cb45bc281707ff73eda0a2e11b5cd8c2abaf52f7229fa`。
+
+## 外观与工具箱
+
+默认跟随 Android 系统深浅色。打开「管理 → 外观」可固定浅色或深色。哑光背景上方的玻璃底栏会随下方卡片改变色彩，拖动时高光跟随手指。拖回原页会保留滚动位置，轻点当前页签可回到顶部。不支持背景模糊的 WebView 会使用实色底栏。
+
+进入「模块库 → 工具」，点名称就能离线试算。比如在折扣计算里输入原价 199、折数 8、折后再减 10，可看到实付 149.20 元，节省 49.80 元。点「添加到桌面」保存参数，再次打开卡片可以继续计算。文字统计只保留工具入口。
 
 ## 选择更新通道
 
@@ -44,13 +57,15 @@
 
 ## 第一次使用
 
-1. 打开「模块库」，按效率、生活、设备或监控筛选。查看功能及数据用途，选择仅安装，或同时添加到桌面。
+1. 打开「模块库」，按工具、效率、生活、设备或监控筛选。查看功能及数据用途，选择仅安装，或同时添加到桌面。
 2. 点桌面右上角 ＋ 可再次添加同一个模块。每张卡片单独保存设置和记录。长按卡片空白处约半秒，卡片轻晃后拖到目标位置，松手保存，再点完成。也可点编辑按钮用箭头移动或移除卡片。专注卡片右下角可暂停、重置。
 3. 轻点或拖动底部的玻璃导航切页。进入「管理」可暂时停用整个模块，已添加的卡片会隐藏，计时和秒表会暂停。重新启用即可恢复卡片。
 4. 想制作自己的卡片，可以试试「创作 → 手动编辑 → 计数器」，填入名称“本周阅读页数”和步长 5。预览后点保存，桌面上每点一次加号就增加 5 页。
 
 | 分类 | 模块 | 使用方式 |
 | --- | --- | --- |
+| 工具 · 5 | 单位换算、折扣计算、百分比 | 长度、重量、面积、温度与存储换算，计算实付、占比、增减幅度等 |
+| | 日期间隔、文字统计 | 可选包含首尾日期，按 Unicode 码点统计字符数，同时显示行数和 UTF-8 字节数 |
 | 设备 · 7 | 电池状态、存储空间、运行内存 | 查看电量、充电状态、温度，以及存储和内存的总量与可用量 |
 | | 网络状态、开机时长、设备信息 | 查看连接类型、联网状态、本次开机时长、机型与系统版本 |
 | | 服务器监控 | 体验标有“示例”的曲线，或填写自己的 HTTPS 指标地址 |
@@ -131,9 +146,9 @@ npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、长按触摸排序、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
+浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、长按触摸排序、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动、系统主题切换、工具计算与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
 
-[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`updates.js` 负责筛选发布与比较版本，`app.js` 处理页面切换和操作。
+[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`theme.js` 同步外观，`tools.js` 提供离线工具，`updates.js` 负责筛选发布与比较版本，`app.js` 处理页面切换和操作。
 
 ## 许可与协作
 

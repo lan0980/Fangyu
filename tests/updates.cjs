@@ -13,7 +13,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await act("update");
   assert.match(await result.innerText(), /重试/);
   assert.equal(await p.evaluate(() => window.updateURL), base + "?per_page=10");
-  await set([release("v3.0-preview.2"), release("v2.0")]);
+  await set([release("v3.0-preview.3"), release("v2.0")]);
   await act("update");
   assert.match(await result.innerText(), /已是最新版本/);
   await shot("updates");
