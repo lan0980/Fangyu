@@ -200,7 +200,6 @@ header .round,
     .month button,
     .places button,
     .switch button.on,
-    .editbar button,
     .timer .controls :where(button:first-child),
     .sheet .search
   ) {

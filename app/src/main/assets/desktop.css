@@ -93,14 +93,12 @@ nav {
 }
 .desk {
   --tile: clamp(172px, calc(50vw - 24px), 200px);
-  --tools: 0px;
+
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-auto-rows: calc(var(--tile) + var(--tools));
+  grid-auto-rows: var(--tile);
   gap: 13px;
 }
-header.editing + .desk {
-  --tools: 46px;
-}
+
 .desk .tile {
   position: relative;
   min-width: 0;
@@ -139,79 +137,66 @@ header.editing + .desk {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
-.sizing::after {
-  content: attr(data-size);
+
+.removeBadge {
   position: absolute;
-  top: calc(var(--tile) / 2);
-  left: 50%;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  color: white;
-  background: #162a47e8;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 12px;
-  border-radius: 24px;
-}
-.tile .editbar {
-  position: absolute;
-  bottom: 1px;
-  left: 0;
-  right: 43px;
-  padding: 0;
-  gap: 0;
-  height: 38px;
-  display: flex;
-  max-width: 156px;
-  background: var(--pane);
-  border-radius: 24px;
-  box-shadow: inset 0 1px 1px var(--edge);
-}
-.tile .editbar button {
-  background: none;
-  border-radius: 24px;
-  padding: 0;
-  min-width: 0;
-}
-.tile .editbar button:active {
-  background: var(--film);
-}
-.tile .editbar button.red {
-  color: #d63446;
-}
-[data-theme="dark"] .tile .editbar button.red {
-  color: #ff9b95;
-}
-.tile .sizer {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 39px;
-  height: 39px;
-  touch-action: none;
-  cursor: ew-resize;
+  top: -5px;
+  left: -5px;
+  width: 30px;
+  height: 30px;
+  z-index: 2;
   border-radius: 50%;
-  background: var(--pane);
-  color: var(--active);
-  box-shadow:
-    inset 0 1px 1px var(--edge),
-    0 2px 7px var(--shadow);
+  background: var(--solid);
+  color: var(--dock-text);
+  box-shadow: 0 2px 8px var(--shadow);
+  border: 1px solid var(--edge);
 }
-.tile .sizer.left {
-  left: 0;
+.tile .edgeGrip {
+  position: absolute;
+  touch-action: none;
+  right: -6px;
+  bottom: -4px;
+  width: 40px;
+  height: 72%;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.edgeGrip.left {
   right: auto;
+  left: -6px;
+  transform: scaleX(-1);
 }
-.tile .editbar.inset {
-  left: 42px;
-  right: 0;
-}
-.tile .sizer:active,
-.sizing .sizer {
-  background: #275bea;
-  color: white;
+.edgeGrip::after {
+  content: "";
+  position: absolute;
+  bottom: 11px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  border: solid #fff;
+  border-width: 0 4px 4px 0;
+  border-radius: 0 0 18px 0;
+  filter: drop-shadow(0 0 2px #183252bc);
 }
 .jiggle .tile > .card {
   cursor: grab;
+  touch-action: none;
+}
+.jiggle .tile > .card > * {
+  pointer-events: none;
+}
+.desk .sizing {
+  justify-self: start;
+  z-index: 2;
+}
+.desk .sizing.anchorRight {
+  justify-self: end;
+}
+.desk .sizing .edgeGrip::after {
+  border-color: #b8e7ff;
+}
+.desk .sizing .card {
+  box-shadow: 0 10px 32px #21314e33;
 }
 .card.square.clock {
   padding: 14px;
@@ -446,4 +431,126 @@ header.editing + .desk {
   nav {
     transition: none;
   }
+}
+.card.world {
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(130deg, #f4f9ff, #dfebff);
+  color: #24497f;
+}
+.zoneGroup {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+.zoneGroup > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.zoneGroup > div + div {
+  border-left: 1px solid #7997c638;
+}
+.square .zoneGroup > div + div {
+  display: none;
+}
+.card.world .zoneGroup .n {
+  font-size: clamp(20px, 6.1vw, 28px);
+  letter-spacing: -0.6px;
+  margin: 10px 0 4px;
+}
+.card.square.world .zoneGroup .n {
+  font-size: 34px;
+}
+.world .zoneGroup small {
+  color: inherit;
+  font-size: clamp(9px, 2.55vw, 12px);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.hero.lunar,
+.desk .hero.lunar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse at 72% 44%,
+    #354566,
+    #17223c 50%,
+    #0d1429
+  );
+  color: #fff;
+}
+.hero.lunar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.72;
+  background:
+    radial-gradient(circle at 8% 12%, #fffb 0.68px, transparent 1px),
+    radial-gradient(circle at 17% 88%, #fff8 0.7px, transparent 1px),
+    radial-gradient(circle at 32% 21%, #fff7 1px, transparent 1.4px),
+    radial-gradient(circle at 44% 65%, #fff8 0.8px, transparent 1px),
+    radial-gradient(circle at 53% 9%, #fffc 0.5px, transparent 1px),
+    radial-gradient(circle at 92% 81%, #fff6 0.8px, transparent 1px);
+}
+.lunar h3 {
+  color: #c6d5ef;
+  font-size: 13px;
+}
+.lunar .luna {
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(39%, 128px);
+  border-radius: 50%;
+  box-shadow: 0 0 22px #c5ddff26;
+}
+.hero.square.lunar {
+  justify-content: flex-end;
+  padding: 13px;
+}
+.square.lunar .luna {
+  top: 10px;
+  right: 12px;
+  width: min(52%, 80px);
+  transform: none;
+}
+.square.lunar h2 {
+  margin: 4px 0;
+}
+.desk .deck {
+  touch-action: none;
+  position: relative;
+}
+.deck .hostPage {
+  position: absolute;
+  bottom: 7px;
+  right: 12px;
+  font-size: 11px;
+  color: inherit;
+  border-radius: 20px;
+  background: #829fe632;
+  padding: 5px 10px;
+}
+.deck .metrics {
+  margin-top: 12px;
+}
+.deck .metrics svg {
+  height: 19px;
+}
+.deck > small {
+  position: absolute;
+  bottom: 13px;
+  left: 16px;
+  font-size: 10px;
+}
+.square.deck .tag,
+.square.deck > small {
+  display: none;
+}
+.square.deck .hostPage {
+  right: 8px;
+  bottom: 6px;
 }

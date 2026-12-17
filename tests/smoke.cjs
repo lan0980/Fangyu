@@ -14,7 +14,7 @@ const { chromium } = require("playwright"),
     p.setDefaultTimeout(2500);
     await p.route("**/*", (r) => {
       const file = new URL(r.request().url()).pathname;
-      return /^\/[a-z]+\.(html|css|js)$/.test(file)
+      return /^\/[a-z]+\.(html|css|js|jpg)$/.test(file)
         ? r.fulfill({ path: "app/src/main/assets" + file })
         : r.abort();
     });
@@ -68,7 +68,7 @@ const { chromium } = require("playwright"),
     await act("host:1");
     assert.equal(await num(), 5);
     await act("edit");
-    await act("down:10");
+
     await act("remove:10");
     await act("removeYes:10");
     await act("edit");
@@ -248,7 +248,10 @@ const { chromium } = require("playwright"),
     await act("filter:全部");
     await act("install:planet");
     await act("confirm:planet");
-    assert((await text()).includes("照明度"));
+    await p
+      .locator(".lunar .phase")
+      .getByText(/照明度/)
+      .waitFor();
     await act("tab:store");
     await act("install:cloud");
     await act("confirm:cloud");
@@ -303,7 +306,11 @@ const { chromium } = require("playwright"),
                 id,
                 JSON.stringify({
                   battery: { percent: 65, charging: true, temperature: 30 },
-                  storage: { total: 200, available: 60 },
+                  storage: {
+                    total: 512000000000,
+                    available: 150000000000,
+                    device: true,
+                  },
                   memory: { total: 100, available: 40 },
                   network: { kind: "Wi-Fi", validated: true },
                   uptime: { seconds: 86500 },
@@ -331,7 +338,7 @@ const { chromium } = require("playwright"),
     );
     assert.equal(await p.locator(".phone b").count(), 0);
     assert.equal((await p.evaluate(() => window.keys)).split(",").length, 6);
-    assert((await text()).includes("70%"));
+    assert((await text()).includes("512 GB"));
     assert((await text()).includes("Wi-Fi"));
     console.log("device callbacks OK");
     let watch = await installCard("watch");
@@ -440,8 +447,8 @@ const { chromium } = require("playwright"),
         updateState() {
           return JSON.stringify(window.transfer || null);
         },
-        downloadUpdate(tag, size, digest) {
-          window.downloadArgs = [tag, size, digest];
+        downloadUpdate(tag, size, digest, assetId) {
+          window.downloadArgs = [tag, size, digest, assetId];
           window.transfer = {
             tag,
             size,

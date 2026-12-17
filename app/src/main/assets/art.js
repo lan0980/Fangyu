@@ -95,11 +95,6 @@ const mountain = svg(
     },
   )}<path d="M176 71q4-1 6 3 1-4 6-5m9-11q4 0 6 3 0-4 5-4m-4 23q3-1 5 2 1-3 4-4" stroke="#284579" fill="none" stroke-width="1.3"/>`,
 );
-const space = svg(
-  360,
-  170,
-  `<defs><linearGradient id="globe" x2=".4" y2="1"><stop stop-color="#fff2ca"/><stop offset=".26" stop-color="#f6a895"/><stop offset=".54" stop-color="#c578a7"/><stop offset=".83" stop-color="#814da6"/><stop offset="1" stop-color="#40247a"/></linearGradient></defs>${rep(105, () => `<circle cx="${rnd() * 360}" cy="${rnd() * 170}" r="${rnd() * 1.1}" fill="white" opacity="${0.2 + 0.8 * rnd()}"/>`)}<g transform="rotate(-29 267 85)"><ellipse cx="267" cy="85" rx="123" ry="37" fill="none" stroke="#ffffff55"/><ellipse cx="267" cy="85" rx="95" ry="20" fill="none" stroke="#a68cec" stroke-width="9"/><circle cx="267" cy="85" r="54" fill="url(#globe)"/><path d="M172 85a95 20 0 0 0 190 0" stroke="#fcd3ab" fill="none" stroke-width="9"/><path d="M164 85a103 27 0 0 0 206 0" stroke="#ffd4e1" fill="none" stroke-width="1.5"/></g><circle fill="#ffd486" cx="189" cy="45" r="7"/><circle fill="#9cbcff" cx="320" cy="138" r="11"/><path d="m308 20 2 7 7 2-7 1-2 8-2-8-7-1 7-2z" fill="#fff"/>`,
-);
 const hills = svg(
   340,
   154,

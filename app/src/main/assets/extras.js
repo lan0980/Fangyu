@@ -78,7 +78,14 @@ function reading(k) {
         (d.full ? "已充满" : d.charging ? "充电中" : "使用中") +
         (d.temperature != null ? " · " + d.temperature + "°C" : "");
       break;
-    case "storage":
+    case "storage": {
+      const gb = (bytes) => Number((bytes / 1e9).toFixed(1)) + " GB";
+      pct = Math.round(100 * (1 - d.available / d.total));
+      value = gb(d.total);
+      hint =
+        (d.device ? "内置存储" : "数据分区") + " · 可用 " + gb(d.available);
+      break;
+    }
     case "memory":
       pct = Math.round(100 * (1 - d.available / d.total));
       value = pct + "%";
@@ -128,6 +135,15 @@ const citySelect = (city, id) =>
   `<select id="${id}" class="field">${Object.keys(zones)
     .map((k) => `<option ${k === city ? "selected" : ""}>${k}</option>`)
     .join("")}</select>`;
+function worldCities(c) {
+  return Array.from(
+    new Set(
+      [c.city, ...(c.otherCities || []), "北京", "纽约", "伦敦", "东京"].filter(
+        (city) => Object.prototype.hasOwnProperty.call(zones, city),
+      ),
+    ),
+  ).slice(0, 3);
+}
 function zoned(city) {
   const date = new Date(),
     timeZone = zones[city];
@@ -146,6 +162,7 @@ function watchText(ms) {
   );
 }
 function liveExtra() {
+  refreshMoon();
   pollDevice();
   document.querySelectorAll("[data-watch]").forEach((el) => {
     let c = cards.find((c) => c.id == el.dataset.watch);
@@ -182,9 +199,18 @@ function extraCard(c) {
           );
         break;
       case "world":
-        title = esc(c.city);
-        content = `<div data-zone="${esc(c.city)}">${zoned(c.city)}</div><div class="orbit"></div>`;
-        break;
+        return {
+          cls: "compact extra world",
+          body:
+            '<div class="zoneGroup">' +
+            worldCities(c)
+              .map(
+                (city) =>
+                  `<div><h3>${esc(city)}</h3><div data-zone="${esc(city)}">${zoned(city)}</div></div>`,
+              )
+              .join("") +
+            "</div>",
+        };
       case "note":
         content = `<p>${esc(c.text || "点这里写下灵感…")}</p><small>${c.text.length} 字</small>`;
         break;
@@ -224,7 +250,11 @@ function extraDetails(c, selected) {
       "<p>" +
       catalog[k][4] +
       "。仅在桌面前台每 15 秒读取一次，不上传。" +
-      (["storage", "memory"].includes(k) ? "百分比为非可用容量占比。" : "") +
+      (k === "storage"
+        ? "优先显示 Android 报告的内置总容量，按十进制 GB 计算，可用空间可能包含可回收缓存。无法获取时单独标明数据分区。进度条表示已占用比例。"
+        : k === "memory"
+          ? "百分比为非可用容量占比。"
+          : "") +
       "</p>" +
       B("refreshDevice:" + id, "立即刷新", "btn full blue")
     );
@@ -248,7 +278,17 @@ function extraDetails(c, selected) {
         .reverse()
         .join("")}`;
     case "world":
-      return "所在城市" + citySelect(c.city, "zone") + save;
+      return (
+        "<p>小卡显示首个城市，拉宽后三地并排。重复城市会自动补齐。</p>" +
+        worldCities(c)
+          .map(
+            (city, i) =>
+              ["首个城市", "第二个城市", "第三个城市"][i] +
+              citySelect(city, "zone" + (i ? i + 1 : "")),
+          )
+          .join("") +
+        save
+      );
     case "habit":
       return (
         marks(c) +
@@ -294,6 +334,8 @@ function applyExtra(c) {
     name = $("#label")?.value.trim();
   if (type === "world") {
     c.city = $("#zone").value;
+    c.otherCities = [$("#zone2").value, $("#zone3").value];
+    c.otherCities = worldCities(c).slice(1);
     return;
   }
   if (!name) throw Error("请输入卡片名称");

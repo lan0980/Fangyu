@@ -53,7 +53,7 @@ function paint(reset = false) {
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
   page.innerHTML =
-    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "拖动摆放 · 拉动 ↔ 调宽度" : md(), store: "30 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "拖动卡片 · 拉边缘调宽度" : md(), store: "30 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
       ? `${desktop(visible)}${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
@@ -163,6 +163,7 @@ document.addEventListener("click", (e) => {
     c = cards[idx],
     dialog = !!$(".sheet");
   try {
+    if (edit && !dialog && b.closest(".desk") && a !== "remove") return;
     switch (a) {
       case "close":
         return closeSheet();
@@ -264,10 +265,7 @@ document.addEventListener("click", (e) => {
         cards.splice(idx, 1);
         paint();
         return toast("仅移除这张卡片，模块仍保留");
-      case "up":
-      case "down":
-      case "size":
-        return moveStep(c, a);
+
       case "detail":
         if (toolCatalog[c.k]) return openTool(c.k, c);
         return details(c);
@@ -285,23 +283,25 @@ document.addEventListener("click", (e) => {
         c.auto = false;
         persist();
         return details(c);
-      case "fetch": {
-        if (refreshing.has(c.id)) return toast("正在刷新中，请稍后再试");
-        if (c.k === "server") {
-          const url = endpoint($("#url").value.trim()),
-            name = $("#label").value.trim();
-          if (!name) return toast("请填写名称");
-          if (c.url !== url) {
-            delete c.at;
-            delete c.data;
-            delete c.failed;
-          }
-          c.url = url;
-          c.name = name;
-        } else return chooseCity(c);
-        paint();
-        return refresh(c);
-      }
+      case "fetch":
+        if (kind(c.k) !== "server") return chooseCity(c);
+        return saveHost(c, false);
+      case "newHost":
+        return sheet("添加主机", hostEditor(c, true));
+      case "appendHost":
+        return saveHost(c, true);
+      case "flip":
+        return flipHost(c, 1);
+      case "removeHost":
+        return sheet(
+          "移除这台主机？",
+          "<p>" +
+            esc(currentHost(c).name) +
+            " 的地址和指标将从这张卡片删除。</p>" +
+            B("confirmHost:" + x, "确认移除", "btn full red"),
+        );
+      case "confirmHost":
+        return removeHost(c);
       case "days": {
         const target = $("#target").valueAsNumber / 86400000,
           label = $("#label").value.trim();

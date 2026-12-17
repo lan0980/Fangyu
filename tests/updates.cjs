@@ -8,6 +8,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
     assets: [
       {
         state: "uploaded",
+        id: 241,
         size: 131072,
         digest: "sha256:" + "a".repeat(64),
         browser_download_url: "https://invalid.example/payload.apk",
@@ -20,21 +21,33 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await act("notice");
   await act("update");
   assert.match(await result.innerText(), /重试/);
-  assert.equal(await p.evaluate(() => window.updateURL), base + "?per_page=10");
-  await set([release("v3.0-preview.5"), release("v2.0")]);
+  assert.equal(
+    await p.evaluate(() => window.updateURL),
+    "https://raw.githubusercontent.com/lan0980/Fangyu/main/updates/stable.json",
+  );
+  await set(release("v3.0"));
+  await p.evaluate(() => {
+    const read = window.Fangyu.readMetrics;
+    window.Fangyu.readMetrics = (id, url) => {
+      window.Fangyu.readMetrics = read;
+      window.onMetrics(id, JSON.stringify({ githubLimited: true }));
+    };
+  });
   await act("update");
   assert.match(await result.innerText(), /已是最新版本/);
+  assert.match(await p.evaluate(() => window.updateURL), /stable\.json$/);
   await shot("updates");
   await set([
-    release("v3.0-preview.9"),
-    { ...release("v3.0-preview.10"), body: "<img src=x>" },
+    release("v3.1-preview.9"),
+    { ...release("v3.1-preview.10"), body: "<img src=x>" },
     { ...release("v4.0"), draft: true },
     { ...release("v5.0"), assets: [] },
     { ...release("v6.0"), prerelease: true },
     release("v9.0/abc"),
   ]);
-  await act("update");
-  assert.match(await result.innerText(), /3.0 预览版 10/);
+  await act("channel:preview");
+  assert.equal(await p.evaluate(() => window.updateURL), base + "?per_page=10");
+  assert.match(await result.innerText(), /3.1 预览版 10/);
   assert.equal(await result.locator("img").count(), 0);
   const download = p.locator("#downloadUpdate");
   const stage = (data) =>
@@ -44,9 +57,10 @@ module.exports = async ({ p, act, shot, privateState }) => {
     }, data);
   await download.click();
   assert.deepEqual(await p.evaluate(() => window.downloadArgs), [
-    "v3.0-preview.10",
+    "v3.1-preview.10",
     131072,
     "sha256:" + "a".repeat(64),
+    "241",
   ]);
   assert.match(await result.innerText(), /25%/);
   await act("close");
@@ -74,7 +88,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await download.click();
   await stage({ stage: "failed", message: "下载中断" });
   assert.match(await result.innerText(), /重新检查/);
-  const bad = release("v4.0");
+  const bad = release("v3.1-preview.11");
   bad.assets[0].digest = "bad";
   await set([bad]);
   await act("cancelUpdate");
@@ -89,21 +103,21 @@ module.exports = async ({ p, act, shot, privateState }) => {
   assert.equal((await privateState()).updateChannel, "stable");
   await p.reload();
   await act("tab:manage");
-  await set(release("v3.0-preview.20"));
+  await set(release("v3.1-preview.20"));
   await act("update");
   assert.equal(
     await p.locator('[data-act="channel:stable"]').getAttribute("aria-pressed"),
     "true",
   );
   assert.match(await result.innerText(), /重试/);
-  await set(release("v3.0"));
+  await set(release("v3.1"));
   await act("update");
   await download.click();
-  assert.equal(await p.evaluate(() => window.downloadArgs[0]), "v3.0");
+  assert.equal(await p.evaluate(() => window.downloadArgs[0]), "v3.1");
   await act("cancelUpdate");
-  await set([release("v3.0-preview.20"), release("v3.0")]);
+  await set([release("v3.1-preview.20"), release("v3.0")]);
   await act("channel:preview");
-  assert.match(await result.innerText(), /3.0 正式版/);
+  assert.match(await result.innerText(), /3.1 预览版 20/);
   await p.evaluate(() => {
     const read = window.Fangyu.readMetrics;
     window.Fangyu.readMetrics = (id, url) => {
@@ -117,7 +131,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
     (d) => window.onMetrics(window.late, JSON.stringify(d)),
     release("v4.0"),
   );
-  assert.match(await result.innerText(), /3.0 正式版/);
+  assert.match(await result.innerText(), /3.1 预览版 20/);
   await act("close");
   console.log(
     "channel persistence, sorting, stale responses and in-app updates OK",

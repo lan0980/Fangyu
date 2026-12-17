@@ -6,7 +6,7 @@ function lifting() {
 }
 function armCard(e, p, id) {
   silenceClick = false;
-  const handle = e.target.closest(".sizer"),
+  const handle = e.target.closest(".edgeGrip"),
     item = e.target.closest(".desk .tile");
   if (
     !item ||
@@ -26,7 +26,7 @@ function armCard(e, p, id) {
     y: p.clientY,
     grid: item.parentElement,
   };
-  if (!handle) hold.timer = setTimeout(liftCard, edit ? 155 : 490);
+  if (!handle && !edit) hold.timer = setTimeout(liftCard, 490);
 }
 function liftCard() {
   const h = hold;
@@ -50,9 +50,12 @@ function liftCard() {
   $("#app").classList.add("arranging");
   if (h.resize) {
     h.item.classList.add("sizing");
+    h.item.classList.toggle("anchorRight", !!h.left);
+    h.baseWidth = r.width;
   } else {
     h.ghost = h.card.cloneNode(true);
     h.ghost.removeAttribute("data-act");
+    refreshMoonOnClone(h.card, h.ghost);
     h.ghost.setAttribute("aria-hidden", "true");
     h.ghost.classList.add("floating");
     Object.assign(h.ghost.style, {
@@ -69,7 +72,7 @@ function liftCard() {
   previewLayout(h, h.origin.cell, h.origin.span);
 }
 function floatAt(h) {
-  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) scale(1.035) rotate(-1.5deg)`;
+  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) scale(1.02) rotate(-.3deg)`;
 }
 function autoEdge() {
   const h = hold;
@@ -106,7 +109,6 @@ function previewLayout(h, target, span) {
     h.item.classList.toggle("wide", span === 2);
     h.card.classList.toggle("square", span === 1);
     h.card.classList.toggle("wide", span === 2);
-    h.item.dataset.size = span === 1 ? "方块 · 1 × 1" : "横卡 · 2 × 1";
   }
   h.grid.querySelectorAll(".vacant").forEach((n) => n.remove());
   h.grid.insertAdjacentHTML("beforeend", emptyCells(next, h.cols, h.rows));
@@ -149,12 +151,17 @@ function moveCard(e, p, id) {
   const h = hold;
   if (!h || id !== h.id) return;
   if (!h.active) {
-    if (!h.resize) {
+    if (!h.resize && edit && Math.hypot(p.clientX - h.x, p.clientY - h.y) > 4) {
+      liftCard();
+      if (!h.active) return;
+    } else if (!h.resize) {
       if (Math.hypot(p.clientX - h.x, p.clientY - h.y) > 8) endCard(false);
       return;
     }
-    if (Math.abs(p.clientX - h.x) < 6) return;
-    liftCard();
+    if (h.resize) {
+      if (Math.abs(p.clientX - h.x) < 4) return;
+      liftCard();
+    }
     if (!h.active) return;
   }
   if (e.cancelable) e.preventDefault();
@@ -162,9 +169,15 @@ function moveCard(e, p, id) {
   h.y = p.clientY;
   if (h.resize) {
     const distance = (h.x - h.startX) * (h.left ? -1 : 1);
-    const w =
-      h.origin.span === 1 ? (distance > 28 ? 2 : 1) : distance < -28 ? 1 : 2;
-    previewLayout(h, h.origin.cell, w);
+    const gap = parseFloat(getComputedStyle(h.grid).columnGap);
+    const step = (h.grid.clientWidth + gap) / h.cols;
+    const width = Math.min(
+      2 * step - gap,
+      Math.max(step - gap, h.baseWidth + distance),
+    );
+    const span = width > 1.5 * step - gap ? 2 : 1;
+    previewLayout(h, h.origin.cell, span);
+    h.item.style.width = width + "px";
   } else {
     if (!h.moved && Math.hypot(h.x - h.startX, h.y - h.startY) < 6) return;
     h.moved = true;

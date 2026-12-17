@@ -135,46 +135,37 @@ function desktop(visible) {
       "",
     )}${edit && entries.length ? emptyCells(entries, cols, rowCount(entries, cols) + 1) : ""}</div>`;
 }
-function moveStep(c, action) {
-  const cols = columns(),
-    entries = layout(
-      cards.filter((v) => !off.has(v.k)),
-      cols,
-    );
-  const e = entries.find((v) => v.c === c);
-  let n = e.cell,
-    w = e.span;
-  if (action === "size") w = 3 - w;
-  else {
-    const step = action === "up" ? -1 : 1;
-    do {
-      n += step;
-    } while (n >= 0 && (n % cols) + w > cols);
-    if (n < 0) return toast("已在第一个位置");
-  }
-  saveLayout(moveTo(entries, c.id, n, w, cols), cols);
-  paint();
-  showTile(c.id);
-}
 function showTile(id) {
   const item = page.querySelector(`[data-card="${id}"]`);
   if (item) item.scrollIntoView({ block: "nearest" });
 }
 function editControls(c, span, cell, cols) {
-  const id = c.id,
-    wide = span === 2,
-    left = !wide && cell % cols === cols - 1;
+  const left = span === 1 && cell % cols === cols - 1;
   return (
-    `<div class="editbar ${left ? "inset" : ""}">${B("up:" + id, I("up", 18), "", "前移")}${B("down:" + id, I("down", 18), "", "后移")}${B("remove:" + id, I("minus", 18), "red", "移除")}</div>` +
-    B(
-      "size:" + id,
-      I("stretch", 18),
-      "sizer" + (left ? " left" : ""),
-      wide ? "缩成方块" : "拉成横卡",
-    )
+    B("remove:" + c.id, I("minus", 16), "removeBadge", "移除卡片") +
+    `<div class="edgeGrip ${left ? "left" : ""}" role="slider" aria-label="调整卡片宽度" aria-valuemin="1" aria-valuemax="2" aria-valuenow="${span}" tabindex="0"></div>`
   );
 }
-paths.stretch = "M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5";
+page.addEventListener("keydown", (e) => {
+  if (
+    !e.target.matches(".edgeGrip") ||
+    !["ArrowLeft", "ArrowRight"].includes(e.key)
+  )
+    return;
+  e.preventDefault();
+  const id = +e.target.closest(".tile").dataset.card,
+    cols = columns();
+  const entries = layout(
+    cards.filter((v) => !off.has(v.k)),
+    cols,
+  );
+  const active = entries.find((v) => v.c.id === id);
+  const span = e.key === "ArrowRight" ? 2 : 1;
+  if (active.span === span) return;
+  saveLayout(moveTo(entries, id, active.cell, span, cols), cols);
+  paint();
+  page.querySelector(`[data-card="${id}"] .edgeGrip`)?.focus();
+});
 tablet.addEventListener("change", () => {
   if (tab !== "home" || !$(".desk")) return;
   if (hold) endCard(false);

@@ -36,7 +36,7 @@ function selectRelease(data, preview) {
     const parts = versionParts(release?.tag_name);
     if (!parts || release.draft !== false) continue;
     const isPreview = Number.isFinite(parts[3]);
-    if (release.prerelease !== isPreview || (isPreview && !preview)) continue;
+    if (release.prerelease !== isPreview || isPreview !== preview) continue;
     if (
       !Array.isArray(release.assets) ||
       !release.assets.some(
@@ -129,43 +129,61 @@ function refreshUpdate() {
   }
 }
 
+// Both endpoints use the current Android network, including any configured VPN.
+const channelIndex =
+  "https://raw.githubusercontent.com/lan0980/Fangyu/main/updates/";
+function usableRelease(data, preview) {
+  const choice = selectRelease(data, preview);
+  if (!choice) return null;
+  const asset = choice.release.assets.find(
+    (a) =>
+      a?.state === "uploaded" &&
+      a.name === "Fangyu-" + choice.release.tag_name.slice(1) + ".apk",
+  );
+  if (
+    compareVersions(choice.parts, versionParts("v" + appVersion)) > 0 &&
+    (!Number.isSafeInteger(asset.size) ||
+      asset.size <= 0 ||
+      asset.size > 64 * 1024 * 1024 ||
+      typeof asset.digest !== "string" ||
+      !/^sha256:[a-f0-9]{64}$/.test(asset.digest))
+  )
+    return null;
+  return { ...choice, asset };
+}
 async function checkVersion() {
   const preview = updateChannel === "preview";
   sheet(
     "检查更新",
     `<div class="buildInfo row"><span>${I("manage", 25)}</span><div><small>当前安装</small><h3>方屿 ${esc(formatVersion(appVersion))}</h3></div></div>
     <div class="switch channels" role="group" aria-label="更新通道">${updateChannelButton("stable", "正式版")}${updateChannelButton("preview", "预览版")}</div>
-    <p id="channelHint">${preview ? "提前体验新功能，可能遇到问题。也会检查更新的正式版。" : "只检查正式版，适合日常使用。切换通道不会更改已安装的版本。"}</p>
+    <p id="channelHint">${preview ? "仅检查预览版。切回正式版可查看稳定更新，不会覆盖安装低版本。" : "只检查正式版，适合日常使用。切换通道不会更改已安装的版本。"}</p>
     <div id="versionResult" role="status" aria-live="polite"><p>正在查询 GitHub…</p></div>`,
   );
   const box = $("#versionResult");
   if (updateState()) return refreshUpdate();
+  let limited = false;
   try {
-    const data = await readJson(
+    let data = await readJson(
       releasesUrl + (preview ? "?per_page=10" : "/latest"),
-    );
+    ).catch(() => null);
     if (!box.isConnected || box.dataset.stage) return;
-    const candidate = selectRelease(data, preview);
-    if (!candidate) throw Error();
-    const { release, parts } = candidate;
+    limited = data?.githubLimited;
+    let candidate = usableRelease(data, preview);
+    if (!candidate) {
+      box.innerHTML = "<p>正在通过 GitHub 备用清单查询…</p>";
+      data = await readJson(
+        channelIndex + (preview ? "preview" : "stable") + ".json",
+      );
+      if (!box.isConnected || box.dataset.stage) return;
+      candidate = usableRelease(data, preview);
+      if (!candidate) throw Error();
+    }
+    const { release, parts, asset } = candidate;
     const diff = compareVersions(parts, versionParts("v" + appVersion));
     const label = esc(formatVersion(release.tag_name.slice(1)));
     const title =
       diff > 0 ? "发现新版本" : diff === 0 ? "已是最新版本" : "当前版本较新";
-    const asset = release.assets.find(
-      (a) =>
-        a?.state === "uploaded" &&
-        a.name === "Fangyu-" + release.tag_name.slice(1) + ".apk",
-    );
-    if (
-      diff > 0 &&
-      (!Number.isSafeInteger(asset.size) ||
-        asset.size <= 0 ||
-        asset.size > 64 * 1024 * 1024 ||
-        typeof asset.digest !== "string" ||
-        !/^sha256:[a-f0-9]{64}$/.test(asset.digest))
-    )
-      throw Error();
     const detail =
       diff < 0
         ? "保留当前版本，等有更高版本再更新。"
@@ -189,13 +207,16 @@ async function checkVersion() {
           release.tag_name,
           asset.size,
           asset.digest,
+          Number.isSafeInteger(asset.id) && asset.id > 0
+            ? String(asset.id)
+            : "",
         );
       };
     }
   } catch {
     if (!box.isConnected) return;
     box.innerHTML =
-      '<div class="panel"><h3>暂时无法确认版本</h3><p>未获取到有效的安装包信息。请检查网络，或稍后再试。</p></div>' +
+      `<div class="panel"><h3>暂时无法确认版本</h3><p>${limited ? "GitHub 接口受限，共享网络或 VPN 出口可能触发访问限制。" : "未能获取有效的版本信息。"}备用清单也不可用，请检查网络或 VPN 分流设置后重试。</p></div>` +
       B("update", "重试", "btn full blue");
   }
 }

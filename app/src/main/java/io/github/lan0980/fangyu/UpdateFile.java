@@ -16,7 +16,14 @@ final class UpdateFile {
 
     interface Progress { void bytes(int count); }
 
+    private final String assetId;
     UpdateFile(String tag, int size, String hash) {
+        this(tag, size, hash, "");
+    }
+    UpdateFile(String tag, int size, String hash, String assetId) {
+        if (assetId == null || !assetId.matches("([1-9][0-9]{0,15})?"))
+            throw new IllegalArgumentException();
+        this.assetId = assetId;
         if (tag == null || !tag.matches("v[0-9]{1,5}([.][0-9]{1,5}){1,2}(-preview[.][1-9][0-9]{0,5})?")
                 || size <= 0 || size > MAX_SIZE || hash == null || !hash.matches("sha256:[a-f0-9]{64}"))
             throw new IllegalArgumentException();
@@ -53,7 +60,22 @@ final class UpdateFile {
     }
 
     void download(File target, Progress progress) throws IOException {
-        URL link = url();
+        try {
+            transfer(url(), target, progress);
+        } catch (IOException unavailable) {
+            active();
+            if (assetId.isEmpty()) throw unavailable;
+            progress.bytes(0);
+            transfer(apiUrl(), target, progress);
+        }
+    }
+
+    URL apiUrl() throws IOException {
+        if (assetId.isEmpty()) throw new IOException("Missing asset id");
+        return new URL("https://api.github.com/repos/lan0980/Fangyu/releases/assets/" + assetId);
+    }
+
+    void transfer(URL link, File target, Progress progress) throws IOException {
         for (int hop = 0; hop <= 3; hop++) {
             active();
             HttpsURLConnection c = (HttpsURLConnection) link.openConnection();
@@ -64,6 +86,7 @@ final class UpdateFile {
                 c.setUseCaches(false);
                 c.setRequestProperty("User-Agent", "Fangyu-Android");
                 c.setRequestProperty("Accept-Encoding", "identity");
+                c.setRequestProperty("Accept", "application/octet-stream");
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(20000);
                 int status = c.getResponseCode();
@@ -73,7 +96,7 @@ final class UpdateFile {
                 }
                 if (status != 200) throw new IOException("HTTP " + status);
                 long length = c.getContentLengthLong();
-                if (length >= 0 && length != size) throw new SecurityException();
+                if (length >= 0 && length != size) throw new IOException("Unexpected response length");
                 try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(target)) {
                     copyVerified(in, out, progress);
                 }

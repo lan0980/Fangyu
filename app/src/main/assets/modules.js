@@ -81,8 +81,13 @@ const percent = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
 const refreshing = new Set();
 async function refresh(c) {
   if (refreshing.has(c.id)) return toast("正在刷新中");
-  const url = c.url;
-  const current = () => cards.includes(c) && !off.has(c.k) && c.url === url;
+  const host = currentHost(c),
+    url = host.url;
+  const current = () =>
+    cards.includes(c) &&
+    !off.has(c.k) &&
+    host.url === url &&
+    (host === c || c.hosts?.includes(host));
   refreshing.add(c.id);
   toast("正在获取数据…");
   try {
@@ -99,13 +104,13 @@ async function refresh(c) {
       throw Error("读取失败，请检查网络和指标格式");
     data = [r.cpu, r.memory, r.upload].map((n) => +n.toFixed(1));
     if (!current()) return;
-    c.data = data;
-    c.at = Date.now();
-    c.failed = false;
-    toast("已更新 · " + c.name);
+    host.data = data;
+    host.at = Date.now();
+    host.failed = false;
+    toast("已更新 · " + host.name);
   } catch (e) {
     if (!current()) return;
-    c.failed = true;
+    host.failed = true;
     toast(e.message);
   } finally {
     refreshing.delete(c.id);
@@ -124,21 +129,6 @@ function server(c) {
         : [28, 64, 3.8]
       : c.data || ["—", "—", "—"];
   return `<div class="between"><h3 class="row">${I("server", 19)}${esc(c.name)}</h3><span class="tag"><b class="dot"></b>${demo ? "示例" : c.failed ? "刷新失败" : c.at ? "已读取" : "待刷新"}</span></div><div class="metrics">${["CPU", "内存", "上行速率"].map((m, i) => `<div><small>${m}</small><div class="n">${values[i]}<em>${["%", "%", "MB/s"][i]}</em></div>${demo ? spark(i) : ""}</div>`).join("")}</div>${demo ? "" : "<small>最近读取　" + stamp(c) + "</small>"}`;
-}
-function moon() {
-  const phase =
-    ((((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.53059) % 1) +
-      1) %
-    1;
-  return (
-    "<h2>" +
-    ["新月", "蛾眉月", "上弦月", "盈凸月", "满月", "亏凸月", "下弦月", "残月"][
-      Math.round(phase * 8) % 8
-    ] +
-    "</h2><p>照明度约 " +
-    Math.round(50 * (1 - Math.cos(2 * Math.PI * phase))) +
-    "%　·　月相估算</p>"
-  );
 }
 function remain(c) {
   return c.until
@@ -167,7 +157,8 @@ function draw(c, entry, cols) {
   }
   if (t === "server") {
     cls += " server";
-    body = server(c);
+    body = serverDeck(c);
+    if (c.hosts?.length) cls += " deck";
   }
   if (t === "timer") {
     cls = "compact timer";
@@ -197,8 +188,8 @@ function draw(c, entry, cols) {
     body = countdown(c);
   }
   if (t === "planet") {
-    cls += " hero";
-    body = space + "<h3>星轨 · 今日</h3>" + moon();
+    cls += " hero lunar";
+    body = "<h3>星轨 · 今日</h3>" + moon();
   }
   if (t === "water") {
     body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * (c.ml || 250)} <small>/ 2000 ml</small></div>`;
@@ -218,11 +209,7 @@ function details(c, selected) {
     main = "";
   switch (t) {
     case "server":
-      main = `<div class="card server">${server(c)}</div><p>${c.url ? "最近成功读取　" + stamp(c) : "当前是示例数据。填写自己的地址后可读取真实指标。"}</p>
- <label>卡片名称<input class="field" id="label" maxlength="20" value="${esc(c.name)}"></label>
- <label>HTTPS 指标地址<input class="field" type="url" id="url" placeholder="https://example.com/metrics.json" value="${esc(c.url || "")}"></label>
- <p>仅手动读取。请勿填写密钥。接口应返回 JSON，前两项为百分比，上行为 MB/s。</p><code>{"cpu":28,"memory":64,"upload":3.8}</code>
- ${B("fetch:" + id, "保存并刷新", "btn full blue")}${B("add:server", I("plus", 18) + "添加另一台服务器", "btn full")}`;
+      main = hostEditor(c);
       break;
     case "timer":
       main = `<div class="n big" data-time="${id}">${timer(c)}</div><div class="grid2 gap">${B("play:" + id, c.until ? "暂停" : "开始", "btn blue")}${B("reset:" + id, "重置")}</div><p>退出后继续计算时间，结束时仅在应用内提示。</p>
@@ -245,11 +232,14 @@ function details(c, selected) {
       main = extraDetails(c, selected) || serviceDetails(c);
       break;
     case "planet":
-      main = moon() + "<p>用平均朔望月和当前时间估算，供日常参考。</p>";
+      main =
+        '<div class="hero lunar"><h3>星轨 · 今日</h3>' +
+        moon() +
+        "</div><p>按平均朔望月估算受光面，北向朝上，供日常参考。</p><small>月面纹理 · NASA / GSFC / Arizona State University，LROC</small>";
       break;
   }
   sheet(
-    esc(c.name),
+    esc(t === "server" ? currentHost(c).name : c.name),
     '<div class="panel">' +
       main +
       "</div>" +

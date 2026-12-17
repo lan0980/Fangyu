@@ -1,6 +1,9 @@
 package io.github.lan0980.fangyu;
 
 import android.app.ActivityManager;
+import android.app.usage.StorageStatsManager;
+import android.os.storage.StorageManager;
+import java.io.IOException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -39,6 +42,19 @@ final class DeviceSnapshot {
                             data.put("temperature", b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
                         break;
                     case "storage":
+                        try {
+                            StorageStatsManager stats = context.getSystemService(StorageStatsManager.class);
+                            if (stats != null) {
+                                long total = stats.getTotalBytes(StorageManager.UUID_DEFAULT);
+                                long free = stats.getFreeBytes(StorageManager.UUID_DEFAULT);
+                                if (total > 0 && free >= 0 && free <= total) {
+                                    data.put("available", free).put("total", total).put("device", true);
+                                    break;
+                                }
+                            }
+                        } catch (IOException | RuntimeException ignored) {
+                            // Some vendor builds only expose the data partition.
+                        }
                         StatFs disk = new StatFs(Environment.getDataDirectory().getPath());
                         data.put("available", disk.getAvailableBytes()).put("total", disk.getTotalBytes());
                         break;

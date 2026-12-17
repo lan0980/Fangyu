@@ -146,6 +146,10 @@ public final class MainActivity extends Activity {
                 String url = req.getUrl().toString();
                 if (url.startsWith(ORIGIN)) {
                     String file = url.substring(ORIGIN.length());
+                    if ("lunar.jpg".equals(file)) {
+                        try { return new WebResourceResponse("image/jpeg", null, getAssets().open(file)); }
+                        catch (IOException ignored) { }
+                    }
                     if (file.matches("[a-z]+\\.(html|css|js)")) {
                         String mime = file.endsWith(".js") ? "application/javascript" :
                             file.endsWith(".css") ? "text/css" : "text/html";
@@ -226,8 +230,8 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface public String updateState() { return updates().status(); }
 
-        @JavascriptInterface public void downloadUpdate(String tag, int size, String digest) {
-            runOnUiThread(() -> updates().start(tag, size, digest));
+        @JavascriptInterface public void downloadUpdate(String tag, int size, String digest, String assetId) {
+            runOnUiThread(() -> updates().start(tag, size, digest, assetId));
         }
 
         @JavascriptInterface public void cancelUpdate() {
@@ -280,7 +284,12 @@ public final class MainActivity extends Activity {
                     conn.setConnectTimeout(7000);
                     conn.setReadTimeout(9000);
                     conn.setRequestProperty("Accept", "application/json");
-                    if (conn.getResponseCode() != 200) throw new IOException();
+                    int status = conn.getResponseCode();
+                    if (status != 200) {
+                        if ("api.github.com".equals(u.getHost()) && (status == 403 || status == 429))
+                            result = JSONObject.quote("{\"githubLimited\":true}");
+                        throw new IOException();
+                    }
                     try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                         int limit = "https://api.github.com/repos/lan0980/Fangyu/releases?per_page=10"
                                 .equals(endpoint) ? 512 * 1024 : 65536;

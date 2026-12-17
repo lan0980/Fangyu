@@ -36,11 +36,16 @@ public final class UpdateFileTest {
         file.cancel();
         reject(() -> file.copyVerified(new ByteArrayInputStream(abc), result, n -> {}));
         System.out.println("PASS asset URL, redirects, size, digest, bytes, progress, cancellation");
-        if (args.length == 4) {
-            UpdateFile live = new UpdateFile(args[0], Integer.parseInt(args[1]), args[2]);
+        reject(() -> new UpdateFile("v3.0", 3, HASH, "11?redirect"));
+        reject(() -> new UpdateFile("v3.0", 3, HASH, "/42"));
+        if (!new UpdateFile("v3.0", 3, HASH, "42").apiUrl().toString().equals(
+                "https://api.github.com/repos/lan0980/Fangyu/releases/assets/42")) throw new AssertionError();
+        if (args.length == 4 || args.length == 5) {
+            UpdateFile live = new UpdateFile(args[0], Integer.parseInt(args[1]), args[2], args.length == 5 ? args[4] : "");
             File out = new File(args[3]);
             if (!out.createNewFile()) throw new IOException("Output must be new");
-            live.download(out, n -> System.out.println(n + " bytes"));
+            if (args.length == 5) live.transfer(live.apiUrl(), out, n -> {});
+            else live.download(out, n -> {});
             System.out.println("PASS live GitHub asset " + live.tag);
         }
     }

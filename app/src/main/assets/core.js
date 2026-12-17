@@ -8,7 +8,7 @@ const catalog = {
   ],
   storage: [
     "存储空间",
-    "查看数据分区可用空间",
+    "查看内置总容量与可用空间",
     "设备",
     "#4468e5",
     "仅读取容量，不访问文件内容",
@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.0-preview.5";
+const appVersion = window.Fangyu?.appVersion?.() || "3.0";
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let appearance = "system";
 let tab = "home",
@@ -313,6 +313,7 @@ function persist() {
       cards,
       defs,
       updateChannel,
+      channelBuild: appVersion,
       appearance,
     });
     if (json !== lastSaved) {
@@ -367,7 +368,10 @@ function restore() {
   installed = saved.installed;
   if (["system", "light", "dark"].includes(saved.appearance))
     appearance = saved.appearance;
-  if (["stable", "preview"].includes(saved.updateChannel))
+  if (
+    saved.channelBuild === appVersion &&
+    ["stable", "preview"].includes(saved.updateChannel)
+  )
     updateChannel = saved.updateChannel;
   off = new Set(saved.off);
   seq = saved.seq;

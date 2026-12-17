@@ -30,16 +30,26 @@ module.exports = async ({ p, act, state, shot }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(265);
   const resize = async (id, dx, cancel = false) => {
-    const r = await p.locator('[data-act="size:' + id + '"]').boundingBox();
+    const r = await p
+      .locator('[data-card="' + id + '"] .edgeGrip')
+      .boundingBox();
     const x = r.x + r.width / 2,
       y = r.y + r.height / 2;
     await touch("touchStart", x, y);
+    const prior = await box(id);
+    await touch("touchMove", x + dx / 2, y);
+    await p.waitForTimeout(40);
+    const mid = await box(id);
+    assert.ok(
+      Math.abs(Math.abs(mid.width - prior.width) - Math.abs(dx / 2)) < 5,
+      JSON.stringify({ prior, mid }),
+    );
     await touch("touchMove", x + dx, y);
     await touch(cancel ? "touchCancel" : "touchEnd");
   };
-  await resize(9, 95, true);
+  await resize(9, 130, true);
   assert.equal((await box(9)).width, todo.width);
-  await resize(9, 95);
+  await resize(9, 130);
   assert.ok((await box(9)).width > 330);
   assert.equal((await card(9)).span, 2);
   assert.equal(
@@ -56,18 +66,18 @@ module.exports = async ({ p, act, state, shot }) => {
   assert.ok((await box(9)).width > 330);
   await shot("spaced");
   await act("edit");
-  await act("size:9");
-  await act("down:9");
+  await resize(9, -130);
+  await touch("touchStart", 90, 510);
+  await touch("touchMove", 270, 510);
+  await touch("touchEnd");
   assert.equal((await card(9)).grid[2], 5);
-  await act("down:9");
-  assert.equal((await card(9)).grid[2], 6);
-  await act("up:9");
-  await act("up:9");
-  await act("up:9");
-  await act("size:8");
+  await resize(9, -130);
+  assert.equal((await card(9)).grid[2], 4);
+  await resize(9, -130);
+  await resize(8, 130);
   assert.equal((await card(8)).span, 2);
   assert.equal((await card(9)).grid[2], 4);
-  await act("size:8");
+  await resize(8, -130);
   await p.evaluate(() => {
     add("timer");
     add("todo");
@@ -84,6 +94,58 @@ module.exports = async ({ p, act, state, shot }) => {
   await p.waitForFunction(() => hold?.target >= 13);
   await touch("touchEnd");
   assert.ok((await card(8)).grid[2] >= 13);
+  await p.evaluate(() => {
+    edit = false;
+    cards = [];
+    seq = 10;
+    installed.push("planet");
+    add("world", null, false).span = 2;
+    add("server", "上海 · 云主机 01", false);
+    add("planet", null, false);
+    paint(true);
+  });
+  await act("detail:12");
+  await act("newHost:12");
+  await p.fill("#label", "香港 · 云主机 02");
+  await p.fill("#url", "https://example.com/status");
+  await act("appendHost:12");
+  assert.equal((await card(12)).hostIndex, 1);
+  await p.reload();
+  assert.match(await p.locator(".deck").innerText(), /香港/);
+  await touch("touchStart", 140, 405);
+  await touch("touchMove", 140, 322);
+  await touch("touchEnd");
+  assert.equal((await card(12)).hostIndex, 0);
+  assert.equal(await p.locator(".sheet").count(), 0);
+  assert.equal(await p.locator("[data-zone]:visible").count(), 3);
+  await p.waitForFunction(
+    () => moonTexture && document.querySelector(".luna")?.frame?.disc,
+  );
+  await shot("collection");
+  const discs = await p.evaluate(() =>
+    [0, 0.25, 0.5, 0.75, 0.92].map((phase) => {
+      const pixels = lunarDisc(phase, 64).data;
+      return [pixels[(32 * 64 + 10) * 4], pixels[(32 * 64 + 54) * 4]];
+    }),
+  );
+  const [dark, first, full, last, crescent] = discs;
+  assert.ok(dark.every((v) => v < 35) && full.every((v) => v > 55));
+  assert.ok(
+    first[0] < 35 &&
+      first[1] > 55 &&
+      last[0] > 55 &&
+      last[1] < 35 &&
+      crescent[1] < 35,
+  );
+
+  await act("edit");
+  await resize(11, -130);
+  assert.equal(await p.locator("[data-zone]:visible").count(), 1);
+  await act("edit");
+  await act("detail:12");
+  await act("removeHost:12");
+  await act("confirmHost:12");
+  assert.equal((await card(12)).name, "香港 · 云主机 02");
   await cd.detach();
   await p.evaluate(() => localStorage.clear());
   await p.reload();

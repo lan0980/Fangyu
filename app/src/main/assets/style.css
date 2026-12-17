@@ -327,18 +327,7 @@ nav .on {
   text-decoration: line-through;
   opacity: 0.6;
 }
-.editbar {
-  display: flex;
-  gap: 6px;
-  padding: 5px;
-}
-.editbar button {
-  flex: 1;
-  border-radius: 10px;
-  background: white;
-  padding: 9px 0;
-  font-size: 13px;
-}
+
 .btn {
   padding: 11px 14px;
   background: #edf1fd;

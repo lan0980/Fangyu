@@ -62,10 +62,10 @@ public final class UpdateManager extends Application {
         if (foreground != null) foreground.refreshUpdate();
     }
 
-    void start(String tag, int size, String hash) {
+    void start(String tag, int size, String hash, String assetId) {
         if (foreground == null || job != null) return;
         UpdateFile file;
-        try { file = new UpdateFile(tag, size, hash); }
+        try { file = new UpdateFile(tag, size, hash, assetId); }
         catch (IllegalArgumentException invalid) { return; }
         job = file;
         bytes = 0;
@@ -82,7 +82,7 @@ public final class UpdateManager extends Application {
             } catch (SecurityException | PackageManager.NameNotFoundException invalid) {
                 fail(file, "安装包校验未通过，已丢弃。请重新检查版本。");
             } catch (IOException | RuntimeException unavailable) {
-                fail(file, "下载中断，请检查网络和可用空间后重试。");
+                fail(file, "下载中断，请检查可用空间及当前网络或 VPN 对 GitHub 下载域名的访问后重试。");
             }
         });
     }
