@@ -54,9 +54,9 @@ const calculators = {
   downloadtime: {
     info: [
       "下载耗时",
-      "用文件大小与带宽估算时间",
+      "一键测速或手填网速估算时间",
       "#386acc",
-      "网速 宽带 Mbps GB",
+      "测速 网速 宽带 Mbps GB MB",
     ],
     icon: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
     fields: ["文件大小（GB）", "带宽（Mbps）"],
@@ -178,7 +178,9 @@ for (const [key, [label, summary, color]] of Object.entries(toolCatalog)) {
     color,
     key === "textcount"
       ? "本机统计，关闭后不保存原文或结果"
-      : "本机计算，保存卡片时记录输入参数",
+      : key === "downloadtime"
+        ? "手填可离线试算。主动测速每次从 Cloudflare 下载约 1 MB，保存卡片时只记录输入参数"
+        : "本机计算，保存卡片时记录输入参数",
   ];
 }
 Object.assign(paths, {
@@ -268,6 +270,7 @@ function calculate(k, v) {
     const inputs = spec.fields.map((_, i) => v["abcd"[i]]);
     if (inputs.some((s) => !s.trim())) throw Error("填写下方数值即可试算");
     const values = inputs.map(toolNumber);
+    if (k === "downloadtime" && v.unit === "MB") values[0] /= 1000;
     if (values.some((n) => n <= 0)) throw Error("请输入大于零的数值");
     if (k === "split" && (inputs[0].trim().split(".")[1]?.length || 0) > 2)
       throw Error("金额最多两位小数");
@@ -352,6 +355,11 @@ function openTool(k, card) {
   const pick = (key, label, options) =>
     `<label>${label}<select class="field" name="${key}">${options.map((s) => `<option ${s === v[key] ? "selected" : ""}>${s}</option>`).join("")}</select></label>`;
   const drawInputs = () => {
+    if (k === "downloadtime") {
+      controls.innerHTML = '<div class="sizeRow">' + field("a", "文件大小") +
+        pick("unit", "单位", ["GB","MB"]) + '</div>' + field("b","下载速度（Mbps）");
+      return;
+    }
     if (calculators[k]) {
       controls.innerHTML = calculators[k].fields
         .map((label, i) => field("abcd"[i], label))
@@ -449,5 +457,6 @@ function openTool(k, card) {
       );
     };
   drawInputs();
+  if (k === "downloadtime") setupSpeed(controls);
   refresh();
 }

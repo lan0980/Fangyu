@@ -25,7 +25,7 @@ const catalog = {
     "连接类型与互联网可用性",
     "设备",
     "#1576da",
-    "读取当前网络状态，不读取网络名称",
+    "查看连接类型、无线网络制式或运营商。网络名称仅在授权且系统允许时显示",
   ],
   uptime: [
     "开机时长",
@@ -50,7 +50,7 @@ const catalog = {
   ],
   habit: [
     "习惯打卡",
-    "记录最近七天的坚持",
+    "一张卡片记录多项习惯，上下滑动切换",
     "生活",
     "#108569",
     "在本机保存打卡日期",
@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.3";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.4";
 let updatePrefs = {
   enabled: true,
   beta: appVersion.includes("-preview."),

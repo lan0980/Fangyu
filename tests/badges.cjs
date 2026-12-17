@@ -13,10 +13,14 @@ module.exports = async ({ p, shot }) => {
     for (const width of [320, 360, 390, 430, 600, 800]) {
       await p.setViewportSize({ width, height: 914 });
       await p.waitForFunction(
-        () =>
+        // Crossing the tablet breakpoint repaints the grid on a media query event.
+        (target) =>
+          innerWidth === target &&
+          Number(document.querySelector(".desk").style.getPropertyValue("--cols")) === (target >= 600 ? 4 : 2) &&
           matchMedia("(prefers-reduced-motion: reduce)").matches &&
           getComputedStyle(document.querySelector(".tile .card"))
             .animationName === "none",
+        width,
       );
       const errors = await p.locator(".removeBadge").evaluateAll((buttons) => {
         const errors = [];

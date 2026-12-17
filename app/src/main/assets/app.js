@@ -55,6 +55,7 @@ function paint(reset = false) {
       : tab === "store"
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
+  page.classList.toggle("managing", tab === "manage");
   page.innerHTML =
     `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "两侧滑动 · 拉边调宽" : md(), store: Object.values(catalog).filter((a) => !a[5]).length + " 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
@@ -63,7 +64,7 @@ function paint(reset = false) {
         ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块、用途或单位" aria-label="搜索模块" id="query"><button id="clearQuery" data-act="clearQuery" aria-label="清空搜索">${I("close", 18)}</button></div>${toolBanner()}<div class="filters">${["全部", "工具", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div>${filter === "工具" ? '<p class="toolHint">点名称直接使用，点安装添加卡片。</p>' : ""}<div class="list" id="results"></div>`
         : tab === "make"
           ? create()
-          : `<div class="panel manage"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div>${settingsLinks()}<div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览工具箱", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
+          : managementPage());
   if (entering) {
     page.querySelector(".desk").classList.add("entering");
     if (!wasMoving) page.querySelector("header").classList.add("entering");
@@ -402,6 +403,8 @@ document.addEventListener("click", (e) => {
         resetWater();
         c.cups = Math.max(0, c.cups - 1);
         break;
+      case "wifiName":
+        return window.Fangyu?.requestWifiName();
       case "refreshDevice":
         pollDevice(true);
         return toast("正在读取设备状态");
@@ -425,10 +428,35 @@ document.addEventListener("click", (e) => {
         c.start = c.elapsed = 0;
         c.laps = [];
         break;
-      case "mark":
-        c.history = c.history.includes(today())
-          ? c.history.filter((d) => d !== today())
-          : [...c.history, today()];
+      case "mark": {
+        const h = activeHabit(c);
+        const day = today();
+        h.history = h.history.includes(day)
+          ? h.history.filter(d => d !== day)
+          : [...h.history, day];
+        break;
+      }
+      case "nextEntry":
+        return flipEntry(c, 1);
+      case "chooseHabit":
+        c.habitIndex = +y;
+        break;
+      case "newHabit":
+        return habitEditor(c, true);
+      case "editHabit":
+        return habitEditor(c, false);
+      case "saveHabit":
+        return saveHabit(c, y === "new");
+      case "deleteHabit":
+        return sheet("删除这项习惯？", "<p>" + esc(activeHabit(c).name) +
+          " 的打卡记录也会删除，其他习惯不会受影响。</p>" +
+          B("detail:" + c.id, "取消", "btn full") +
+          B("confirmHabit:" + c.id, "确认删除", "btn full"));
+      case "confirmHabit":
+        if (!c.habits?.length) return;
+        if (c.habitIndex) c.habits.splice(c.habitIndex - 1, 1);
+        else Object.assign(c, c.habits.shift());
+        c.habitIndex = Math.min(c.habitIndex || 0, c.habits.length);
         break;
       case "plus":
       case "minus": {
@@ -520,6 +548,7 @@ document.addEventListener("click", (e) => {
   }
 });
 window.goBack = () => {
+  if ($("#calendar")) { $("#calendar").close(); return true; }
   if (lifting()) {
     endCard(false);
     return true;

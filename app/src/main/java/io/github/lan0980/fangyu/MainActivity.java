@@ -18,7 +18,8 @@ import org.json.JSONObject;
 /** Only packaged resources can run inside the WebView. Files are transferred via Android's picker. */
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
-    private static final int OPEN = 10, SAVE = 11;
+    private static final int OPEN = 10, SAVE = 11, WIFI_NAME = 43;
+    private final java.util.concurrent.atomic.AtomicBoolean testing = new java.util.concurrent.atomic.AtomicBoolean();
     private final ExecutorService workers = Executors.newFixedThreadPool(3);
     private WebView web;
     private boolean exportArchive;
@@ -99,6 +100,8 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
         if (request == WeatherLocation.REQUEST) location.afterPermission();
+        if (request == WIFI_NAME && !isDestroyed())
+            web.evaluateJavascript("window.refreshNetwork && window.refreshNetwork(true)", null);
     }
 
     private UpdateManager updates() { return (UpdateManager) getApplication(); }
@@ -180,6 +183,33 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void liftFeedback() {
             runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS));
         }
+        @JavascriptInterface public void requestWifiName() {
+            runOnUiThread(() -> {
+                if (!isDestroyed() && !isFinishing())
+                    requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                        android.Manifest.permission.ACCESS_FINE_LOCATION}, WIFI_NAME);
+            });
+        }
+
+        @JavascriptInterface public void testSpeed(int id) {
+            if (!testing.compareAndSet(false, true)) {
+                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.speedResult(" + id + ",-1)", null); });
+                return;
+            }
+            workers.execute(() -> {
+                double speed;
+                try {
+                    speed = NetworkInfo.sample(getApplicationContext());
+                } catch (IOException | RuntimeException error) {
+                    speed = 0;
+                } finally {
+                    testing.set(false);
+                }
+                String js = "window.speedResult(" + id + "," + speed + ")";
+                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js, null); });
+            });
+        }
+
         @JavascriptInterface public void readDevice(int id, String modules) {
             workers.execute(() -> {
                 JSONObject snapshot = DeviceSnapshot.read(getApplicationContext(), modules);

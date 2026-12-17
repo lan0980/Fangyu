@@ -1,0 +1,63 @@
+#app #page.managing {
+  min-height:0;
+  margin-bottom:86px;
+  padding-bottom:12px;
+  scroll-padding-block:12px;
+  -webkit-mask-image:linear-gradient(transparent,#000 9px,#000 calc(100% - 10px),transparent);
+}
+#page.managing header {height:68px}
+#page.managing header h1 {font-size:23px}
+#page.managing .quick {padding:6px 0;margin:10px 0}
+#page.managing .quick button {min-height:56px;padding:4px 0;gap:4px;font-size:12px}
+#page.managing .quick svg {width:28px;height:28px;padding:5px;border-radius:10px}
+.manageTitle, #spare summary {min-height:50px;font-size:15px;font-weight:600}
+#spare summary {line-height:50px;color:var(--gray)}
+.managing .list {padding:0 13px;border-radius:20px}
+.moduleLine {display:flex;align-items:center;width:100%;gap:11px;text-align:left;padding:9px 0;min-height:53px}
+.moduleLine + .moduleLine {border-top:1px solid var(--line)}
+.moduleLine > :first-child {height:33px;width:33px;flex:none;border-radius:11px}
+.moduleLine > :first-child svg {width:19px;height:19px}
+.moduleLine b {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.moduleLine small,.moduleLine > svg {color:var(--gray);font-size:12px}
+[data-theme="dark"] #app .card.water {
+  background:linear-gradient(130deg,#243441,#202b32);
+  color:#c0d5e4;
+}
+[data-theme="dark"] #app .preview {background:#17191c;border-color:#41474e}
+.habitTabs {display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.habitTabs .pill {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.habitPanel .marks {justify-content:space-between;margin:10px 0}
+.habitPanel .marks i {font-size:12px}
+.habitPanel .between {margin-top:10px}
+.habitTitle h3 {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.habitTitle svg {vertical-align:middle;margin-right:4px}
+.entryNext {flex:none;font-size:12px;font-weight:600;color:inherit;min-height:30px;min-width:41px;border-radius:18px;background:#879eae29;padding:0 6px}
+.square.deck :is(.habitTitle,.gearHead) svg {display:none}
+.square.deck .gearHead {justify-content:space-between;gap:0}
+.square.deck .habitTitle h3 {font-size:13px}
+.desk .habit .marks {margin:3px 0;gap:2px}
+.desk .habit .marks i {max-width:23px}
+.desk .square.habit .week small {font-size:10px}
+.desk .square.habit .pill {padding-block:4px;min-height:28px}
+#calendar {width:min(94vw,340px);max-height:88vh;border:none;padding:14px;margin:auto;border-radius:24px;background:var(--solid);color:var(--ink);box-shadow:0 16px 60px #0004}
+#calendar::backdrop {background:#060a1166;backdrop-filter:blur(4px)}
+#calendar input {color:inherit;background:var(--pane);border-radius:10px;width:66px;padding:9px 4px;text-align:center;font-size:16px}
+#calendar .between button {min-width:42px;min-height:40px;color:var(--blue)}
+#calendar .between:first-child button {font-size:25px}
+#calendar .between:last-child .blue {color:white;min-width:76px}
+.monthGrid {display:grid;grid-template-columns:repeat(7,1fr);align-items:center;justify-items:center;gap:4px 0;margin:15px 0;text-align:center}
+.monthGrid small {font-size:12px;padding-bottom:6px}
+.monthGrid button {width:min(10.5vw,39px);aspect-ratio:1;border-radius:50%;font-size:15px;color:inherit;padding:0}
+#calendar button:disabled {opacity:.28}
+#calendar [aria-pressed=true] {background:#3968b1;color:#fff}
+
+.sizeRow {display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px}
+.speedPanel {display:grid;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.speedRow,#wifiControl:not([hidden]) {display:flex;align-items:center;gap:10px}
+.speedPanel button,#wifiControl button {flex:none;min-height:38px}
+.speedPanel small,#wifiControl small {font-size:12px;line-height:1.45}
+#speedMessage:empty {display:none}
+.speedPanel .reading {display:flex;flex-direction:column;gap:3px;margin:0}
+.speedPanel .reading strong.n {font-size:19px}
+.reading[data-reading=network] small {overflow-wrap:anywhere}
+.desk .reading[data-reading=network] small {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

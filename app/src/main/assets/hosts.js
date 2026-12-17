@@ -108,7 +108,7 @@ page.addEventListener("pointerup", (e) => {
   if (Math.abs(dy) < 32 || Math.abs(dy) < Math.abs(e.clientX - s.x)) return;
   silenceClick = true;
   endCard(false);
-  flipHost(
+  flipEntry(
     cards.find((c) => c.id === +s.tile.dataset.card),
     dy < 0 ? 1 : -1,
   );

@@ -247,7 +247,7 @@ function details(c, selected) {
       break;
   }
   sheet(
-    esc(t === "server" ? currentHost(c).name : c.name),
+    esc(t === "server" ? currentHost(c).name : t === "habit" ? activeHabit(c).name : c.name),
     '<div class="panel">' +
       main +
       "</div>" +

@@ -32,14 +32,13 @@ let snapshot = {},
   serial = 0,
   lastKeys = "";
 function pollDevice(force = false) {
-  if (document.hidden || tab !== "home" || !window.Fangyu?.readDevice) return;
-  const keys = [
-    ...new Set(
-      cards
-        .filter((c) => !off.has(c.k) && deviceKeys.includes(c.k))
-        .map((c) => c.k),
-    ),
-  ].join(",");
+  const showingNetwork = !!document.querySelector(".sheet [data-reading=network]");
+  if (document.hidden || (tab !== "home" && !showingNetwork) || !window.Fangyu?.readDevice) return;
+  const requested = new Set(tab === "home"
+    ? cards.filter(c => !off.has(c.k) && deviceKeys.includes(c.k)).map(c => c.k)
+    : []);
+  if (showingNetwork) requested.add("network");
+  const keys = [...requested].join(",");
   if (!keys) {
     lastKeys = "";
     return;
@@ -59,6 +58,7 @@ window.receiveDevice = (id, data) => {
   document
     .querySelectorAll("[data-reading]")
     .forEach((el) => (el.innerHTML = reading(el.dataset.reading)));
+  refreshWifiControl();
 };
 const capacity = (bytes) => (bytes / 1073741824).toFixed(1) + " GiB";
 function reading(k) {
@@ -92,12 +92,11 @@ function reading(k) {
       hint = "可用 " + capacity(d.available) + " / " + capacity(d.total);
       break;
     case "network":
-      value = d.kind;
-      hint =
-        d.kind === "未连接"
-          ? "离线"
-          : (d.validated ? "可上网" : "未验证") +
-            (d.metered ? " · 按流量计费" : "");
+      value = d.kind + (d.standard ? " " + d.standard : "");
+      hint = d.kind === "未连接" ? "离线" : [
+        d.name, d.vpn && d.kind !== "VPN" ? "VPN" : "",
+        d.validated ? "可上网" : "未验证", d.metered ? "按流量计费" : "",
+      ].filter(Boolean).join(" · ");
       break;
     case "phone":
       value = "Android " + d.release;
@@ -190,14 +189,7 @@ function extraCard(c) {
   else
     switch (k) {
       case "habit":
-        content =
-          marks(c) +
-          B(
-            "mark:" + id,
-            c.history.includes(today()) ? "今日已打卡" : "今日打卡",
-            "pill",
-          );
-        break;
+        return {cls: "compact extra habit" + (c.habits?.length ? " deck" : ""), body: habitFace(c)};
       case "world":
         return {
           cls: "compact extra world",
@@ -247,9 +239,10 @@ function extraDetails(c, selected) {
   if (deviceKeys.includes(k))
     return (
       deviceView(k) +
+      (k === "network" ? wifiControl() : "") +
       "<p>" +
       catalog[k][4] +
-      "。仅在桌面前台每 15 秒读取一次，不上传。" +
+      "。前台查看时读取，不上传。" +
       (k === "storage"
         ? "优先显示 Android 报告的内置总容量，按十进制 GB 计算，可用空间可能包含可回收缓存。无法获取时单独标明数据分区。进度条表示已占用比例。"
         : k === "memory"
@@ -290,19 +283,7 @@ function extraDetails(c, selected) {
         save
       );
     case "habit":
-      return (
-        marks(c) +
-        B(
-          "mark:" + id,
-          c.history.includes(today()) ? "撤销今日打卡" : "今日打卡",
-          "btn full",
-        ) +
-        label +
-        '每七天目标<input class="field" id="amount" type="number" min="1" max="7" value="' +
-        c.goal +
-        '">' +
-        save
-      );
+      return habitDetails(c);
     case "note":
       return (
         label +

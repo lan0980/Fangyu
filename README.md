@@ -4,22 +4,27 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 3](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.3)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 4](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.4)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 3 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.3/Fangyu-3.2-preview.3.apk)**　已安装 3.1 或 3.2 预览版 2 可在「管理 → 检查更新 → 预览版 → 下载更新」覆盖安装。请先备份重要数据，切回正式通道无法直接降级到 3.1，卸载会清除本地数据。
+**[下载方屿 3.2 Beta 4 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.4/Fangyu-3.2-preview.4.apk)**　在「管理 → 检查更新 → 测试版」下载，旧版入口叫「预览版」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 3 测试版
+### 3.2 Beta 4 测试版
 
-编辑时卡片内缩，两侧留出滑动区域。长按拖动，拉底角调宽，靠近上下边缘自动滚动。夜间改用低亮度灰色背景，更新了应用图标、导航、弹窗和分层使用说明。
+- 习惯打卡支持在一张卡片里添加多项习惯，分别设置目标、记录进度。桌面上下滑动或点页码即可切换，数码账本也支持翻页。
+- 管理页优先展示已有卡片的模块，收起暂无卡片的模块，给底部导航留出空间。日期选择器和创作预览适配深色模式。
+- 下载耗时支持 MB 和 GB。手填速度可离线估算，点「测速并填入」会从 Cloudflare 下载约 1 MB 数据，实际耗时还受下载源影响。
+- 网络状态按系统提供的信息显示 Wi-Fi 代际、移动运营商和 VPN 状态。点「显示 Wi-Fi 名称」才申请前台精确位置权限。拒绝后仍可测速。
 
 <p>
-<img src="docs/beta-bottom.png" width="23%" alt="编辑状态下滚到桌面底部">
-<img src="docs/beta-manage.png" width="23%" alt="模块管理">
-<img src="docs/beta-settings.png" width="23%" alt="设置与帮助">
-<img src="docs/beta-guide.png" width="23%" alt="使用说明">
+<img src="docs/beta4-manage.png" width="23%" alt="模块管理">
+<img src="docs/beta4-habits.png" width="23%" alt="多项习惯">
+<img src="docs/beta4-calendar.png" width="23%" alt="深色日期选择">
+<img src="docs/beta4-speed.png" width="23%" alt="下载耗时，使用模拟网络数据">
 </p>
+
+截图中的网络和测速结果为模拟数据。
 
 在「管理 → 检查更新」可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。下载测试版前会提示数据丢失风险并要求再次确认。
 
@@ -197,7 +202,7 @@
 
 - 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号、Wi-Fi 名称、系统日历。
 - 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。3.1 在线监控需手动刷新。从 3.2 预览版 2 起可为服务状态卡片单独开启前台定时检测。
-- 自动天气启用后，在应用桌面前台按需更新，向 [Open-Meteo](https://open-meteo.com/en/docs) 发送四舍五入至两位小数的经纬度。方屿不申请后台和精确定位，不保存设备坐标。手选会保存所选地点的坐标并用于刷新。联网搜索会把输入地名发送至 [地名服务](https://open-meteo.com/en/docs/geocoding-api)。免费服务适用于[非商业使用](https://open-meteo.com/en/pricing)，网络可用性因地区而异。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
+- 自动天气启用后，在应用桌面前台按需更新，向 [Open-Meteo](https://open-meteo.com/en/docs) 发送四舍五入至两位小数的经纬度。天气仅请求前台大致位置，不保存设备坐标。方屿不申请后台定位。手选会保存所选地点的坐标并用于刷新。联网搜索会把输入地名发送至 [地名服务](https://open-meteo.com/en/docs/geocoding-api)。免费服务适用于[非商业使用](https://open-meteo.com/en/pricing)，网络可用性因地区而异。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
 - 服务器卡片默认标明「示例」。填写自有的 HTTPS 只读地址后，应用按需发起 GET 请求。成功时显示读数和本地读取时间，失败时标注并保留该地址的上次读数。曲线仅用于示例，不推算真实历史。
 - 指标接口需返回 HTTP 200，JSON 正文上限 64 KB。`cpu` 和 `memory` 为 0 到 100 的百分数，`upload` 为非负 MB/s。禁止在地址中放置密码、密钥等敏感信息。当前版本不支持查询参数、登录或重定向。请仅连接有访问权限的服务。
 

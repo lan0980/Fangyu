@@ -39,8 +39,8 @@ const gearMoney = (cents) =>
   (cents < 0 ? "−" : "") + "¥" + gearYuan(Math.abs(cents));
 function gearCard(c) {
   const d = c.devices?.[c.featured];
-  const header = `<div class="gearHead">${I("gear", 20)}数码账本<span>${d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
-  const cls = "compact gear";
+  const header = `<div class="gearHead">${I("gear", 20)}数码账本${c.devices?.length > 1 ? entryButton(c, c.featured, c.devices.length) : ""}<span>${d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
+  const cls = "compact gear" + (c.devices?.length > 1 ? " deck" : "");
   if (!d)
     return {
       cls,

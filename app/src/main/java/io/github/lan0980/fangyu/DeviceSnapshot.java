@@ -7,8 +7,6 @@ import java.io.IOException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Environment;
@@ -17,7 +15,7 @@ import android.os.SystemClock;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** On-device readings only. Do not collect serial numbers, SSIDs, addresses or file names. */
+/** On-device readings only. Wi-Fi names require optional foreground permission and stay in memory. */
 final class DeviceSnapshot {
     private DeviceSnapshot() {}
 
@@ -64,15 +62,7 @@ final class DeviceSnapshot {
                         data.put("available", info.availMem).put("total", info.totalMem);
                         break;
                     case "network":
-                        ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
-                        NetworkCapabilities net = cm.getNetworkCapabilities(cm.getActiveNetwork());
-                        data.put("kind", net == null ? "未连接" :
-                            net.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ? "VPN" :
-                            net.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi" :
-                            net.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "移动网络" :
-                            net.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ? "以太网" : "其他网络");
-                        data.put("validated", net != null && net.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
-                        data.put("metered", net != null && !net.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED));
+                        NetworkInfo.read(context, data);
                         break;
                     case "uptime":
                         data.put("seconds", SystemClock.elapsedRealtime() / 1000);
