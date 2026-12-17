@@ -27,6 +27,7 @@ module.exports = async ({ p, act, state, shot }) => {
   await act("edit");
   await p.setViewportSize({ width: 390, height: 914 });
   await shot("desktop");
+  await require("./badges.cjs")({ p, shot });
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(265);
   const resize = async (id, dx, cancel = false) => {

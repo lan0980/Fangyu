@@ -1,4 +1,5 @@
 // The preview never mutates the workspace. Only a completed gesture saves positions.
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let hold = null,
   silenceClick = false;
 function lifting() {
@@ -31,7 +32,9 @@ function armCard(e, p, id) {
 function liftCard() {
   const h = hold;
   if (!h || !h.card.isConnected || $(".sheet")) return endCard(false);
-  const r = h.card.getBoundingClientRect();
+  // A new gesture can start while the previous card is still settling.
+  // Use grid geometry so the next resize never inherits a transient scale.
+  const r = h.item.getBoundingClientRect();
   h.dx = h.x - r.left;
   h.dy = h.y - r.top;
   h.startX = h.x;
@@ -72,7 +75,7 @@ function liftCard() {
   previewLayout(h, h.origin.cell, h.origin.span);
 }
 function floatAt(h) {
-  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) scale(1.02) rotate(-.3deg)`;
+  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) ${reducedMotion.matches ? "" : "scale(1.018) rotate(-.2deg)"}`;
 }
 function autoEdge() {
   const h = hold;
@@ -98,7 +101,7 @@ function previewLayout(h, target, span) {
   h.span = span;
   const next = moveTo(h.entries, h.origin.c.id, target, span, h.cols);
   h.next = next;
-  const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animate = !reducedMotion.matches;
   const before = animate ? h.tiles.map((n) => n.getBoundingClientRect()) : null;
   const placements = new Map(next.map((v) => [v.c.id, v]));
   for (const tile of h.tiles) {
@@ -192,6 +195,10 @@ function endCard(commit) {
   clearTimeout(h.timer);
   if (!h.active) return;
   cancelAnimationFrame(h.frame);
+  const start =
+    commit && !reducedMotion.matches
+      ? (h.ghost || h.item).getBoundingClientRect()
+      : null;
   h.ghost?.remove();
   page.classList.remove("moving");
   if (tab !== "home" || !h.grid.isConnected) return;
@@ -204,7 +211,23 @@ function endCard(commit) {
     edit = true;
   }
   paint();
-  if (commit) showTile(h.origin.c.id);
+  if (!commit) return;
+  const tile = showTile(h.origin.c.id);
+  // Animate the surface only. The badge and grip remain stationary hit targets.
+  if (!tile || !start) return;
+  const end = tile.getBoundingClientRect();
+  const x = start.left - end.left + (start.width - end.width) / 2;
+  const y = start.top - end.top + (start.height - end.height) / 2;
+  if (!end.width || !end.height || Math.abs(y) > end.height) return;
+  tile.querySelector(".card").animate?.(
+    [
+      {
+        transform: `translate(${x}px, ${y}px) scale(${start.width / end.width}, ${start.height / end.height})`,
+      },
+      { transform: "none" },
+    ],
+    { duration: 205, easing: "cubic-bezier(.2,.8,.25,1)" },
+  );
 }
 page.addEventListener("contextmenu", (e) => {
   if (e.target.closest(".desk")) e.preventDefault();

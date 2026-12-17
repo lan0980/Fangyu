@@ -35,7 +35,8 @@ function paint(reset = false) {
   persist();
   syncDock();
   const entering =
-    edit && tab === "home" && !$("#app").classList.contains("arranging");
+    edit && tab === "home" && !page.querySelector("header.editing");
+  const wasMoving = $("#app").classList.contains("arranging");
   $("#app").classList.toggle("arranging", edit && tab === "home");
   let visible = cards.filter((c) => !off.has(c.k)),
     title = {
@@ -61,7 +62,10 @@ function paint(reset = false) {
         : tab === "make"
           ? create()
           : `<div class="panel manage"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div>${settingsLinks()}<div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览模块库", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
-  if (entering) page.querySelector("header").classList.add("entering");
+  if (entering) {
+    page.querySelector(".desk").classList.add("entering");
+    if (!wasMoving) page.querySelector("header").classList.add("entering");
+  }
   if (tab === "store") {
     $("#query").value = query;
     $("#query").oninput = search;
@@ -110,9 +114,18 @@ function addForm(k) {
 
 function go(k) {
   endCard(false);
+  const changed = tab !== k;
   tab = k;
   edit = false;
   paint(true);
+  if (changed && !reducedMotion.matches)
+    page.animate?.(
+      [
+        { opacity: 0.74, transform: "translateY(4px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 170, easing: "ease-out" },
+    );
 }
 let lastWeatherCheck = Date.now(),
   lastDay = today(),
@@ -255,11 +268,13 @@ document.addEventListener("click", (e) => {
       case "remove":
         return sheet(
           "移除卡片？",
-          "<p>将删除「" +
+          "<p>将清除「" +
             esc(c.name) +
-            "」的内容和设置，保留模块和其他卡片。</p>" +
-            B("removeYes:" + x, "确认移除", "btn full red") +
-            B("close", "取消", "tiny"),
+            "」的内容和设置。<br>模块和其他卡片会保留。</p>" +
+            '<div class="grid2 removeActions">' +
+            B("close", "取消", "btn") +
+            B("removeYes:" + x, "确认移除", "btn red") +
+            "</div>",
         );
       case "removeYes":
         cards.splice(idx, 1);

@@ -145,7 +145,7 @@ function guide() {
 function notice() {
   sheet(
     "方屿公告",
-    `<div class="panel"><span class="tag">版本公告 · ${formatVersion(appVersion)}</span><h2 class="gap">拉开卡片，看见更多</h2><p>长按后直接拖到任意空格。沿卡片边缘横向拉伸，世界时钟会从一地变成三地。</p><p>点服务器卡片添加主机，上滑切换。星轨会按月龄显示月面亮暗。</p><p>存储空间优先显示系统报告的整机容量。正式版和预览版分开查询，网络受限时会尝试 GitHub 备用路径。</p><small>本公告随安装包更新</small></div>` +
+    `<div class="panel"><span class="tag">版本公告 · ${formatVersion(appVersion)}</span><h2 class="gap">更轻巧的桌面编辑</h2><p>长按卡片进入编辑，左上角的减号现在是正圆，点按范围也更大。点减号后仍需确认才会移除卡片。</p><p>轻拖卡片换位，或拉动边角弧线调整宽度。松手后，卡片会平滑贴合网格。</p><p>减小了卡片的摇摆幅度，并优化了深浅主题下的按钮和弹窗。开启系统减少动态效果后，卡片会保持静止。</p><small>本公告随安装包更新</small></div>` +
       B("update", "检查更新", "btn full blue"),
   );
 }

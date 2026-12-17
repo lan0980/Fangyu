@@ -111,6 +111,7 @@ header {
   font-variant-numeric: tabular-nums;
 }
 .round {
+  min-height: 0;
   border-radius: 50%;
   background: white;
   width: 40px;
@@ -515,7 +516,7 @@ textarea:focus {
   max-height: 93%;
   overflow: auto;
   scrollbar-width: none;
-  animation: up 0.22s ease-out;
+  animation: up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes up {
   from {
@@ -533,8 +534,8 @@ textarea:focus {
   font-size: 13px;
 }
 .sheet .round {
-  width: 35px;
-  height: 35px;
+  width: 40px;
+  height: 40px;
 }
 .field {
   display: block;

@@ -102,17 +102,17 @@ nav.drag .lens {
 }
 @keyframes rock {
   from {
-    transform: rotate(-0.26deg);
+    transform: rotate(-0.2deg);
   }
   to {
-    transform: rotate(0.26deg);
+    transform: rotate(0.2deg);
   }
 }
 .jiggle > div:not(.slot) > .card {
-  animation: rock 0.31s ease-in-out alternate infinite;
+  animation: rock 0.39s ease-in-out alternate infinite;
 }
 .jiggle > div:nth-child(even) > .card {
-  animation-delay: -0.31s;
+  animation-delay: -0.39s;
 }
 .desk .slot {
   border-radius: 24px;
@@ -130,8 +130,9 @@ nav.drag .lens {
   z-index: 9;
   pointer-events: none;
   box-shadow:
-    0 21px 40px #254b874d,
-    0 4px 12px #20499930;
+    inset 0 1px 1px var(--edge),
+    0 18px 32px var(--shadow),
+    0 4px 12px var(--shadow);
   will-change: transform;
   opacity: 0.96;
 }
@@ -279,8 +280,10 @@ nav.drag .lens {
   .jiggle > div:not(.slot) > .card {
     animation: none;
   }
-  nav *,
-  nav.drag .lens {
+  #app *,
+  #app *::before,
+  #app *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

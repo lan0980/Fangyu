@@ -25,7 +25,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
     await p.evaluate(() => window.updateURL),
     "https://raw.githubusercontent.com/lan0980/Fangyu/main/updates/stable.json",
   );
-  await set(release("v3.0"));
+  await set(release("v3.0.1"));
   await p.evaluate(() => {
     const read = window.Fangyu.readMetrics;
     window.Fangyu.readMetrics = (id, url) => {

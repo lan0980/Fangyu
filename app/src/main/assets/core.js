@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.0";
+const appVersion = window.Fangyu?.appVersion?.() || "3.0.1";
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let appearance = "system";
 let tab = "home",

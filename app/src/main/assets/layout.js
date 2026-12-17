@@ -138,11 +138,17 @@ function desktop(visible) {
 function showTile(id) {
   const item = page.querySelector(`[data-card="${id}"]`);
   if (item) item.scrollIntoView({ block: "nearest" });
+  return item;
 }
 function editControls(c, span, cell, cols) {
   const left = span === 1 && cell % cols === cols - 1;
   return (
-    B("remove:" + c.id, I("minus", 16), "removeBadge", "移除卡片") +
+    B(
+      "remove:" + c.id,
+      '<svg class="removeDisc" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13.4"/><path d="M8.5 14h11" stroke="currentColor" stroke-linecap="round" stroke-width="2.3"/></svg>',
+      "removeBadge",
+      "移除卡片",
+    ) +
     `<div class="edgeGrip ${left ? "left" : ""}" role="slider" aria-label="调整卡片宽度" aria-valuemin="1" aria-valuemax="2" aria-valuenow="${span}" tabindex="0"></div>`
   );
 }
