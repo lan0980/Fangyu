@@ -51,7 +51,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   ]);
   await act("channel:preview");
   assert.equal(await p.evaluate(() => window.updateURL), base + "?per_page=10");
-  assert.match(await result.innerText(), /3.2 预览版 10/);
+  assert.match(await result.innerText(), /3.2 Beta 10/);
   assert.equal(await result.locator("img").count(), 0);
   const download = p.locator("#downloadUpdate");
   const stage = (data) =>
@@ -60,6 +60,8 @@ module.exports = async ({ p, act, shot, privateState }) => {
       window.refreshUpdate();
     }, data);
   await download.click();
+  assert.match(await result.innerText(), /数据丢失/);
+  await p.locator("#confirmBeta").click();
   assert.deepEqual(await p.evaluate(() => window.downloadArgs), [
     "v3.2-preview.10",
     131072,
@@ -75,6 +77,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await shot("download");
   await act("cancelUpdate");
   await download.click();
+  await p.locator("#confirmBeta").click();
   await stage({ stage: "checking", bytes: 131072 });
   assert.equal(await result.locator('[data-act="installUpdate"]').count(), 0);
   await stage({ stage: "ready" });
@@ -90,6 +93,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   assert.match(await result.innerText(), /已取消安装/);
   await act("cancelUpdate");
   await download.click();
+  await p.locator("#confirmBeta").click();
   await stage({ stage: "failed", message: "下载中断" });
   assert.match(await result.innerText(), /重新检查/);
   const bad = release("v3.2-preview.11");
@@ -102,7 +106,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await act("channel:stable");
   assert.equal(await p.evaluate(() => window.updateURL), base + "/latest");
   assert.match(await result.innerText(), /当前版本较新/);
-  assert.match(await result.innerText(), /2.0 正式版/);
+  assert.match(await result.innerText(), /最新发布　2.0/);
   assert.equal(await download.count(), 0);
   assert.equal((await privateState()).updateChannel, "stable");
   await p.reload();
@@ -121,7 +125,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await act("cancelUpdate");
   await set([release("v3.2-preview.20"), release("v3.0")]);
   await act("channel:preview");
-  assert.match(await result.innerText(), /3.2 预览版 20/);
+  assert.match(await result.innerText(), /3.2 Beta 20/);
   await p.evaluate(() => {
     const read = window.Fangyu.readMetrics;
     window.Fangyu.readMetrics = (id, url) => {
@@ -135,8 +139,71 @@ module.exports = async ({ p, act, shot, privateState }) => {
     (d) => window.onMetrics(window.late, JSON.stringify(d)),
     release("v4.0"),
   );
-  assert.match(await result.innerText(), /3.2 预览版 20/);
+  assert.match(await result.innerText(), /3.2 Beta 20/);
   await act("close");
+  const auto = (elapsed) =>
+    p.evaluate(async (elapsed) => {
+      updatePrefs.last = Date.now() - elapsed;
+      await automaticCheck();
+    }, elapsed);
+  await p.evaluate(
+    ({ beta, stable }) => {
+      window.betaFixture = beta;
+      window.stableFixture = stable;
+      window.requests = [];
+      window.Fangyu.readMetrics = (id, url) => {
+        window.requests.push(url);
+        window.onMetrics(
+          id,
+          JSON.stringify(
+            url.includes("latest")
+              ? window.stableFixture
+              : [window.betaFixture],
+          ),
+        );
+      };
+      updatePrefs.seen = "";
+      updatePrefs.beta = true;
+    },
+    { beta: release("v3.3-preview.1"), stable: release("v3.2") },
+  );
+  await auto(1700000);
+  assert.equal(await p.evaluate(() => window.requests.length), 0);
+  await auto(1800000);
+  assert.match(await result.innerText(), /正式版已发布/);
+  assert.equal(await p.evaluate(() => window.requests.length), 1);
+  assert.equal(await p.locator("#confirmBeta").count(), 0);
+  await act("close");
+  await auto(1800000);
+  assert.equal(await result.count(), 0);
+  await p.evaluate((d) => (window.stableFixture = d), release("v3.1"));
+  await act("guide");
+  await auto(1800000);
+  assert.equal(await p.evaluate(() => window.requests.length), 2);
+  await act("close");
+  await auto(1800000);
+  assert.match(await result.innerText(), /3.3 Beta 1/);
+  assert.match(await result.innerText(), /数据丢失/);
+  await p.locator("#waitStable").click();
+  assert.equal((await privateState()).updatePrefs.beta, false);
+  await auto(1800000);
+  assert.equal(await p.evaluate(() => window.requests.length), 5);
+  await act("update");
+  await p.locator("#autoCheck").uncheck();
+  assert.equal(await p.locator("#betaCheck").isDisabled(), true);
+  await act("close");
+  await auto(1800000);
+  assert.equal(await result.count(), 0);
+  assert.equal((await privateState()).updatePrefs.enabled, false);
+  await p.reload();
+  assert.equal(
+    await p.evaluate(() => updatePrefs.enabled || updatePrefs.beta),
+    false,
+  );
+  await act("tab:manage");
+  console.log(
+    "Automatic interval, stable priority, beta consent, opt-out and persistence OK",
+  );
   console.log(
     "channel persistence, sorting, stale responses and in-app updates OK",
   );

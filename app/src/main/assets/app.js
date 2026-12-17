@@ -29,6 +29,7 @@ function search() {
 
 const tabs = { home: "桌面", store: "工具箱", make: "创作", manage: "管理" };
 function paint(reset = false) {
+  if (lifting() && tab === "home") return persist();
   let pos = reset ? 0 : page.scrollTop;
   closeSheet();
   resetWater();
@@ -55,7 +56,7 @@ function paint(reset = false) {
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
   page.innerHTML =
-    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "拖动换位 · 拉边调宽" : md(), store: Object.values(catalog).filter((a) => !a[5]).length + " 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "两侧滑动 · 拉边调宽" : md(), store: Object.values(catalog).filter((a) => !a[5]).length + " 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
       ? `${desktop(visible)}${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
@@ -78,6 +79,7 @@ function paint(reset = false) {
       '<p class="error">本次修改未保存，请检查本机存储空间</p>',
     );
   page.scrollTop = pos;
+  observeRails();
   if (tab === "home" && addedId != null) {
     showTile(addedId);
     addedId = null;
@@ -537,6 +539,7 @@ try {
   paint();
   tick();
   setInterval(tick, 1000);
+  startUpdateChecks();
   document.addEventListener("visibilitychange", () => {
     tick();
     weatherSetup();

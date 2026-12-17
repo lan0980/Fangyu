@@ -342,6 +342,7 @@ function openTool(k, card) {
         ? B("about:" + k, "管理此模块", "btn full") +
           B("remove:" + card.id, "从桌面移除此卡片", "tiny")
         : ""),
+    k,
   );
   const controls = $("#params"),
     save = $("#saveTool"),

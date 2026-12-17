@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
 
     private void applyBars(boolean dark) {
         Window win = getWindow();
-        int bg = android.graphics.Color.parseColor(dark ? "#10151D" : "#EDF2F7");
+        int bg = android.graphics.Color.parseColor(dark ? "#171819" : "#EDF2F7");
         web.setBackgroundColor(bg);
         win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
         if (android.os.Build.VERSION.SDK_INT >= 30) {

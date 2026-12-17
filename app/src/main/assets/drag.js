@@ -34,6 +34,8 @@ function liftCard() {
   if (!h || !h.card.isConnected || $(".sheet")) return endCard(false);
   // A new gesture can start while the previous card is still settling.
   // Use grid geometry so the next resize never inherits a transient scale.
+  page.classList.add("moving");
+  $("#app").classList.add("arranging");
   const r = h.item.getBoundingClientRect();
   h.dx = h.x - r.left;
   h.dy = h.y - r.top;
@@ -45,12 +47,11 @@ function liftCard() {
     h.cols,
   );
   h.origin = h.entries.find((v) => v.c.id === +h.item.dataset.card);
-  h.rows = rowCount(h.entries, h.cols) + 2;
+  h.rows = rowCount(h.entries, h.cols) + 1;
   h.tiles = [...h.grid.querySelectorAll(".tile")];
   h.active = true;
   h.grid.classList.add("jiggle");
-  page.classList.add("moving");
-  $("#app").classList.add("arranging");
+  observeRails();
   if (h.resize) {
     h.item.classList.add("sizing");
     h.item.classList.toggle("anchorRight", !!h.left);
@@ -75,13 +76,23 @@ function liftCard() {
   previewLayout(h, h.origin.cell, h.origin.span);
 }
 function floatAt(h) {
-  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) ${reducedMotion.matches ? "" : "scale(1.018) rotate(-.2deg)"}`;
+  const r = page.getBoundingClientRect();
+  const x = Math.max(
+    r.left + 5,
+    Math.min(r.right - h.ghost.offsetWidth - 5, h.x - h.dx),
+  );
+  const y = Math.max(
+    r.top,
+    Math.min(r.bottom - h.ghost.offsetHeight, h.y - h.dy),
+  );
+  h.ghost.style.transform = `translate3d(${x}px,${y}px,0) ${reducedMotion.matches ? "" : "scale(1.018) rotate(-.2deg)"}`;
 }
 function autoEdge() {
   const h = hold;
   if (!h?.ghost) return;
-  const top = page.getBoundingClientRect().top + (edit ? 92 : 54);
-  const bottom = $("nav").getBoundingClientRect().top - 32;
+  const r = page.getBoundingClientRect();
+  const top = r.top + 32;
+  const bottom = r.bottom - 32;
   const amount =
     h.y < top
       ? -Math.min(12, (top - h.y) / 4)
@@ -134,9 +145,11 @@ function place(h) {
   const gap = parseFloat(getComputedStyle(h.grid).columnGap);
   const pitchX = (grid.width + gap) / h.cols,
     pitchY = h.item.offsetHeight + gap;
+  const bounds = page.getBoundingClientRect();
+  const y = Math.max(bounds.top, Math.min(h.y, bounds.bottom));
   const row = Math.min(
     h.rows - 1,
-    Math.max(0, Math.floor((h.y - grid.top + gap / 2) / pitchY)),
+    Math.max(0, Math.floor((y - grid.top + gap / 2) / pitchY)),
   );
   const col = Math.max(
     0,
@@ -229,6 +242,33 @@ function endCard(commit) {
     { duration: 205, easing: "cubic-bezier(.2,.8,.25,1)" },
   );
 }
+// The rails never intercept touch. Scrolling remains native on either margin.
+const rails = $(".rails");
+function updateRails() {
+  const range = page.scrollHeight - page.clientHeight;
+  const fade = $(".scrollFade");
+  fade.classList.toggle("above", page.scrollTop > 1);
+  fade.classList.toggle("below", page.scrollTop < range - 1);
+  rails.hidden = range < 1;
+  if (rails.hidden) return;
+  const travel = Math.max(0, page.clientHeight - 64);
+  rails.style.transform = `translateY(${(travel * page.scrollTop) / range}px)`;
+}
+const railObserver = new ResizeObserver(updateRails);
+function observeRails() {
+  railObserver.disconnect();
+  if (!$("#app").classList.contains("arranging")) return;
+  railObserver.observe(page);
+  railObserver.observe($(".desk"));
+  updateRails();
+}
+page.addEventListener(
+  "scroll",
+  () => {
+    if ($("#app").classList.contains("arranging")) updateRails();
+  },
+  { passive: true },
+);
 page.addEventListener("contextmenu", (e) => {
   if (e.target.closest(".desk")) e.preventDefault();
 });

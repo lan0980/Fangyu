@@ -1,9 +1,7 @@
 const releasesUrl = "https://api.github.com/repos/lan0980/Fangyu/releases";
 
 function formatVersion(version) {
-  return version.includes("-preview.")
-    ? version.replace("-preview.", " 预览版 ")
-    : version + " 正式版";
+  return version.replace("-preview.", " Beta ");
 }
 
 function versionParts(tag) {
@@ -108,7 +106,7 @@ function refreshUpdate() {
     box.innerHTML =
       `<div class="panel"><div class="between"><h3 class="row">${I(ready ? "check" : failed ? "info" : "import", 19)}${titles[stage]}</h3><b id="percent"></b></div>
     ${downloading ? '<progress max="100" aria-label="安装包下载进度"></progress><small id="downloadBytes"></small>' : ""}
-    <p>${esc(hint)}</p></div>` +
+    <p>${esc(hint)}</p>${ready && tag.includes("-preview.") ? betaWarning : ""}</div>` +
       (ready
         ? B(
             "installUpdate",
@@ -151,72 +149,172 @@ function usableRelease(data, preview) {
     return null;
   return { ...choice, asset };
 }
+const betaWarning =
+  '<p class="risk">测试版可能出现异常或导致数据丢失。请先备份重要记录，安装后无法直接降级。</p>';
+function updateOptions() {
+  return `<div class="updateOptions">
+    <label><span>自动检查更新<small>使用方屿时，每 30 分钟向 GitHub 查询</small></span><input type="checkbox" role="switch" id="autoCheck" ${updatePrefs.enabled ? "checked" : ""}></label>
+    <label><span>接收测试版提醒<small>关闭后只提醒正式版，仍可手动查询</small></span><input type="checkbox" role="switch" id="betaCheck" ${updatePrefs.beta ? "checked" : ""} ${updatePrefs.enabled ? "" : "disabled"}></label>
+  </div>`;
+}
+function bindOptions() {
+  $("#autoCheck").onchange = () => {
+    updatePrefs.enabled = $("#autoCheck").checked;
+    $("#betaCheck").disabled = !updatePrefs.enabled;
+    persist();
+  };
+  $("#betaCheck").onchange = () => {
+    updatePrefs.beta = $("#betaCheck").checked;
+    persist();
+  };
+}
+
+async function findUpdate(preview, box) {
+  const data = await readJson(
+    releasesUrl + (preview ? "?per_page=10" : "/latest"),
+  ).catch(() => null);
+  const choice = usableRelease(data, preview);
+  if (choice) return choice;
+  if (box) {
+    if (!box.isConnected || box.dataset.stage) throw Error();
+    box.innerHTML = "<p>正在通过 GitHub 备用清单查询…</p>";
+    if (data?.githubLimited) box.dataset.limited = "true";
+  }
+  const index = await readJson(
+    channelIndex + (preview ? "preview" : "stable") + ".json",
+  );
+  const fallback = usableRelease(index, preview);
+  if (!fallback) throw Error();
+  return fallback;
+}
+
+function offerUpdate(box, { release, asset }, automatic) {
+  const beta = release.prerelease;
+  const label = esc(formatVersion(release.tag_name.slice(1)));
+  const notes = esc(String(release.body || "").slice(0, 1500));
+  box.innerHTML = `<div class="panel">
+    <h3 class="row">${I("update", 19)}${beta ? "测试版" : "正式版"}已发布</h3>
+    <h2 class="gap">方屿 ${label}</h2>
+    ${notes ? `<details class="updateNotes" ${automatic ? "open" : ""}><summary>查看更新内容</summary><p class="releaseNotes">${notes}</p></details>` : ""}
+    ${beta ? betaWarning : "<p>在应用内下载并校验安装包，安装前由你确认。</p>"}
+  </div><button class="btn full blue" id="downloadUpdate">下载更新　${apkSize(asset.size)}</button>
+  ${beta ? '<button class="btn full" id="waitStable">等正式版，关闭测试版提醒</button>' : automatic ? B("close", "暂不更新", "btn full") : ""}`;
+  if (beta)
+    $("#waitStable").onclick = () => {
+      updatePrefs.beta = false;
+      persist();
+      closeSheet();
+      toast("已关闭测试版提醒");
+    };
+  const download = () => {
+    if (!window.Fangyu?.downloadUpdate) return toast("请在安卓应用中下载更新");
+    if (updateState()) return refreshUpdate();
+    window.Fangyu.downloadUpdate(
+      release.tag_name,
+      asset.size,
+      asset.digest,
+      Number.isSafeInteger(asset.id) && asset.id > 0 ? String(asset.id) : "",
+    );
+  };
+  $("#downloadUpdate").onclick = () => {
+    if (!beta) return download();
+    const button = $("#downloadUpdate");
+    button.outerHTML = `<div class="confirmRisk">${betaWarning}<button class="btn full blue" id="confirmBeta">了解风险，下载测试版</button></div>`;
+    box.querySelector(".panel .risk").remove();
+    $("#confirmBeta").onclick = download;
+    $("#confirmBeta").focus();
+  };
+}
+
 async function checkVersion() {
   const preview = updateChannel === "preview";
   sheet(
     "检查更新",
-    `<div class="buildInfo row"><span>${I("manage", 25)}</span><div><small>当前安装</small><h3>方屿 ${esc(formatVersion(appVersion))}</h3></div></div>
-    <div class="switch channels" role="group" aria-label="更新通道">${updateChannelButton("stable", "正式版")}${updateChannelButton("preview", "预览版")}</div>
-    <p id="channelHint">${preview ? "仅检查预览版。切回正式版可查看稳定更新，不会覆盖安装低版本。" : "只检查正式版，适合日常使用。切换通道不会更改已安装的版本。"}</p>
-    <div id="versionResult" role="status" aria-live="polite"><p>正在查询 GitHub…</p></div>`,
+    `<div class="buildInfo row"><span>${brand()}</span><div><small>当前安装</small><h3>方屿 ${esc(formatVersion(appVersion))}</h3></div></div>
+    <div class="switch channels" role="group" aria-label="更新通道">${updateChannelButton("stable", "正式版")}${updateChannelButton("preview", "测试版")}</div>
+    <p id="channelHint">${preview ? "仅检查测试版。切回正式版可查看稳定更新，不会覆盖安装低版本。" : "只检查正式版，适合日常使用。切换通道不会更改已安装的版本。"}</p>
+    <div id="versionResult" role="status" aria-live="polite"><p>正在查询 GitHub…</p></div>${updateOptions()}`,
   );
+  bindOptions();
   const box = $("#versionResult");
   if (updateState()) return refreshUpdate();
-  let limited = false;
   try {
-    let data = await readJson(
-      releasesUrl + (preview ? "?per_page=10" : "/latest"),
-    ).catch(() => null);
+    const candidate = await findUpdate(preview, box);
     if (!box.isConnected || box.dataset.stage) return;
-    limited = data?.githubLimited;
-    let candidate = usableRelease(data, preview);
-    if (!candidate) {
-      box.innerHTML = "<p>正在通过 GitHub 备用清单查询…</p>";
-      data = await readJson(
-        channelIndex + (preview ? "preview" : "stable") + ".json",
-      );
-      if (!box.isConnected || box.dataset.stage) return;
-      candidate = usableRelease(data, preview);
-      if (!candidate) throw Error();
-    }
-    const { release, parts, asset } = candidate;
-    const diff = compareVersions(parts, versionParts("v" + appVersion));
-    const label = esc(formatVersion(release.tag_name.slice(1)));
-    const title =
-      diff > 0 ? "发现新版本" : diff === 0 ? "已是最新版本" : "当前版本较新";
-    const detail =
-      diff < 0
-        ? "保留当前版本，等有更高版本再更新。"
-        : diff > 0
-          ? "在应用内下载并校验安装包，安装前由你确认。"
-          : "";
-    const notes =
-      diff > 0 && release.body
-        ? `<details class="updateNotes"><summary>查看更新内容</summary><p class="releaseNotes">${esc(String(release.body).slice(0, 1500))}</p></details>`
-        : "";
+    const diff = compareVersions(
+      candidate.parts,
+      versionParts("v" + appVersion),
+    );
+    if (diff > 0) return offerUpdate(box, candidate, false);
+    const label = esc(formatVersion(candidate.release.tag_name.slice(1)));
     box.innerHTML =
-      `<div class="panel"><h3 class="row">${I(diff > 0 ? "import" : diff < 0 ? "info" : "check", 19)}${title}</h3><p>最新发布　${label}</p>${detail ? "<p>" + detail + "</p>" : ""}${notes}</div>` +
-      (diff > 0
-        ? `<button class="btn full blue" id="downloadUpdate">下载更新　${apkSize(asset.size)}</button>`
-        : B("update", "重新检查", "btn full blue"));
-    if (diff > 0) {
-      box.querySelector("button").onclick = () => {
-        if (!window.Fangyu?.downloadUpdate)
-          return toast("请在安卓应用中下载更新");
-        window.Fangyu.downloadUpdate(
-          release.tag_name,
-          asset.size,
-          asset.digest,
-          Number.isSafeInteger(asset.id) && asset.id > 0
-            ? String(asset.id)
-            : "",
-        );
-      };
-    }
+      `<div class="panel"><h3 class="row">${I(diff < 0 ? "info" : "check", 19)}${diff < 0 ? "当前版本较新" : "已是最新版本"}</h3><p>最新发布　${label}</p>${diff < 0 ? "<p>保留当前版本，等有更高版本再更新。</p>" : ""}</div>` +
+      B("update", "重新检查", "btn full blue");
   } catch {
-    if (!box.isConnected) return;
+    if (!box.isConnected || box.dataset.stage) return;
     box.innerHTML =
-      `<div class="panel"><h3>暂时无法确认版本</h3><p>${limited ? "GitHub 接口受限，共享网络或 VPN 出口可能触发访问限制。" : "未能获取有效的版本信息。"}备用清单也不可用，请检查网络或 VPN 分流设置后重试。</p></div>` +
+      `<div class="panel"><h3>暂时无法确认版本</h3><p>${box.dataset.limited ? "GitHub 接口受限，共享网络或 VPN 出口可能触发访问限制。" : "未能获取有效的版本信息。"}备用清单也不可用，请检查网络或 VPN 分流设置后重试。</p></div>` +
       B("update", "重试", "btn full blue");
   }
+}
+
+let checkingUpdates = false;
+function canNotify() {
+  return (
+    updatePrefs.enabled &&
+    !document.hidden &&
+    !edit &&
+    !hold &&
+    tab !== "make" &&
+    !$(".sheet") &&
+    !$("input:focus, textarea:focus, select:focus") &&
+    !updateState()
+  );
+}
+async function automaticCheck() {
+  const now = Date.now(),
+    age = now - updatePrefs.last;
+  if (
+    !window.Fangyu?.readMetrics ||
+    checkingUpdates ||
+    (age >= 0 && age < 1800000) ||
+    !canNotify()
+  )
+    return;
+  checkingUpdates = true;
+  try {
+    updatePrefs.last = now;
+    persist();
+    for (const preview of [false, true]) {
+      if (!canNotify() || (preview && !updatePrefs.beta)) return;
+      const candidate = await findUpdate(preview).catch(() => null);
+      if (
+        !candidate ||
+        compareVersions(candidate.parts, versionParts("v" + appVersion)) <= 0
+      )
+        continue;
+      if (
+        !canNotify() ||
+        (preview && !updatePrefs.beta) ||
+        candidate.release.tag_name === updatePrefs.seen
+      )
+        return;
+      sheet(
+        "发现新版本",
+        `<p id="channelHint">当前安装　方屿 ${esc(formatVersion(appVersion))}</p><div id="versionResult" role="status"></div>`,
+      );
+      offerUpdate($("#versionResult"), candidate, true);
+      updatePrefs.seen = candidate.release.tag_name;
+      persist();
+      return;
+    }
+  } finally {
+    checkingUpdates = false;
+  }
+}
+function startUpdateChecks() {
+  if (!window.Fangyu?.readMetrics) return;
+  setTimeout(automaticCheck, 4000);
+  setInterval(automaticCheck, 30000);
+  document.addEventListener("visibilitychange", automaticCheck);
 }

@@ -4,15 +4,30 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 预览版 2](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.2)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 3](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.3)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 预览版 2 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.2/Fangyu-3.2-preview.2.apk)**　已安装 3.1 可在「管理 → 检查更新 → 预览版 → 下载更新」覆盖安装。请先备份重要数据，切回正式通道无法直接降级到 3.1，卸载会清除本地数据。
+**[下载方屿 3.2 Beta 3 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.3/Fangyu-3.2-preview.3.apk)**　已安装 3.1 或 3.2 预览版 2 可在「管理 → 检查更新 → 预览版 → 下载更新」覆盖安装。请先备份重要数据，切回正式通道无法直接降级到 3.1，卸载会清除本地数据。
 
-预览版支持检测网站、纯文本健康接口、Better Stack、Atlassian Statuspage 和可选的云主机快照。[配置说明](docs/monitor.md) 包括无法直连时的选择。
+### 3.2 Beta 3 测试版
 
-本次预览还在「工具箱 → 生活」新增数码账本。每本可记录多台设备，选一台在桌面展示。日均成本为（实付价 ＋ 维修费 − 转卖回款）÷ 使用天数，按自然日计算，含购买日和停用日。使用中算到今天，停用后保留历史记录。
+编辑时卡片内缩，两侧留出滑动区域。长按拖动，拉底角调宽，靠近上下边缘自动滚动。夜间改用低亮度灰色背景，更新了应用图标、导航、弹窗和分层使用说明。
+
+<p>
+<img src="docs/beta-bottom.png" width="23%" alt="编辑状态下滚到桌面底部">
+<img src="docs/beta-manage.png" width="23%" alt="模块管理">
+<img src="docs/beta-settings.png" width="23%" alt="设置与帮助">
+<img src="docs/beta-guide.png" width="23%" alt="使用说明">
+</p>
+
+在「管理 → 检查更新」可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。下载测试版前会提示数据丢失风险并要求再次确认。
+
+测试版支持检测网站、纯文本健康接口、Better Stack、Atlassian Statuspage 和可选的云主机快照。[配置说明](docs/monitor.md) 包括无法直连时的选择。
+
+测试版还在「工具箱 → 生活」新增数码账本。每本可记录多台设备，选一台在桌面展示。日均成本为（实付价 ＋ 维修费 − 转卖回款）÷ 使用天数，按自然日计算，含购买日和停用日。使用中算到今天，停用后保留历史记录。
+
+### 3.1 正式版界面
 
 <p>
 <img src="docs/home.png" width="23%" alt="桌面与浮动玻璃导航">
@@ -33,7 +48,7 @@
 
 - 支持 Android 8.0 及以上，需要支持现代 JavaScript 的系统 WebView。希望稳定使用请从 [GitHub 正式发布页](https://github.com/lan0980/Fangyu/releases/latest) 下载 APK。
 - 已装 3.0.1、3.0 正式版或 3.0 预览版 4、5 时，打开「管理 → 检查更新 → 正式版 → 下载更新」，按系统提示确认。若旧版提示未获取到有效安装包信息，请先从上方下载 APK 覆盖安装一次。
-- 已装本仓库的旧版时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
+- 已装本仓库的旧版时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。测试版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
 - 其他旧版可直接下载上方 APK 升级。
 - 本次发布使用关闭调试的 Release 构建。为支持覆盖升级，沿用了首版在本机生成的 Android Debug 测试证书。自编译版本通常使用不同签名，无法直接覆盖官方包。
 
@@ -87,12 +102,13 @@
 
 <img src="docs/updates.png" width="205" align="right" alt="检查更新页，已选择正式版">
 
-打开 **管理 → 检查更新**，点选通道即可查询。选择随桌面一起保存在本机。每次升级后，预览包默认检查预览版，正式包默认检查正式版。
+打开 **管理 → 检查更新**，点选通道即可查询。选择随桌面一起保存在本机。手动检查默认使用当前安装版本对应的通道。旧客户端将「测试版」称为「预览版」。
 
 - **正式版** 只检查 GitHub 最新正式发布。适合日常使用。
-- **预览版** 只选择同时具有预览标签和预发布标记的版本。两条通道共享应用和本机数据。
+- **测试版** 只选择同时具有 `-preview.N` 标签和预发布标记的版本。应用内显示为 Beta N，正式版只显示版本号。两条通道共享应用和本机数据。
+- 从 3.2 Beta 3 开始，自动检查和手动选择通道分别设置。自动检查在前台空闲时运行，避开桌面编辑、创作、输入和弹窗。不想安装测试版时，可选「等正式版，关闭测试版提醒」，仍可手动查询测试版。
 - 有更新时，查看更新内容并点「下载更新」。方屿直接从本仓库下载 APK，无需打开浏览器。关闭面板后可再次进入查看进度。可以取消下载，失败后可重新检查。
-- 切换通道只改变检查范围。3.1 正式版可覆盖 3.0.1、3.0 正式版和 3.0 预览版。安装较新的预览版后，需等待更高的正式版才能切回安装。
+- 切换通道只改变检查范围。3.1 正式版可覆盖 3.0.1、3.0 正式版和 3.0 预览版。安装较新的测试版后，需等待更高的正式版才能切回安装。
 - 查询受限时，按通道改读本仓库的备用清单。APK 直链请求失败时会尝试 GitHub 发布资源接口。沿用当前网络和 VPN 设置。若所有路径均受阻，请检查网络分流后重试。
 
 <br clear="both">
@@ -180,7 +196,7 @@
 ## 网络与隐私
 
 - 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号、Wi-Fi 名称、系统日历。
-- 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。3.1 在线监控需手动刷新。3.2 预览版 2 可为服务状态卡片单独开启前台定时检测。
+- 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。3.1 在线监控需手动刷新。从 3.2 预览版 2 起可为服务状态卡片单独开启前台定时检测。
 - 自动天气启用后，在应用桌面前台按需更新，向 [Open-Meteo](https://open-meteo.com/en/docs) 发送四舍五入至两位小数的经纬度。方屿不申请后台和精确定位，不保存设备坐标。手选会保存所选地点的坐标并用于刷新。联网搜索会把输入地名发送至 [地名服务](https://open-meteo.com/en/docs/geocoding-api)。免费服务适用于[非商业使用](https://open-meteo.com/en/pricing)，网络可用性因地区而异。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
 - 服务器卡片默认标明「示例」。填写自有的 HTTPS 只读地址后，应用按需发起 GET 请求。成功时显示读数和本地读取时间，失败时标注并保留该地址的上次读数。曲线仅用于示例，不推算真实历史。
 - 指标接口需返回 HTTP 200，JSON 正文上限 64 KB。`cpu` 和 `memory` 为 0 到 100 的百分数，`upload` 为非负 MB/s。禁止在地址中放置密码、密钥等敏感信息。当前版本不支持查询参数、登录或重定向。请仅连接有访问权限的服务。
@@ -214,7 +230,7 @@ node tests/smoke.cjs
 
 ## 维护更新清单
 
-上传 APK 后，用 `gh api repos/lan0980/Fangyu/releases/tags/v3.1 | node updates/index.cjs` 生成对应通道的备用清单。替换命令中的版本标签，核对包名、大小和摘要，再将相应 JSON 提交到 main。正式发布标为 Latest，预览发布标为 Pre-release，两个通道的 Android versionCode 按发布顺序递增。
+上传 APK 后，用 `gh api repos/lan0980/Fangyu/releases/tags/v3.1 | node updates/index.cjs` 生成对应通道的备用清单。替换命令中的版本标签，核对包名、大小和摘要，再将相应 JSON 提交到 main。正式发布标为 Latest，测试发布标为 Pre-release，两个通道的 Android versionCode 按发布顺序递增。
 
 ## 许可与协作
 

@@ -48,10 +48,12 @@ module.exports = async ({ p, act, state, shot }) => {
     await touch("touchMove", x + dx, y);
     await touch(cancel ? "touchCancel" : "touchEnd");
   };
+  const inset = await box(9);
+  assert.ok(inset.width < todo.width && inset.x >= 32);
   await resize(9, 130, true);
-  assert.equal((await box(9)).width, todo.width);
+  assert.equal((await box(9)).width, inset.width);
   await resize(9, 130);
-  assert.ok((await box(9)).width > 330);
+  assert.ok((await box(9)).width > 300);
   assert.equal((await card(9)).span, 2);
   assert.equal(
     await p.evaluate(
@@ -93,8 +95,20 @@ module.exports = async ({ p, act, state, shot }) => {
   await p.locator(".floating").waitFor();
   await touch("touchMove", 290, 785);
   await p.waitForFunction(() => hold?.target >= 13);
+  const ghost = await p.locator(".floating").boundingBox();
+  const nav = await p.locator("nav").boundingBox();
+  assert.ok(ghost.y + ghost.height < nav.y);
   await touch("touchEnd");
   assert.ok((await card(8)).grid[2] >= 13);
+  await p.evaluate(() => (page.scrollTop = 0));
+  for (const x of [14, 376]) {
+    await touch("touchStart", x, 575);
+    for (let y = 560; y >= 360; y -= 20) await touch("touchMove", x, y);
+    await p.waitForFunction(() => page.scrollTop > 35);
+    await touch("touchEnd");
+    assert.equal(await p.locator(".floating, .slot").count(), 0);
+    await p.evaluate(() => (page.scrollTop = 0));
+  }
   await p.evaluate(() => {
     edit = false;
     cards = [];

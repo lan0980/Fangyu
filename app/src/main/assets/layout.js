@@ -134,7 +134,7 @@ function desktop(visible) {
     .map((e) => draw(e.c, e, cols))
     .join(
       "",
-    )}${edit && entries.length ? emptyCells(entries, cols, rowCount(entries, cols) + 1) : ""}</div>`;
+    )}${edit && entries.length ? emptyCells(entries, cols, rowCount(entries, cols)) : ""}</div>`;
 }
 function showTile(id) {
   const item = page.querySelector(`[data-card="${id}"]`);

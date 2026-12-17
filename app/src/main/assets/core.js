@@ -136,7 +136,13 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.2";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.3";
+let updatePrefs = {
+  enabled: true,
+  beta: appVersion.includes("-preview."),
+  last: 0,
+  seen: "",
+};
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let appearance = "system";
 let tab = "home",
@@ -313,6 +319,7 @@ function persist() {
       cards,
       defs,
       updateChannel,
+      updatePrefs,
       channelBuild: appVersion,
       appearance,
       deskStyle,
@@ -375,6 +382,14 @@ function restore() {
     ["stable", "preview"].includes(saved.updateChannel)
   )
     updateChannel = saved.updateChannel;
+  const prefs = saved.updatePrefs;
+  if (prefs) {
+    updatePrefs.enabled = prefs.enabled !== false;
+    updatePrefs.beta =
+      typeof prefs.beta === "boolean" ? prefs.beta : updatePrefs.beta;
+    if (Number.isSafeInteger(prefs.last)) updatePrefs.last = prefs.last;
+    if (typeof prefs.seen === "string") updatePrefs.seen = prefs.seen;
+  }
   off = new Set(saved.off);
   seq = saved.seq;
   cards = saved.cards;
@@ -393,7 +408,7 @@ function resetWater() {
 }
 function icon(k) {
   let a = catalog[k];
-  return `<div class="icon" style="color:${a[3]};background:${a[3]}18">${I(kind(k), 24)}</div>`;
+  return `<div class="icon" style="--symbol:${a[3]};color:${a[3]};background:${a[3]}18">${I(kind(k), 24)}</div>`;
 }
 
 function countdown(c) {

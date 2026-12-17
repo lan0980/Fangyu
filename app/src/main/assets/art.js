@@ -14,14 +14,16 @@ const $ = (s) => document.querySelector(s),
         })[c],
     );
 const paths = {
-  home: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  home: "M5 3h5v10H3V5Q3 3 5 3ZM14 3h5q2 0 2 2v3h-7ZM3 17h7v4H5q-2 0-2-2ZM14 12h7v7q0 2-2 2h-5Z",
   store:
-    "M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0M16 8l-2.4 5.6L8 16l2.4-5.6z",
-  make: "M10 4Q11 11 18 12Q11 13 10 20Q9 13 2 12Q9 11 10 4ZM19 2v6M16 5h6M19 16v5M16.5 18.5h5",
-  manage: "m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5",
+    "M8 7V5q0-2 2-2h4q2 0 2 2v2M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2ZM3 12h18M8 11v3m8-3v3",
+  make: "M4 15 15 4q2-2 4 0l1 1q2 2 0 4L9 20l-6 1ZM14 6l5 5M5 3v5M2.5 5.5h5M18 16v5M15.5 18.5h5",
+  manage:
+    "M4 4h16q1 0 1 1v3q0 1-1 1H4Q3 9 3 8V5q0-1 1-1ZM5 9v9q0 2 2 2h10q2 0 2-2V9M10 13h4",
   plus: "M5 12h14M12 5v14",
   edit: "M3 7h5m4 0h9M3 17h10m4 0h4M8 4v6m9 4v6",
-  server: "M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1",
+  server:
+    "M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 12h18M7 7.5h.1M7 16.5h.1M13 7.5h4M13 16.5h4",
   arrow: "m9 6 6 6-6 6",
   close: "M5 5l14 14M19 5 5 19",
   check: "M4 12l5 5L20 6",
@@ -41,10 +43,11 @@ const paths = {
   down: "m6 10 6 6 6-6",
   info: "M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 11v6M12 7v.5",
   flag: "M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0",
+  update: "M4 10a8 8 0 1 1 1.4 7M4 5v5h5M12 16V8m-3 3 3-3 3 3",
   reset: "M4 10a8 8 0 1 1 1 7M4 4v6h6",
 };
 const I = (name, w = 21) =>
-  `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${name === "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+  `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${name === "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${w >= 22 ? 1.68 : 1.86}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.info}"/></svg>`;
 const B = (act, label, cl = "btn", title = "") =>
     `<button class="${cl}" data-act="${act}" ${title ? 'aria-label="' + esc(title) + '"' : ""}>${label}</button>`,
   R = (act, ico, title, blue = false) =>
@@ -55,8 +58,32 @@ function toast(t) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($("#toast").textContent = ""), 2400);
 }
-function sheet(title, body) {
-  overlay.innerHTML = `<section class="sheet"><div role="dialog" aria-label="${title}"><div class="between"><h2>${title}</h2>${R("close", "close", "关闭")}</div>${body}</div></section>`;
+function brand() {
+  return '<svg viewBox="14 14 80 80" width="48" height="48" aria-hidden="true"><path fill="white" d="M30 39Q30 31 38 31H51V51H30Z"/><path fill="#bcece8" d="M57 31H70Q78 31 78 39V60L68 52Q62 47 57 50Z"/><path fill="#b4d4ff" d="M30 57H46L37 66Q33 70 30 69Z"/><path fill="white" d="M32 75Q36 75 42 69L56 56Q60 53 64 56L78 68V70Q78 78 70 78H38Q34 78 32 75Z"/></svg>';
+}
+const sheetIcons = {
+  设置与帮助: "settings",
+  使用说明: "book",
+  方屿公告: "bell",
+  外观: "palette",
+  检查更新: "update",
+  发现新版本: "update",
+  安装确认: "import",
+  模块详情: "manage",
+  添加服务器卡片: "server",
+  添加主机: "server",
+  全部服务: "health",
+  服务状态: "health",
+  添加卡片: "plus",
+  自定义桌面: "palette",
+  目标进度: "goal",
+  自动获取本地天气: "cloud",
+  数码账本: "gear",
+  编辑设备: "edit",
+  添加设备: "plus",
+};
+function sheet(title, body, symbol = sheetIcons[title] || "info") {
+  overlay.innerHTML = `<section class="sheet"><div role="dialog" aria-label="${title}"><div class="between sheetTitle"><span class="sheetMark">${I(symbol, 20)}</span><h2>${title}</h2>${R("close", "close", "关闭")}</div>${body}</div></section>`;
 }
 function closeSheet() {
   overlay.innerHTML = "";

@@ -253,5 +253,6 @@ function details(c, selected) {
       "</div>" +
       B("about:" + c.k, "管理此模块", "btn full") +
       B("remove:" + id, "从桌面移除此卡片", "tiny"),
+    t,
   );
 }
