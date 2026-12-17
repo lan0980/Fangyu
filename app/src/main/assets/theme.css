@@ -295,9 +295,6 @@ header .round,
 [data-theme="dark"] .countdown small {
   color: #ffc4a3;
 }
-[data-theme="dark"] header.editing {
-  background: #151f2ee0;
-}
 [data-theme="dark"] :is(.error, .red) {
   background: #52262f;
   color: #ffc8c8;

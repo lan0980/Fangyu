@@ -149,7 +149,7 @@ function timer(c) {
   let s = remain(c);
   return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
 }
-function draw(c) {
+function draw(c, entry, cols) {
   let { k, id } = c,
     t = kind(k),
     cls = "wide",
@@ -159,11 +159,11 @@ function draw(c) {
   if (t === "clock" || t === "cloud") cls += " clock";
   if (t === "clock") {
     let w = c.data;
-    body = `${mountain}<div class="between" style="align-items:flex-start"><div><div class="num" data-clock>${hm()}</div><div class="date">${md()}</div></div><div style="text-align:right"><span class="row" style="gap:5px">${I("cloud", 25)}<span class="n" style="font-size:28px">${w ? w.temp : "–"}°</span></span>${esc(c.city)} · ${w ? w.sky : "天气"}</div></div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
+    body = `${mountain}<div class="between" style="align-items:flex-start"><div><div class="num" data-clock>${hm()}</div><div class="date">${md()}</div></div><div style="text-align:right"><span class="row" style="gap:5px">${I("cloud", 25)}<span class="n" style="font-size:28px">${w ? w.temp : "–"}°</span></span><span class="cityCaption">${esc(c.city)} · ${w ? w.sky : "天气"}</span></div></div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
   }
   if (t === "cloud") {
     const w = c.data;
-    body = `${mountain}<div class="between"><div><h3>${esc(c.city)}　·　${w ? w.sky : "城市天气"}</h3><div class="num">${w ? w.temp : "–"}°</div></div>${I("cloud", 48)}</div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
+    body = `${mountain}<div class="between"><div><h3>${esc(c.city)} · ${w ? w.sky : "天气"}</h3><div class="num">${w ? w.temp : "–"}°</div></div>${I("cloud", 48)}</div><div class="between" style="font-size:12px"><span>${c.failed ? "刷新失败 · " : ""}${w ? stamp(c) + " · Open-Meteo" : "轻点定位或选择城市"}</span><span>${w ? "湿度　" + w.humidity + "%" : ""}</span></div>`;
   }
   if (t === "server") {
     cls += " server";
@@ -203,9 +203,13 @@ function draw(c) {
   if (t === "water") {
     body = `<div class="between"><h3 class="row">${icon(k)}${name}</h3>${B("cup:" + id, "喝一杯", "pill")}</div><div class="n big">${c.cups * (c.ml || 250)} <small>/ 2000 ml</small></div>`;
   }
+  if (t === "water") cls += " water";
   let extra = toolCard(c) || extraCard(c) || serviceCard(c);
   if (extra) ({ cls, body } = extra);
-  return `<div class="${cls.startsWith("wide") ? "wide" : ""}"><div class="card ${cls}" style="margin:0" role="button" tabindex="0" data-act="detail:${id}">${body}</div>${edit ? `<div class="editbar">${B("up:" + id, I("up"), "", "前移")}${B("down:" + id, I("down"), "", "后移")}${B("remove:" + id, "移除", "red")}</div>` : ""}</div>`;
+  const span = entry?.span ?? cardSpan(c);
+  const placement = entry ? gridStyle(entry.cell, span, cols) : "";
+  cls = cls.replace(/^wide\b/, "").trim();
+  return `<div class="tile ${span === 2 ? "wide" : ""}" data-card="${id}" style="${placement}"><div class="card ${span === 2 ? "wide" : "square"} ${cls}" style="margin:0" role="button" tabindex="0" data-act="detail:${id}">${body}</div>${edit && entry ? editControls(c, span, entry.cell, cols) : ""}</div>`;
 }
 
 function details(c, selected) {

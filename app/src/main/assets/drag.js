@@ -1,30 +1,32 @@
-// Keep the original grid nodes alive while the finger is down. Only commit on release.
+// The preview never mutates the workspace. Only a completed gesture saves positions.
 let hold = null,
   silenceClick = false;
 function lifting() {
-  return !!hold?.ghost;
+  return !!hold?.active;
 }
 function armCard(e, p, id) {
   silenceClick = false;
-  const card = e.target.closest(".desk .card");
+  const handle = e.target.closest(".sizer"),
+    item = e.target.closest(".desk .tile");
   if (
-    !card ||
-    e.target.closest("button") ||
+    !item ||
+    (!handle && !e.target.closest(".card")) ||
     hold ||
     $(".sheet") ||
     tab !== "home"
   )
     return;
-  const item = card.parentElement;
   hold = {
     id,
     item,
-    card,
+    card: item.querySelector(".card"),
+    resize: !!handle,
+    left: handle?.classList.contains("left"),
     x: p.clientX,
     y: p.clientY,
     grid: item.parentElement,
   };
-  hold.timer = setTimeout(liftCard, edit ? 170 : 490);
+  if (!handle) hold.timer = setTimeout(liftCard, edit ? 155 : 490);
 }
 function liftCard() {
   const h = hold;
@@ -32,38 +34,53 @@ function liftCard() {
   const r = h.card.getBoundingClientRect();
   h.dx = h.x - r.left;
   h.dy = h.y - r.top;
-  h.ghost = h.card.cloneNode(true);
-  h.ghost.removeAttribute("data-act");
-  h.ghost.setAttribute("aria-hidden", "true");
-  h.ghost.classList.add("floating");
-  Object.assign(h.ghost.style, {
-    width: r.width + "px",
-    height: r.height + "px",
-  });
-  $("#app").append(h.ghost);
-  h.item.classList.add("slot");
+  h.startX = h.x;
+  h.startY = h.y;
+  h.cols = columns();
+  h.entries = layout(
+    cards.filter((c) => !off.has(c.k)),
+    h.cols,
+  );
+  h.origin = h.entries.find((v) => v.c.id === +h.item.dataset.card);
+  h.rows = rowCount(h.entries, h.cols) + 2;
+  h.tiles = [...h.grid.querySelectorAll(".tile")];
+  h.active = true;
   h.grid.classList.add("jiggle");
-  h.grid.closest("main").classList.add("moving");
+  page.classList.add("moving");
+  $("#app").classList.add("arranging");
+  if (h.resize) {
+    h.item.classList.add("sizing");
+  } else {
+    h.ghost = h.card.cloneNode(true);
+    h.ghost.removeAttribute("data-act");
+    h.ghost.setAttribute("aria-hidden", "true");
+    h.ghost.classList.add("floating");
+    Object.assign(h.ghost.style, {
+      width: r.width + "px",
+      height: r.height + "px",
+    });
+    $("#app").append(h.ghost);
+    h.item.classList.add("slot");
+    floatAt(h);
+    h.frame = requestAnimationFrame(autoEdge);
+  }
   window.Fangyu?.liftFeedback?.();
   silenceClick = true;
-  h.lastX = h.x;
-  h.lastY = h.y;
-  floatAt(h);
-  h.frame = requestAnimationFrame(autoEdge);
+  previewLayout(h, h.origin.cell, h.origin.span);
 }
 function floatAt(h) {
-  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) scale(1.045) rotate(-1.8deg)`;
+  h.ghost.style.transform = `translate3d(${h.x - h.dx}px,${h.y - h.dy}px,0) scale(1.035) rotate(-1.5deg)`;
 }
 function autoEdge() {
   const h = hold;
   if (!h?.ghost) return;
-  const r = page.getBoundingClientRect(),
-    bottom = $("nav").getBoundingClientRect().top;
+  const top = page.getBoundingClientRect().top + (edit ? 92 : 54);
+  const bottom = $("nav").getBoundingClientRect().top - 32;
   const amount =
-    h.y < r.top + 65
-      ? -Math.min(14, (r.top + 65 - h.y) / 4)
-      : h.y > bottom - 38
-        ? Math.min(14, (h.y - bottom + 38) / 4)
+    h.y < top
+      ? -Math.min(12, (top - h.y) / 4)
+      : h.y > bottom
+        ? Math.min(5, (h.y - bottom) / 8)
         : 0;
   if (amount && h.moved) {
     const prev = page.scrollTop;
@@ -72,94 +89,109 @@ function autoEdge() {
   }
   h.frame = requestAnimationFrame(autoEdge);
 }
-function place(h) {
-  const children = Array.from(h.grid.children);
-  // Hit test against grid slots, independent of the previous movement animation.
-  const grid = h.grid.getBoundingClientRect();
-  const boxes = children.map((n) => {
-    const left = grid.left + n.offsetLeft,
-      top = grid.top + n.offsetTop;
-    return {
-      left,
-      top,
-      right: left + n.offsetWidth,
-      bottom: top + n.offsetHeight,
-    };
-  });
-  const from = children.indexOf(h.item);
-  const to = boxes.findIndex(
-    (r) =>
-      h.x >= r.left - 5 &&
-      h.x <= r.right + 5 &&
-      h.y >= r.top - 5 &&
-      h.y <= r.bottom + 5,
-  );
-  if (to < 0 || from < 0 || to === from) return;
-  if (
-    Math.hypot(h.lastX - h.x, h.lastY - h.y) < 12 &&
-    Math.abs((h.lastScroll || 0) - page.scrollTop) < 16
-  )
-    return;
-  h.lastX = h.x;
-  h.lastY = h.y;
-  h.lastScroll = page.scrollTop;
-  const previous = children.map((n) => n.getBoundingClientRect());
-  if (to > from) children[to].after(h.item);
-  else children[to].before(h.item);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    children.forEach((n, i) => {
-      if (n === h.item || !n.animate) return;
-      n.getAnimations().forEach((a) => a.cancel());
-      const r = n.getBoundingClientRect(),
-        x = previous[i].left - r.left,
-        y = previous[i].top - r.top;
-      if (x || y)
-        n.animate(
-          [{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }],
-          { duration: 165, easing: "ease-out" },
-        );
-    });
+function previewLayout(h, target, span) {
+  if (h.target === target && h.span === span) return;
+  h.target = target;
+  h.span = span;
+  const next = moveTo(h.entries, h.origin.c.id, target, span, h.cols);
+  h.next = next;
+  const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const before = animate ? h.tiles.map((n) => n.getBoundingClientRect()) : null;
+  const placements = new Map(next.map((v) => [v.c.id, v]));
+  for (const tile of h.tiles) {
+    const e = placements.get(+tile.dataset.card);
+    tile.style.cssText = gridStyle(e.cell, e.span, h.cols);
   }
+  if (h.resize) {
+    h.item.classList.toggle("wide", span === 2);
+    h.card.classList.toggle("square", span === 1);
+    h.card.classList.toggle("wide", span === 2);
+    h.item.dataset.size = span === 1 ? "方块 · 1 × 1" : "横卡 · 2 × 1";
+  }
+  h.grid.querySelectorAll(".vacant").forEach((n) => n.remove());
+  h.grid.insertAdjacentHTML("beforeend", emptyCells(next, h.cols, h.rows));
+  if (!animate) return;
+  h.tiles.forEach((n, i) => {
+    if (n === h.item || !n.animate) return;
+    n.getAnimations().forEach((a) => a.cancel());
+    const r = n.getBoundingClientRect(),
+      x = before[i].left - r.left,
+      y = before[i].top - r.top;
+    if (x || y)
+      n.animate(
+        [{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }],
+        { duration: 165, easing: "ease-out" },
+      );
+  });
+}
+function place(h) {
+  const grid = h.grid.getBoundingClientRect();
+  const gap = parseFloat(getComputedStyle(h.grid).columnGap);
+  const pitchX = (grid.width + gap) / h.cols,
+    pitchY = h.item.offsetHeight + gap;
+  const row = Math.min(
+    h.rows - 1,
+    Math.max(0, Math.floor((h.y - grid.top + gap / 2) / pitchY)),
+  );
+  const col = Math.max(
+    0,
+    Math.min(
+      h.cols - h.origin.span,
+      Math.floor((h.x - grid.left + gap / 2) / pitchX) -
+        (h.origin.span === 2 && h.dx >= pitchX ? 1 : 0),
+    ),
+  );
+  // Extend the drop area as the finger reaches its last row.
+  if (row === h.rows - 1 && h.rows < Math.floor(100000 / h.cols)) h.rows++;
+  previewLayout(h, row * h.cols + col, h.origin.span);
 }
 function moveCard(e, p, id) {
   const h = hold;
   if (!h || id !== h.id) return;
-  if (!h.ghost) {
-    if (Math.hypot(p.clientX - h.x, p.clientY - h.y) > 8) endCard(false);
-    return;
+  if (!h.active) {
+    if (!h.resize) {
+      if (Math.hypot(p.clientX - h.x, p.clientY - h.y) > 8) endCard(false);
+      return;
+    }
+    if (Math.abs(p.clientX - h.x) < 6) return;
+    liftCard();
+    if (!h.active) return;
   }
   if (e.cancelable) e.preventDefault();
   h.x = p.clientX;
   h.y = p.clientY;
-  h.moved = true;
-  floatAt(h);
-  place(h);
+  if (h.resize) {
+    const distance = (h.x - h.startX) * (h.left ? -1 : 1);
+    const w =
+      h.origin.span === 1 ? (distance > 28 ? 2 : 1) : distance < -28 ? 1 : 2;
+    previewLayout(h, h.origin.cell, w);
+  } else {
+    if (!h.moved && Math.hypot(h.x - h.startX, h.y - h.startY) < 6) return;
+    h.moved = true;
+    floatAt(h);
+    place(h);
+  }
 }
 function endCard(commit) {
   const h = hold;
   if (!h) return;
   hold = null;
   clearTimeout(h.timer);
-  if (!h.ghost) return;
+  if (!h.active) return;
   cancelAnimationFrame(h.frame);
-  h.ghost.remove();
+  h.ghost?.remove();
   page.classList.remove("moving");
   if (tab !== "home" || !h.grid.isConnected) return;
-  if (commit) {
-    const ordered = [...h.grid.children].map((n) =>
-      cards.find((c) => "detail:" + c.id === n.firstElementChild.dataset.act),
-    );
-    const visible = cards.filter((c) => !off.has(c.k));
+  if (commit && h.cols === columns()) {
     if (
-      ordered.length === visible.length &&
-      ordered.every((c) => visible.includes(c))
-    ) {
-      let i = 0;
-      cards = cards.map((c) => (off.has(c.k) ? c : ordered[i++]));
-    }
+      (h.target !== h.origin.cell || h.span !== h.origin.span) &&
+      h.entries.length === cards.filter((c) => !off.has(c.k)).length
+    )
+      saveLayout(h.next, h.cols);
     edit = true;
   }
   paint();
+  if (commit) showTile(h.origin.c.id);
 }
 page.addEventListener("contextmenu", (e) => {
   if (e.target.closest(".desk")) e.preventDefault();

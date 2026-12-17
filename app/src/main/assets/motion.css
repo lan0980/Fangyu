@@ -13,22 +13,6 @@
 }
 nav {
   bottom: calc(14px + var(--safe-bottom, 0px));
-  border-color: var(--edge);
-  background:
-    linear-gradient(
-      125deg,
-      var(--shine-color),
-      transparent 19% 78%,
-      var(--shine-color)
-    ),
-    var(--film);
-  backdrop-filter: blur(11px) saturate(150%);
-  -webkit-backdrop-filter: blur(11px) saturate(150%);
-  box-shadow:
-    inset 0 1px 1px var(--edge),
-    inset 1px -2px 4px var(--shine-color),
-    0 12px 24px -5px var(--shadow),
-    0 2px 5px var(--shadow);
 }
 nav:before {
   content: "";
@@ -98,11 +82,6 @@ nav.drag .lens {
   transform: translateX(calc(var(--slot) * 100%)) skewX(var(--tilt, 0deg))
     scale(var(--stretch, 1), 1.1);
 }
-@supports not (backdrop-filter: blur(1px)) {
-  nav {
-    background: var(--solid);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   nav.pressed .lens,
   nav.drag .lens {
@@ -120,16 +99,6 @@ nav.drag .lens {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-header.editing {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: #e1eeffde;
-  backdrop-filter: blur(18px);
-  margin: 0 -18px 10px;
-  padding: 0 18px;
-  height: 68px;
 }
 @keyframes rock {
   from {

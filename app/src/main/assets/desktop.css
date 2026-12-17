@@ -1,0 +1,449 @@
+/* A shared glass surface for the edit header and dock. The layout stays still on lift. */
+#page {
+  scroll-padding-top: 92px;
+  overflow-anchor: none;
+}
+#page header {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  height: 86px;
+  background: none;
+  backdrop-filter: none;
+}
+#page header::before,
+nav {
+  background:
+    linear-gradient(
+      125deg,
+      var(--shine-color),
+      transparent 19% 78%,
+      var(--shine-color)
+    ),
+    var(--film);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 1px var(--edge),
+    inset 1px -2px 4px var(--shine-color),
+    0 12px 24px -5px var(--shadow),
+    0 2px 5px var(--shadow);
+  backdrop-filter: blur(19px) saturate(145%);
+  -webkit-backdrop-filter: blur(19px) saturate(145%);
+}
+nav {
+  transition: background-color 0.24s ease;
+}
+#page header::before {
+  content: "";
+  position: absolute;
+  inset: 7px -2px;
+  z-index: -1;
+  border-radius: 36px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s;
+}
+#page header > div {
+  transition: transform 0.24s ease;
+}
+#page header.editing,
+#page.moving header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  color: var(--dock-text);
+}
+#page header.editing::before,
+#page.moving header::before {
+  opacity: 1;
+}
+#page header.editing > div:first-child,
+#page.moving header > div:first-child {
+  transform: translateX(17px);
+}
+#page header.editing > div:last-child,
+#page.moving header > div:last-child {
+  transform: translateX(-13px);
+}
+#page header.editing h1,
+#page.moving header h1 {
+  font-size: 21px;
+}
+#page header.editing small,
+#page.moving header small {
+  font-size: 12px;
+  color: var(--dock-text);
+  letter-spacing: 0;
+}
+#page header.editing .pill {
+  min-width: 62px;
+}
+#app.arranging {
+  --film: #f6fbffc2;
+}
+[data-theme="dark"] #app.arranging {
+  --film: #132136cc;
+}
+@supports not (backdrop-filter: blur(1px)) {
+  #page header::before,
+  nav {
+    background: var(--solid);
+  }
+}
+.desk {
+  --tile: clamp(172px, calc(50vw - 24px), 200px);
+  --tools: 0px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc(var(--tile) + var(--tools));
+  gap: 13px;
+}
+header.editing + .desk {
+  --tools: 46px;
+}
+.desk .tile {
+  position: relative;
+  min-width: 0;
+}
+.tile > .card {
+  height: var(--tile);
+  min-height: 0;
+}
+.preview .tile > .card {
+  height: 179px;
+}
+.desk .vacant {
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  border: 1.5px dashed #728baa80;
+  background: #e8f6ff32;
+  pointer-events: none;
+}
+.vacant::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #728baa66;
+}
+[data-theme="dark"] .vacant {
+  background: #e8f6ff05;
+}
+.desk .slot {
+  outline: 2px dashed var(--blue);
+  background: #659afe30;
+}
+.desk .sizing > .card {
+  animation: none !important;
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.sizing::after {
+  content: attr(data-size);
+  position: absolute;
+  top: calc(var(--tile) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: white;
+  background: #162a47e8;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 24px;
+}
+.tile .editbar {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  right: 43px;
+  padding: 0;
+  gap: 0;
+  height: 38px;
+  display: flex;
+  max-width: 156px;
+  background: var(--pane);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 1px var(--edge);
+}
+.tile .editbar button {
+  background: none;
+  border-radius: 24px;
+  padding: 0;
+  min-width: 0;
+}
+.tile .editbar button:active {
+  background: var(--film);
+}
+.tile .editbar button.red {
+  color: #d63446;
+}
+[data-theme="dark"] .tile .editbar button.red {
+  color: #ff9b95;
+}
+.tile .sizer {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 39px;
+  height: 39px;
+  touch-action: none;
+  cursor: ew-resize;
+  border-radius: 50%;
+  background: var(--pane);
+  color: var(--active);
+  box-shadow:
+    inset 0 1px 1px var(--edge),
+    0 2px 7px var(--shadow);
+}
+.tile .sizer.left {
+  left: 0;
+  right: auto;
+}
+.tile .editbar.inset {
+  left: 42px;
+  right: 0;
+}
+.tile .sizer:active,
+.sizing .sizer {
+  background: #275bea;
+  color: white;
+}
+.jiggle .tile > .card {
+  cursor: grab;
+}
+.card.square.clock {
+  padding: 14px;
+}
+.square.clock .num {
+  font-size: 36px;
+  letter-spacing: -1px;
+}
+.square.clock .row {
+  flex: none;
+}
+.square.clock .cityCaption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.square.service h3 {
+  display: block;
+  font-size: 13px;
+}
+.square.service h3 svg {
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.square .marks i {
+  min-width: 0;
+}
+.square.countdown small {
+  font-size: 11px;
+}
+.square.clock .date {
+  font-size: 12px;
+}
+.square.clock > .between {
+  display: block;
+}
+.square.clock > .between > div:nth-child(2) {
+  display: flex;
+  margin-top: 7px;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.square.clock > .between > div .n {
+  font-size: 19px !important;
+}
+.square.clock > .between > div .row svg {
+  width: 17px;
+}
+.square.clock > .between > svg {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+}
+.square.clock > .between:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px !important;
+}
+.square.clock > .between:last-child > span + span {
+  display: none;
+}
+.square.server {
+  padding: 12px;
+}
+.square.server .between {
+  display: block;
+}
+.square.server h3 {
+  max-width: 100%;
+  display: block;
+  font-size: 13px;
+}
+.square.server h3 svg {
+  display: none;
+}
+.square.server .tag {
+  font-size: 10px;
+  margin-top: 3px;
+  padding: 2px 6px;
+}
+.square.server .metrics {
+  display: block;
+  margin-top: 6px;
+}
+.square.server .metrics > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.9;
+}
+.square.server .metrics small,
+.square.server > small {
+  font-size: 10px;
+}
+.square.server .metrics .n {
+  font-size: 15px;
+}
+.square.server em {
+  font-size: 9px;
+}
+.square.server .metrics svg {
+  display: none;
+}
+.square.water > .between {
+  display: block;
+}
+.square.water .icon {
+  display: none;
+}
+.square.water .pill {
+  position: absolute;
+  bottom: 13px;
+  left: 14px;
+  right: 14px;
+}
+.square.water .big {
+  font-size: 24px;
+  margin-top: 6px;
+}
+.square.water small {
+  display: block;
+}
+.square.countdown .n {
+  font-size: 30px;
+}
+.square.countdown h3 {
+  max-width: 100%;
+}
+.square.hero h2 {
+  font-size: 20px;
+}
+.card.square.service {
+  padding: 13px;
+  gap: 5px;
+}
+.square.service .between {
+  display: block;
+}
+.square.service .between small {
+  font-size: 10px;
+}
+.square.service strong {
+  font-size: 16px;
+  line-height: 1.2;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.square.service > small {
+  font-size: 11px;
+}
+.card.wide.timer .n {
+  font-size: 45px;
+}
+.wide.timer .controls {
+  flex-direction: row;
+  gap: 6px;
+}
+.wide.timer .controls .row {
+  width: auto;
+  gap: 10px;
+}
+.wide.timer .controls button {
+  width: 44px;
+  height: 44px;
+}
+.wide.todo .task {
+  font-size: 14px;
+}
+.wide .marks {
+  justify-content: space-between;
+}
+@media (min-width: 600px) {
+  .desk {
+    --tile: 176px;
+  }
+}
+@media (max-width: 365px), (min-width: 600px) and (max-width: 715px) {
+  .card.square {
+    padding: 12px;
+  }
+  .square.timer .controls {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .square.timer .controls button {
+    height: 36px;
+  }
+  .square.timer .n {
+    font-size: 29px;
+  }
+  .square.timer h3,
+  .square.todo h3 {
+    font-size: 14px;
+  }
+  .square.clock .num {
+    font-size: 32px;
+  }
+  .square.counter .between {
+    gap: 2px;
+  }
+  .square.counter .round {
+    width: 33px;
+    height: 36px;
+  }
+  .square.watch .n {
+    font-size: 22px;
+  }
+  .square .reading strong {
+    font-size: 20px;
+  }
+}
+@keyframes frostIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #page header.entering::before {
+    animation: frostIn 0.24s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page header::before,
+  #page header > div,
+  nav {
+    transition: none;
+  }
+}

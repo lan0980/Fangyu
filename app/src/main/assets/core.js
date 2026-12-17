@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.0-preview.4";
+const appVersion = window.Fangyu?.appVersion?.() || "3.0-preview.5";
 let updateChannel = appVersion.includes("-preview.") ? "preview" : "stable";
 let appearance = "system";
 let tab = "home",
@@ -281,8 +281,19 @@ function instance(k, id, name, def = catalog[k][5]) {
   }
   return c;
 }
+let addedId = null;
 function add(k, name, top = true) {
   let c = instance(k, ++seq, name);
+  if (top) {
+    addedId = c.id;
+    // Reserve a new slot after a custom layout without filling deliberate gaps.
+    for (const cols of [2, 4]) {
+      if (!cards.some((v) => v.grid?.[cols] != null)) continue;
+      const entries = layout([...cards, c], cols);
+      c.grid ??= {};
+      c.grid[cols] = entries[entries.length - 1].cell;
+    }
+  }
   top ? cards.unshift(c) : cards.push(c);
   return c;
 }

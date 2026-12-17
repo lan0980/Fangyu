@@ -34,6 +34,9 @@ function paint(reset = false) {
   resetWater();
   persist();
   syncDock();
+  const entering =
+    edit && tab === "home" && !$("#app").classList.contains("arranging");
+  $("#app").classList.toggle("arranging", edit && tab === "home");
   let visible = cards.filter((c) => !off.has(c.k)),
     title = {
       home: "我的桌面",
@@ -50,14 +53,15 @@ function paint(reset = false) {
         ? B("mode:2", I("import", 16) + " 导入", "pill")
         : R("info", "settings", "设置");
   page.innerHTML =
-    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: md(), store: "30 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
+    `<header class="${edit ? "editing" : ""}"><div><h1>${title}</h1><small>${{ home: edit ? "拖动摆放 · 拉动 ↔ 调宽度" : md(), store: "30 个内置模块 · 5 个分类", make: "用已有功能定制你的卡片", manage: "方屿 Fangyu　" + formatVersion(appVersion) }[tab]}</small></div><div class="row">${actions}</div></header>` +
     (tab === "home"
-      ? `<div class="desk ${edit ? "jiggle" : ""}">${visible.map(draw).join("")}</div>${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
+      ? `${desktop(visible)}${visible.length ? "" : B("pick", "添加第一张卡片", "btn full blue")}<div class="middle dim" style="margin:17px 0 0">${visible.length} 张卡片　·　方屿</div>`
       : tab === "store"
         ? `<div class="search row">${I("search", 20)}<input placeholder="搜索模块、用途或单位" aria-label="搜索模块" id="query"><button id="clearQuery" data-act="clearQuery" aria-label="清空搜索">${I("close", 18)}</button></div>${toolBanner()}<div class="filters">${["全部", "工具", "效率", "生活", "设备", "监控"].map((x) => B("filter:" + x, x, filter === x ? "on" : "")).join("")}</div>${filter === "工具" ? '<p class="toolHint">点名称直接使用，点安装添加卡片。</p>' : ""}<div class="list" id="results"></div>`
         : tab === "make"
           ? create()
           : `<div class="panel manage"><div class="between"><h3>已安装 ${installed.length} 个模块</h3><span class="tag">已启用 ${installed.length - off.size}</span></div><p class="sub">同一个模块可以有多张卡片。停用会暂时隐藏它的所有卡片，重新启用即可恢复。</p>${B("pick", I("plus", 17) + "添加卡片", "btn full")}</div>${settingsLinks()}<div class="group between"><h2>我的模块</h2>${B("tab:store", "浏览模块库", "link")}</div><div class="list">${installed.map((k) => item(k, true)).join("")}</div>`);
+  if (entering) page.querySelector("header").classList.add("entering");
   if (tab === "store") {
     $("#query").value = query;
     $("#query").oninput = search;
@@ -69,6 +73,10 @@ function paint(reset = false) {
       '<p class="error">本次修改未保存，请检查本机存储空间</p>',
     );
   page.scrollTop = pos;
+  if (tab === "home" && addedId != null) {
+    showTile(addedId);
+    addedId = null;
+  }
   pollDevice();
   weatherSetup();
 }
@@ -257,13 +265,9 @@ document.addEventListener("click", (e) => {
         paint();
         return toast("仅移除这张卡片，模块仍保留");
       case "up":
-      case "down": {
-        let j = idx + (a === "up" ? -1 : 1);
-        while (cards[j] && off.has(cards[j].k)) j += a === "up" ? -1 : 1;
-        if (!cards[j]) return toast("已经到边界了");
-        [cards[j], cards[idx]] = [cards[idx], cards[j]];
-        return paint();
-      }
+      case "down":
+      case "size":
+        return moveStep(c, a);
       case "detail":
         if (toolCatalog[c.k]) return openTool(c.k, c);
         return details(c);

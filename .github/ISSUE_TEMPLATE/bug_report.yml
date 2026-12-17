@@ -10,7 +10,7 @@ body:
     attributes:
       label: 方屿版本和更新通道
       description: 打开管理页查看已安装版本。更新问题请注明所选通道。
-      placeholder: 例如 3.0 预览版 4，选择正式版
+      placeholder: 例如 3.0 预览版 5，选择正式版
     validations:
       required: true
   - type: input

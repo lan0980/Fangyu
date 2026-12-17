@@ -401,6 +401,7 @@ const { chromium } = require("playwright"),
     const before = await state();
     await p.evaluate(() => localStorage.clear());
     await p.reload();
+    await require("./desktop.cjs")({ p, act, state, shot });
     await require("./preview.cjs")({
       p,
       act,

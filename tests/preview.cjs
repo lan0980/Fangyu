@@ -117,8 +117,12 @@ module.exports = async ({ p, act, open, card, state, installCard, shot }) => {
   assert.equal((await card(6)).city, "湖州");
   await p.evaluate(() => (window.permitted = true));
   let id = await installCard("cloud");
-  await p.waitForFunction(() =>
-    document.querySelector(".clock").innerText.includes("当前位置"),
+  await p.waitForFunction(
+    (id) =>
+      document
+        .querySelector('[data-act="detail:' + id + '"]')
+        .innerText.includes("当前位置"),
+    id,
   );
   assert.equal((await card(id)).auto, true);
   assert(!JSON.stringify(await state()).includes("31.47"));

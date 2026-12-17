@@ -4,7 +4,7 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。你可以从 30 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载 3.0 预览版 4 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.4/Fangyu-3.0-preview.4.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.4)
+**[下载 3.0 预览版 5 APK](https://github.com/lan0980/Fangyu/releases/download/v3.0-preview.5/Fangyu-3.0-preview.5.apk)**　·　[预览版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.0-preview.5)
 
 **[下载方屿 2.0 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v2.0/Fangyu-2.0.apk)**　·　[版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
@@ -21,19 +21,30 @@
 <img src="docs/manage.png" width="23%" alt="检查更新、说明、公告与模块管理">
 </p>
 
-以下说明与截图对应 3.0 预览版 4。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
+以下说明与截图对应 3.0 预览版 5。截图来自 APK 同一套界面资源，在浏览器中按手机尺寸渲染。方屿的桌面位于应用内，保留手机原有的系统桌面。
 
 ## 安装与升级
 
 - 支持 Android 8.0 及以上，需要支持现代 JavaScript 的系统 WebView。希望稳定使用请从 [GitHub 正式发布页](https://github.com/lan0980/Fangyu/releases/latest) 下载 APK。
-- **已装 3.0 预览版 2 或 3** 可从「管理 → 检查更新 → 预览版」找到本次更新。这次仍需手动下载 APK 覆盖安装。从预览版 4 开始，可以在方屿内下载后续版本。
+- **已装预览版 4** 可点「管理 → 检查更新 → 预览版 → 下载更新」，校验完成后点安装，按系统提示确认。预览版 2 和 3 请下载上方 APK 覆盖安装。
 - 已装本仓库的旧版时，请直接覆盖安装。**保留原应用和应用数据**，首次打开会迁移原桌面。新安装默认展示六张卡片，升级时保持原有布局。预览版通常不能直接覆盖降级，不建议在有重要记录的主力机上尝试回退。
-- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 4 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
+- **2.0 和 3.0 预览版 1 只能查询正式版。** 想试用预览版，请先手动下载上方 3.0 预览版 5 的 APK 覆盖安装一次。希望继续使用正式版的用户可以保留 2.0。
 - 本次发布使用关闭调试的 Release 构建。为支持覆盖升级，沿用了首版在本机生成的 Android Debug 测试证书。自编译版本通常使用不同签名，无法直接覆盖官方包。
 
-3.0 预览版 4 SHA-256 为 `9b5b89ee0b009bdf8257e56e94c7c21f3a60e52aaec5603d5557749834b10fdb`。
+3.0 预览版 5 SHA-256 为 `3e25db7c5a303c25bd495238aa24812649e6c2631ad479c4d46dd5b203f166ae`。
 
 2.0 正式版 SHA-256 为 `26fa663d6b2a94312f8cb45bc281707ff73eda0a2e11b5cd8c2abaf52f7229fa`。
+
+## 自由摆放卡片
+
+<p>
+<img src="docs/desktop.png" width="36%" alt="编辑桌面，专注右边留空，今日清单放在下一行左侧">
+<img src="docs/spaced.png" width="36%" alt="清单拉成横卡，专注右边仍然留空">
+</p>
+
+1. 长按「今日清单」约半秒，拖到下一行左边的虚线格，松手后「专注计时」的右边会留空。靠近底栏会继续向下滚动。也可以用前移、后移箭头逐格调整。
+2. 拉动卡片下方的 ↔，或轻点一次，在方块（1 × 1）与横卡（2 × 1）之间切换。占用其他卡片的位置时，会优先交换位置，放不下的卡片移到后面的空位。
+3. 松手保存，点「完成」退出编辑。窄屏两列与宽屏四列分别记录位置，共用卡片宽度。已有自定义布局时，新加的卡片排在末尾。
 
 ## 外观与工具箱
 
@@ -160,9 +171,9 @@ npx playwright install chromium
 node tests/smoke.cjs
 ```
 
-浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、模拟下载与安装状态、长按触摸排序、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动、系统主题切换、工具计算与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
+浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、模拟下载与安装状态、长按触摸摆放、跨行留空、拉宽与缩小、取消拖动、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动、系统主题切换、工具计算与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。
 
-[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`drag.js` 处理拖动，`theme.js` 同步外观，`tools.js` 提供离线工具，`updates.js` 负责筛选发布、比较版本并显示进度，`UpdateFile.java` 和 `UpdateManager.java` 负责下载、校验和请求系统安装，`app.js` 处理页面切换和操作。
+[Android 层](app/src/main/java/io/github/lan0980/fangyu) 负责系统接口、文件读写与 HTTPS。界面资源位于 [assets](app/src/main/assets)，其中 `core.js` 管理定义和状态，`modules.js`、`extras.js`、`services.js` 和 `weather.js` 实现卡片，`studio.js` 负责创作，`interface.js` 负责导航与设置，`layout.js` 计算网格位置，`drag.js` 处理拖动和调整宽度，`theme.js` 同步外观，`tools.js` 提供离线工具，`updates.js` 负责筛选发布、比较版本并显示进度，`UpdateFile.java` 和 `UpdateManager.java` 负责下载、校验和请求系统安装，`app.js` 处理页面切换和操作。
 
 ## 许可与协作
 
