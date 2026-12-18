@@ -46,12 +46,18 @@ const { chromium } = require("playwright"),
       paint();
     });
     assert.equal(await p.locator(".gearTile").count(),4);
-    await shot("beta8-gear");
+    await shot("beta9-gear");
+    for (const [dir, title] of [[1,"工作手机"],[1,"轻薄本"],[-1,"工作手机"],[-1,null]]) {
+      await p.evaluate(d=>flipEntry(cards[0],d),dir);
+      await p.waitForTimeout(350);
+      if (title) assert.ok((await p.innerText(".gearFocus b")).includes(title));
+      else assert.equal(await p.locator(".gearTile").count(),4);
+    }
     await p.click(".gearTile");
-    await p.click('.gearRow[data-index="0"]');
+    await p.click('#gearEdit');
     await p.fill("#gearTag","备用机");
     await p.click("#saveGear");
-    if (!(await p.locator("#gearArrange").isVisible())) await p.click(".gearTile");
+    if (!(await p.locator("#gearArrange").isVisible())) {await p.click(".gearTile");await p.click('.sheet [data-act^="detail:"]');}
     await p.click("#gearArrange");
     const options = p.locator(".gearChoice");
     await options.nth(1).click();
@@ -63,14 +69,14 @@ const { chromium } = require("playwright"),
     await p.mouse.move(70,790);
     await p.mouse.down();
     await p.mouse.move(195,790,{steps:6});
-    await shot("beta8-drag");
+    await shot("beta9-drag");
     assert.equal(await p.locator("nav.drag .optic").count(),1);
     await p.mouse.up();
     await p.locator("nav button").last().click();
-    await shot("beta8-settings");
+    await shot("beta9-settings");
     assert(await p.locator(".aboutApp").isVisible());
     await p.evaluate(() => document.documentElement.dataset.theme="dark");
-    await shot("beta8-dark");
+    await shot("beta9-dark");
     assert.deepEqual(errors,[]);
     console.log("Ledger ordering, tags, lens and settings OK");
   } finally { await browser.close(); }

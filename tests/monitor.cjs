@@ -119,7 +119,7 @@ module.exports = async ({ p, act, shot }) => {
   await act("service:" + id);
   let [c] = await read();
   assert(c.latest.local.ok && c.latest.cloud.ok);
-  assert.equal(c.autoProbe, false);
+  assert.equal(c.autoProbe, true);
   assert.equal(c.statusUrl, "https://status.example.org/index.json");
   assert(!JSON.stringify(c).includes("private body"));
   await act("detail:" + id);
@@ -163,8 +163,8 @@ module.exports = async ({ p, act, shot }) => {
   assert.equal(c.statusUrl, "https://status.example.org/api/v2/status.json");
   await p.evaluate(async () => {
     const c = activeMonitors()[0];
-    c.latest.at -= 301000;
-    monitorTick();
+    c.latest.at -= 61000;
+    await monitorTick();
   });
   assert.equal((await read())[0].history.length, 2);
   await act("detail:" + id);

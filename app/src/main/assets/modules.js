@@ -79,17 +79,17 @@ function endpoint(s) {
 }
 const percent = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
 const refreshing = new Set();
-async function refresh(c) {
+async function refresh(c, host = currentHost(c), silent = false) {
   if (refreshing.has(c.id)) return toast("正在刷新中");
-  const host = currentHost(c),
-    url = host.url;
+  const url = host.url;
+  host.attemptedAt = Date.now();
   const current = () =>
     cards.includes(c) &&
     visibleCard(c) &&
     host.url === url &&
     (host === c || c.hosts?.includes(host));
   refreshing.add(c.id);
-  toast("正在获取数据…");
+  if (!silent) toast("正在获取数据…");
   try {
     let data;
 
@@ -107,11 +107,11 @@ async function refresh(c) {
     host.data = data;
     host.at = Date.now();
     host.failed = false;
-    toast("已更新 · " + host.name);
+    if (!silent) toast("已更新 · " + host.name);
   } catch (e) {
     if (!current()) return;
     host.failed = true;
-    toast(e.message);
+    if (!silent) toast(e.message);
   } finally {
     refreshing.delete(c.id);
     persist();

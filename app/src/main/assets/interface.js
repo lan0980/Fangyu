@@ -1,6 +1,31 @@
 // A small static displacement texture, shared by all drags. The flat centre
 // keeps type readable. The raised rim bends the live label strip inwards.
+// Bend the backdrop at the entire capsule rim, without distorting button labels.
+function prepareGlassBase(nav) {
+  if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+  if (!document.getElementById("baseOptics")) {
+    const texture = document.createElement("canvas");
+    texture.width = 360;
+    texture.height = 72;
+    const ctx = texture.getContext("2d");
+    if (!ctx) return;
+    const img = ctx.createImageData(360,72);
+    for (let y=0;y<72;y++) for (let x=0;x<360;x++) {
+      const dx = x-Math.max(36,Math.min(324,x)), dy = y-36;
+      const radius = Math.hypot(dx,dy);
+      const amount = 118*Math.pow(Math.max(0,(radius-17)/19),2)/(radius||1);
+      img.data.set([128-dx*amount,128-dy*amount,128,255],4*(y*360+x));
+    }
+    ctx.putImageData(img,0,0);
+    document.body.insertAdjacentHTML("beforeend",
+      '<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="baseOptics" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      '<feImage href="'+texture.toDataURL()+'" preserveAspectRatio="none" width="100%" height="100%" result="rim"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="rim" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>');
+  }
+  nav.classList.add("glassBase");
+}
 function prepareLens(nav, keys) {
+  prepareGlassBase(nav);
   const lens = nav.querySelector(".lens");
   lens.setAttribute("aria-hidden","true");
   if (matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)").matches) return;
@@ -220,7 +245,7 @@ function guide() {
       [
         "health",
         "服务状态",
-        "在「工具箱 → 监控」安装「服务状态」。填写域名可检测本机是否能打开网站，填写健康接口可读取 ok、UP 或 JSON。无法直连时可只填 Better Stack 或 Statuspage 公开状态页，先确认它涵盖目标服务。整页正常不代表每个应用都正常。每张卡片保留最近 48 次结果，开启自动检测后仅在前台桌面约每 5 分钟检测一次。",
+        "在「工具箱 → 监控」安装「服务状态」。填写域名可检测本机是否能打开网站，填写健康接口可读取 ok、UP 或 JSON。无法直连时可只填 Better Stack 或 Statuspage 公开状态页，先确认它涵盖目标服务。整页正常不代表每个应用都正常。每张卡片保留最近 48 次结果，新卡片默认在应用前台每分钟自动检测，可在卡片设置关闭。",
       ],
     ]
       .map(

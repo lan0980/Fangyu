@@ -356,9 +356,10 @@ function openTool(k, card) {
     `<label>${label}<select class="field" name="${key}">${options.map((s) => `<option ${s === v[key] ? "selected" : ""}>${s}</option>`).join("")}</select></label>`;
   const drawInputs = () => {
     if (k === "downloadtime") {
+      controls.closest(".calculator").classList.add("downloadPanel");
       v.unit = v.unit === "MB" ? "MB" : "GB";
       if (!v.samples?.length) v.b = "";
-      controls.innerHTML = '<div class="sizeRow">' + field("a", "文件大小") +
+      controls.innerHTML = '<label for="fileSize">文件大小</label><div class="sizeRow"><input id="fileSize" class="field" name="a" inputmode="decimal" maxlength="22" value="'+esc(v.a || "")+'" autocomplete="off">' +
         '<div class="units" role="group" aria-label="文件单位">' +
         ["GB","MB"].map(u => '<button type="button" aria-pressed="'+(u === v.unit)+'">'+u+'</button>').join("") + '</div></div>';
       for (const button of controls.querySelectorAll(".units button")) {

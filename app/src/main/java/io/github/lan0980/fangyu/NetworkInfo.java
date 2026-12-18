@@ -95,7 +95,9 @@ final class NetworkInfo {
         final Set<HttpsURLConnection> connections = ConcurrentHashMap.newKeySet();
         final Network network;
         final Observer observer;
-        volatile boolean stopped, failed;
+        static final int STREAMS = 6;
+        final AtomicLong workers = new AtomicLong(STREAMS);
+        volatile boolean stopped;
 
         Transfer(Network network, Observer observer, int limitMB) {
             this.network = network;
@@ -104,7 +106,7 @@ final class NetworkInfo {
         }
 
         boolean active() {
-            return !stopped && !failed && observer.active();
+            return !stopped && observer.active();
         }
 
         void download() {
@@ -146,7 +148,9 @@ final class NetworkInfo {
                     }
                 }
             } catch (IOException | RuntimeException error) {
-                if (!stopped) failed = true;
+                // A failed stream retires. Keep its reservation to avoid exceeding the cap.
+            } finally {
+                workers.decrementAndGet();
             }
         }
     }
@@ -158,28 +162,35 @@ final class NetworkInfo {
         Network before = cm.getActiveNetwork();
         if (before == null || (!allowMetered && cm.isActiveNetworkMetered())) return -3;
         Transfer transfer = new Transfer(before, observer, limitMB);
-        ExecutorService pool = Executors.newFixedThreadPool(2);
-        long connecting = SystemClock.elapsedRealtime(), nextSample = 1000;
+        ExecutorService pool = Executors.newFixedThreadPool(Transfer.STREAMS);
+        long connecting = SystemClock.elapsedRealtime(), nextSample = 500;
         SpeedWindow window = new SpeedWindow();
         try {
-            pool.execute(transfer::download);
-            pool.execute(transfer::download);
+            // Stagger the connections to avoid a burst of simultaneous TLS handshakes.
+            for (int i = 0; i < Transfer.STREAMS; i++) {
+                final int delay = i * 80;
+                pool.execute(() -> {
+                    SystemClock.sleep(delay);
+                    transfer.download();
+                });
+            }
             while (observer.active()) {
                 if (!before.equals(cm.getActiveNetwork()) || (!allowMetered && cm.isActiveNetworkMetered())) return -3;
-                if (transfer.failed) return 0;
+                boolean finished = transfer.workers.get() == 0;
                 long start = transfer.start.get(), now = SystemClock.elapsedRealtime();
                 if (start == 0 && now - connecting >= 12000) return 0;
                 long ms = start == 0 ? 0 : now - start;
                 long bytes = transfer.received.get();
                 boolean complete = ms >= seconds * 1000L;
                 boolean capped = bytes >= limitMB * 1_000_000L;
+                if (finished && !capped) return 0;
                 if (ms >= nextSample || complete || capped) {
                     window.add(ms, bytes);
                     observer.progress(window.current, ms, window.stable, bytes);
                     if (complete) return window.stable;
                     if (capped) return -2;
                     // Anchor samples to the first byte so polling delays do not accumulate.
-                    nextSample = (ms / 1000 + 1) * 1000;
+                    nextSample = (ms / 500 + 1) * 500;
                 }
                 Thread.sleep(80);
             }

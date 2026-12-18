@@ -208,3 +208,31 @@
 .terms h3 {color:var(--ink);font-size:16px;font-weight:550;margin:18px 0 4px}
 .terms p {margin:6px 0 20px}
 @media(prefers-reduced-transparency:reduce) {#app nav {background:var(--solid)}}
+
+.gearTile {color:inherit;text-align:left;border:0}
+.gearTile:active {opacity:.76}
+.gearList>.gearStats {padding:12px;display:flex;justify-content:space-between}
+.downloadPanel .sizeRow {align-items:center;gap:10px;margin:6px 0 3px}
+.downloadPanel .sizeRow .field,.downloadPanel .sizeRow .units {margin:0;height:46px}
+.downloadPanel .readout {
+  min-height:0;padding:11px 14px;margin-bottom:10px;font-size:14px;
+  background:rgb(69 136 242 / .10);color:var(--blue);border-radius:14px
+}
+.downloadPanel .readout strong {font-size:23px}
+.downloadPanel .speedPanel {gap:8px;padding:10px 0}
+.speedPanel #trace:empty,.speedPanel #trace:empty+.between,
+.speedPanel .between:has(#liveEstimate:empty+#speedSource:empty) {display:none}
+.speedPanel .speedMeter {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.speedPanel .speedMeter strong {font-size:23px;font-weight:550;color:var(--blue)}
+.speedPanel #trace {background:rgb(69 136 242 / .07)}
+.speedPanel #testSpeed {min-height:46px}
+@media not all and (prefers-reduced-transparency:reduce) {
+  :root {--dock-fill:#f6faff99}
+  :root[data-theme="dark"] {--dock-fill:#20242abc}
+  #app nav.glassBase {
+    background:linear-gradient(155deg,var(--glass-flare),transparent 26% 78%,var(--glass-flare)),var(--dock-fill);
+    backdrop-filter:blur(10px) saturate(150%);
+    backdrop-filter:blur(6px) saturate(160%) url(#baseOptics);
+    box-shadow:inset 0 1px 2px var(--glass-rim),inset 0 -1px 3px var(--glass-shade),0 6px 20px var(--glass-shade)
+  }
+}

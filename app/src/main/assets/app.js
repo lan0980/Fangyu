@@ -324,6 +324,7 @@ document.addEventListener("click", (e) => {
         paint();
         return toast("仅移除这张卡片，模块仍保留");
 
+      case "gearInfo": return gearInfo(c,+y);
       case "detail":
         if (c.k === "gear") return gearBook(c);
         if (c.k === "goal") return goalSheet(c);

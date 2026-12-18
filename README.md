@@ -4,20 +4,29 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 8](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.8)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 9](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.9)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 8 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.8/Fangyu-3.2-preview.8.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
+**[下载方屿 3.2 Beta 9 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.9/Fangyu-3.2-preview.9.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 8 测试版
+### 3.2 Beta 9 测试版
+
+- 数码账本宽卡片先显示最多四台设备的总览。点小格看详情，上下滑动可依次看每台设备的大卡。想直接从大卡开始，在「桌面展示与排序」只选一台。
+- 下载测速改用 Android 原生六路错峰下载，每约半秒更新曲线。标准 60 秒、快速 30 秒，稳定均速排除开头约 3 秒。文件大小和单位对齐，测速前收起空白图表。
+- 应用在前台时，服务状态和服务器指标约每分钟自动访问一次已配置的地址。可逐卡或逐台关闭。旧卡片明确关闭的设置会保留。
+- 整个底栏加入背景折射，拖动时保留放大镜。实际显示取决于 WebView 支持情况。
+
+[测速面板](docs/beta9-speed.png)
+
+#### Beta 8 改进
 
 - 数码账本宽卡片一次可看 1 至 4 台设备的名称、使用天数和日均花费。在「桌面展示与排序」按顺序点选，滑动卡片还能查看其他设备。方卡仍显示单台。
 - 新增可选设备标签，可选手机、平板、笔记本、组装电脑等，也能自填或留空。
 - 底栏拖动时，放大镜随手指移动，边缘折射图标和文字。松手后恢复淡色选中背景，减轻文字字重。实际效果取决于 Android WebView。
 - 设置页重新分组，集中显示版本、许可和更新入口。点「GitHub 项目」可前往仓库自行点星。
 
-[账本](docs/beta8-gear.png) · [底栏拖动](docs/beta8-drag.png) · [设置](docs/beta8-settings.png) · [深色外观](docs/beta8-dark.png)
+[账本](docs/beta9-gear.png) · [底栏拖动](docs/beta9-drag.png) · [设置](docs/beta9-settings.png) · [深色外观](docs/beta9-dark.png)
 
 #### Beta 7 改进
 
@@ -40,7 +49,7 @@
 <img src="docs/beta6-settings.png" width="23%" alt="设置">
 </p>
 
-截图中的网络和测速结果为模拟数据。测试包 SHA-256 为 `561c4ecfe15cab49ad8ca36506931bfc52191fe24e3290e937693c39aba7646e`。
+截图中的网络和测速结果为模拟数据。3.2 Beta 9 测试包 SHA-256 为 `14380c2b0442fd1b2a68540831b8a88c2ddd464e451f68a056ba24ec0ff8373a`。
 
 在「设置 → 检查更新」（旧版为「管理」）可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。下载测试版前会提示数据丢失风险并要求再次确认。
 

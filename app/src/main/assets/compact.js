@@ -74,14 +74,16 @@ function flipEntry(c, dir) {
   if (!c || edit) return;
   const type = kind(c.k);
   if (type === "server") return flipHost(c, dir);
-  const count = type === "gear" ? c.devices?.length : (c.habits?.length || 0) + 1;
+  const count = type === "gear" ? gearPages(c) : (c.habits?.length || 0) + 1;
   if (!(count > 1)) return;
-  const key = type === "gear" ? "featured" : "habitIndex";
+  const key = type === "gear" ? "gearPage" : "habitIndex";
   c[key] = ((c[key] || 0) + dir + count) % count;
   persist();
   const face = page.querySelector('[data-card="' + c.id + '"] .deck');
   if (!face) return;
-  transitionEntry(face, type === "gear" ? gearCard(c).body : habitFace(c), dir);
+  const gear = type === "gear" && gearCard(c);
+  if (gear) face.classList.toggle("overview", gear.cls.includes("overview"));
+  transitionEntry(face, gear ? gear.body : habitFace(c), dir);
 }
 
 function enterEntry(el, dir) {
@@ -232,7 +234,7 @@ function cancelSpeed() {
 
 function speedLine(samples, duration) {
   if (!Array.isArray(samples) || !samples.length) return "";
-  const points = samples.slice(-65).filter(p => Array.isArray(p) && p.every(Number.isFinite));
+  const points = samples.slice(-128).filter(p => Array.isArray(p) && p.every(Number.isFinite));
   if (!points.length) return "";
   const top = Math.max(.001, ...points.map(p => p[1]));
   let path = "M0 48";
@@ -342,7 +344,7 @@ window.speedProgress = (id, speed, ms, stable = 0, bytes = 0) => {
   if (t?.id !== id || !Number.isFinite(speed) || speed < 0 || !(ms > 0)) return;
   const seconds = Math.min(ms/1000,t.seconds);
   t.samples.push([seconds,speedNumber(speed)]);
-  if (ms - (t.previous || 0) >= 900) t.peak = Math.max(t.peak,speed);
+  if (ms - (t.previous || 0) >= 400) t.peak = Math.max(t.peak,speed);
   t.previous = ms;
   t.trace.innerHTML = speedLine(t.samples,t.seconds);
   t.rate.textContent = speedNumber(speed) + " Mbps";

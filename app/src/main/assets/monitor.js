@@ -284,20 +284,16 @@ function monitorTick() {
     if (open) $("#monitorLive").innerHTML = monitorReport(open);
     if ($("#monitorList")) $("#monitorList").innerHTML = monitorList();
   }
-  if (
-    document.hidden ||
-    tab !== "home" ||
-    edit ||
-    lifting() ||
-    $(".sheet") ||
-    monitorBatch ||
-    refreshing.size
-  )
-    return;
-  const due = activeMonitors().find(
-    (c) => c.autoProbe && Date.now() - (c.latest?.at || 0) >= 300000,
-  );
-  if (due) checkMonitor(due);
+  if (document.hidden || edit || lifting() || monitorBatch || refreshing.size) return;
+  const expired = at => !at || Date.now() < at || Date.now() - at >= 60000;
+  const due = activeMonitors().find(c => c.autoProbe !== false && expired(c.latest?.at));
+  if (due) return checkMonitor(due);
+  for (const c of cards) {
+    if (kind(c.k) !== "server" || !visibleCard(c)) continue;
+    const h = [c,...(c.hosts || [])].find(host =>
+      host.url && host.autoMetrics !== false && expired(host.attemptedAt || host.at));
+    if (h) return refresh(c,h,true);
+  }
 }
 function saveMonitor(c) {
   const provider = $("#provider").value,
@@ -448,7 +444,7 @@ function monitorSheet(c) {
   <label id="resourceRow">监测项名称（可选）<input class="field" maxlength="120" id="resource" value="${esc(c.resource || "")}" placeholder="默认显示整个状态页"></label>
   <p id="instanceHint" hidden>填写由方屿采集脚本生成的 HTTPS 快照网址。云账号仅在采集端使用，快照有效期 15 分钟。</p>
   <p id="betterHint">无状态页？可在 Better Stack 创建网址监测并加入公开状态页，再粘贴该页网址。请先确认服务名称等信息可以公开。</p></details>
-  <label class="probeAuto"><input type="checkbox" id="autoProbe" ${c.autoProbe ? "checked" : ""}>停留在方屿桌面时每 5 分钟检测</label>
+  <label class="probeAuto"><input type="checkbox" id="autoProbe" ${c.autoProbe !== false ? "checked" : ""}>应用在前台时每分钟自动检测</label>
   <small>仅访问填写的 HTTPS 地址，请勿输入密钥。更换目标或检测方式会重置记录。</small>
   ${B("service:" + c.id, "保存并检测", "btn blue full")}
   <div class="grid2 gap">${c.url || c.statusUrl ? B("about:health", "管理模块") : B("monitorAll", "全部服务")}${B("monitorNew", "添加服务")}</div>

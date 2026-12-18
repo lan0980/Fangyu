@@ -70,6 +70,33 @@ const { chromium } = require("playwright"),
     await p.locator('[data-act="detail:7"] h3').click();
     await act("add:server");
     await act("host:1");
+    const polls = await p.evaluate(async () => {
+      const card = cards.find(c => c.id == 10);
+      const original = readJson, seen = [];
+      const extra = { url: "https://secondary.example.com/metrics" };
+      card.url = "https://primary.example.com/metrics";
+      card.hosts = [extra];
+      readJson = async url => {
+        seen.push(String(url));
+        return { cpu: 50, memory: 45, upload: 2 };
+      };
+      try {
+        await monitorTick();
+        await monitorTick();
+        await monitorTick();
+        extra.attemptedAt -= 61000;
+        extra.autoMetrics = false;
+        await monitorTick();
+        const disabled = seen.length;
+        extra.autoMetrics = true;
+        await monitorTick();
+        return [disabled, ...seen];
+      } finally {
+        readJson = original;
+      }
+    });
+    assert.deepEqual(polls, [2, "https://primary.example.com/metrics",
+      "https://secondary.example.com/metrics", "https://secondary.example.com/metrics"]);
     assert.equal(await num(), 5);
     await act("edit");
 

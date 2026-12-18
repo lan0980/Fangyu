@@ -44,23 +44,44 @@ function gearVisible(c) {
   return Array.from({length: Math.min(list.length, count, 4)},
     (_, i) => ((c.featured || 0) + i) % list.length);
 }
-function gearTile(d) {
+function gearPages(c) {
+  return (c.devices?.length || 0) + Number(gearVisible(c).length > 1);
+}
+function gearInfo(c, i) {
+  const d = c.devices?.[i];
+  if (!d) return gearBook(c);
+  let stats;
+  try { stats = gearStats(d); } catch { return gearEditor(c,i); }
+  const {daily,days,cost} = stats;
+  sheet("设备详情", `<div class="gearSummary"><b>${esc(d.name)}${d.tag ? " · "+esc(d.tag) : ""}</b>
+    <strong>${cost < 0 ? "赚 " : ""}${gearMoney(Math.abs(daily))} / 天</strong>
+    <span>${days} 天 · ${gearNet(cost)}</span></div>
+    <p>${esc(d.bought)} 至 ${esc(d.ended || "今天")}</p>
+    <div class="gearList">${[["购入",d.price],["维修",d.repair],["转卖回款",d.resale]].map(([k,v])=>`<div class="gearStats"><span>${k}</span><b>${gearMoney(v || 0)}</b></div>`).join("")}</div>
+    <button class="btn full blue" id="gearEdit">编辑设备</button>` + B("detail:"+c.id,"全部设备与桌面展示","btn full"));
+  $("#gearEdit").onclick = () => gearEditor(c,i);
+}
+function gearTile(c,i) {
+  const d = c.devices[i];
   let value;
   try {
     const {days, daily, cost} = gearStats(d);
     const money = (cost < 0 ? "赚 " : "") + gearMoney(Math.abs(daily));
     value = `<div><strong class="${money.length > 8 ? "tight" : ""}">${money}<em>/天</em></strong><small>${days} 天</small></div>`;
   } catch { value = "<small>请检查设备日期</small>"; }
-  return `<div class="gearTile"><div><b>${esc(d.name)}</b><small>${esc(d.ended ? "已停用" : d.tag || "")}</small></div>${value}</div>`;
+  return `<button class="gearTile" data-act="gearInfo:${c.id}:${i}"><div><b>${esc(d.name)}</b><small>${esc(d.ended ? "已停用" : d.tag || "")}</small></div>${value}</button>`;
 }
 function gearCard(c) {
-  const shown = gearVisible(c);
+  const overview = gearVisible(c);
+  const pages = gearPages(c);
+  const pos = (c.gearPage || 0) % (pages || 1);
+  const shown = pos ? [((c.featured || 0) + pos - Number(overview.length > 1)) % c.devices.length] : overview;
   const d = c.devices?.[shown[0]];
-  const header = `<div class="gearHead">${I("gear", 20)}数码账本${c.devices?.length > 1 ? entryButton(c, c.featured, c.devices.length) : ""}<span>${shown.length > 1 ? "日均成本" : d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
+  const header = `<div class="gearHead">${I("gear", 20)}数码账本${c.devices?.length > 1 ? entryButton(c, pos, pages) : ""}<span>${shown.length > 1 ? "日均成本" : d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
   const cls = "compact gear" + (c.devices?.length > 1 ? " deck" : "");
   if (shown.length > 1) return {
     cls: cls + " overview",
-    body: header + '<div class="gearTiles">' + shown.map(i => gearTile(c.devices[i])).join("") + '</div>',
+    body: header + '<div class="gearTiles">' + shown.map(i => gearTile(c,i)).join("") + '</div>',
   };
   if (!d)
     return {
@@ -129,7 +150,7 @@ function gearBook(c) {
 }
 function gearArrange(c) {
   const chosen = gearVisible(c);
-  sheet("桌面展示", `<p>按想看的顺序点选 1 至 4 台设备，再点一次取消。宽卡同屏展示，方卡只显示首台。滑动卡片可轮换所有设备。</p>
+  sheet("桌面展示", `<p>选 1 台以大卡开场，选 2 至 4 台以总览开场。按点选顺序排列，再点一次取消。上下滑动可逐台看大卡，方卡仅显示大卡。</p>
     <div id="gearChoices">${c.devices.map(d => `<button class="gearChoice"><span></span>${esc(d.name)}${d.tag ? " · "+esc(d.tag) : ""}</button>`).join("")}</div>
     <div class="grid2"><button class="btn" id="gearBack">取消</button><button class="btn blue" id="gearApply">保存顺序</button></div>`);
   const rows = document.querySelectorAll(".gearChoice");
@@ -154,8 +175,8 @@ function gearArrange(c) {
   };
 }
 function saveGear(c, devices, featured, gearCount = c.gearCount) {
-  const old = { devices: c.devices, featured: c.featured, gearCount: c.gearCount };
-  Object.assign(c, { devices, featured, gearCount });
+  const old = { gearPage: c.gearPage, devices: c.devices, featured: c.featured, gearCount: c.gearCount };
+  Object.assign(c, { devices, featured, gearCount, gearPage:0 });
   persist();
   if (storageError) {
     Object.assign(c, old);
