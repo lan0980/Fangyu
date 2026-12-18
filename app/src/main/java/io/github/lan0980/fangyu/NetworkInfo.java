@@ -16,6 +16,11 @@ import android.telephony.TelephonyManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 import javax.net.ssl.HttpsURLConnection;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -78,50 +83,109 @@ final class NetworkInfo {
         }
     }
 
-    // A single fixed HTTPS object. Never follow a portal, bypass the VPN or use a user URL.
     interface Observer {
         boolean active();
-        void progress(double speed, long elapsedMs);
+        void progress(double speed, long elapsedMs, double stable, long bytes);
     }
 
-    static double sample(Context context, Observer observer) throws IOException {
+    // Reserve each payload before connecting so concurrent streams share the same byte cap.
+    private static final class Transfer {
+        final AtomicLong remaining, received = new AtomicLong();
+        final AtomicLong start = new AtomicLong();
+        final Set<HttpsURLConnection> connections = ConcurrentHashMap.newKeySet();
+        final Observer observer;
+        volatile boolean stopped, failed;
+
+        Transfer(Observer observer, int limitMB) {
+            this.observer = observer;
+            remaining = new AtomicLong(limitMB * 1_000_000L);
+        }
+
+        boolean active() {
+            return !stopped && !failed && observer.active();
+        }
+
+        void download() {
+            try {
+                while (active()) {
+                    long left = remaining.get();
+                    if (left <= 0) return;
+                    int size = (int) Math.min(32_000_000, left);
+                    if (!remaining.compareAndSet(left, left - size)) continue;
+                    HttpsURLConnection conn = (HttpsURLConnection) new URL(
+                        "https://speed.cloudflare.com/__down?bytes=" + size).openConnection();
+                    connections.add(conn);
+                    try {
+                        if (!active()) return;
+                        conn.setConnectTimeout(6000);
+                        conn.setReadTimeout(5000);
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setUseCaches(false);
+                        conn.setRequestProperty("Accept-Encoding", "identity");
+                        conn.setRequestProperty("Cache-Control", "no-cache");
+                        if (conn.getResponseCode() != 200 ||
+                            (conn.getContentLengthLong() != -1 && conn.getContentLengthLong() != size) ||
+                            !"application/octet-stream".equalsIgnoreCase(conn.getContentType()))
+                            throw new IOException("Unexpected speed endpoint response");
+                        try (InputStream stream = conn.getInputStream()) {
+                            byte[] buffer = new byte[65536];
+                            while (size > 0 && active()) {
+                                int n = stream.read(buffer, 0, Math.min(size, buffer.length));
+                                if (n <= 0) throw new IOException("Incomplete payload");
+                                start.compareAndSet(0, SystemClock.elapsedRealtime());
+                                received.addAndGet(n);
+                                size -= n;
+                            }
+                        }
+                    } finally {
+                        connections.remove(conn);
+                        conn.disconnect();
+                    }
+                }
+            } catch (IOException | RuntimeException error) {
+                if (!stopped) failed = true;
+            }
+        }
+    }
+
+    static double sample(Context context, int seconds, int limitMB, boolean allowMetered, Observer observer) {
+        if ((seconds != 30 && seconds != 60) ||
+            (limitMB != 500 && limitMB != 2000 && limitMB != 8000)) return 0;
         ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
         Network before = cm.getActiveNetwork();
-        if (before == null) return 0;
-        final int size = 8_000_000;
-        HttpsURLConnection conn = (HttpsURLConnection) new URL(
-            "https://speed.cloudflare.com/__down?bytes=" + size).openConnection();
+        if (before == null || (!allowMetered && cm.isActiveNetworkMetered())) return -3;
+        Transfer transfer = new Transfer(observer, limitMB);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        long connecting = SystemClock.elapsedRealtime(), nextSample = 1000;
+        SpeedWindow window = new SpeedWindow();
         try {
-            conn.setConnectTimeout(6000);
-            conn.setReadTimeout(4000);
-            conn.setInstanceFollowRedirects(false);
-            conn.setUseCaches(false);
-            conn.setRequestProperty("Accept-Encoding", "identity");
-            conn.setRequestProperty("Cache-Control", "no-cache");
-            if (conn.getResponseCode() != 200 || (conn.getContentLengthLong() != -1 && conn.getContentLengthLong() != size) ||
-                !"application/octet-stream".equalsIgnoreCase(conn.getContentType())) return 0;
-            try (InputStream stream = conn.getInputStream()) {
-                byte[] buffer = new byte[16384];
-                long start = SystemClock.elapsedRealtimeNanos(), previous = start;
-                int bytes = 0;
-                while (bytes < size && observer.active()) {
-                    int n = stream.read(buffer, 0, Math.min(size - bytes, buffer.length));
-                    if (n <= 0) return 0;
-                    bytes += n;
-                    long now = SystemClock.elapsedRealtimeNanos();
-                    if (now - previous >= 150_000_000L) {
-                        if (!before.equals(cm.getActiveNetwork())) return 0;
-                        observer.progress(bytes * 8000.0 / (now - start), (now - start) / 1_000_000L);
-                        previous = now;
-                    }
-                    if (now - start >= 4_000_000_000L) break;
+            pool.execute(transfer::download);
+            pool.execute(transfer::download);
+            while (transfer.active()) {
+                if (!before.equals(cm.getActiveNetwork()) || (!allowMetered && cm.isActiveNetworkMetered())) return -3;
+                long start = transfer.start.get(), now = SystemClock.elapsedRealtime();
+                if (start == 0 && now - connecting >= 12000) return 0;
+                long ms = start == 0 ? 0 : now - start;
+                long bytes = transfer.received.get();
+                boolean complete = ms >= seconds * 1000L;
+                boolean capped = bytes >= limitMB * 1_000_000L;
+                if (ms >= nextSample || complete || capped) {
+                    window.add(ms, bytes);
+                    observer.progress(window.current, ms, window.stable, bytes);
+                    if (complete) return window.stable;
+                    if (capped) return -2;
+                    // Anchor samples to the first byte so polling delays do not accumulate.
+                    nextSample = (ms / 1000 + 1) * 1000;
                 }
-                long elapsed = SystemClock.elapsedRealtimeNanos() - start;
-                if (!observer.active() || bytes < 16384 || elapsed <= 0 || !before.equals(cm.getActiveNetwork())) return 0;
-                return bytes * 8000.0 / elapsed;
+                Thread.sleep(80);
             }
+        } catch (InterruptedException cancelled) {
+            Thread.currentThread().interrupt();
         } finally {
-            conn.disconnect();
+            transfer.stopped = true;
+            pool.shutdownNow();
+            for (HttpsURLConnection conn : transfer.connections) conn.disconnect();
         }
+        return 0;
     }
 }

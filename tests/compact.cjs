@@ -19,6 +19,7 @@ const assert = require("node:assert/strict");
     const shot = async name => {
       if (!process.env.COMPACT_SHOTS) return;
       await p.waitForTimeout(400);
+      await p.waitForFunction(() => !document.getElementById("toast")?.textContent);
       await p.screenshot({path:process.env.COMPACT_SHOTS+"/"+name+".png"});
     };
     await p.evaluate(() => {
@@ -42,11 +43,19 @@ const assert = require("node:assert/strict");
     await p.evaluate(()=>gearEditor(instance("gear",0)));
     await p.locator("#gearBought").tap();
     await shot("calendar");
-    assert.ok(await p.locator('#calendar [aria-label="下个月"]').isDisabled());
-    await p.locator('#calendar [aria-label="上个月"]').tap();
-    const first = p.locator('#calendar [data-day]').first();
-    const date = await first.getAttribute("data-day");
-    await first.tap();
+    const year = p.locator('#calendar [aria-label="年"]');
+    const month = p.locator('#calendar [aria-label="月"]');
+    const day = p.locator('#calendar [aria-label="日"]');
+    const setWheel = async (wheel,n) => {
+      await wheel.evaluate((el,n)=>el.scrollTop=(n-Number(el.getAttribute("aria-valuemin")))*40,n);
+      await p.waitForFunction(([unit,n])=>document.querySelector('#calendar [aria-label="'+unit+'"]').getAttribute("aria-valuenow")==n,[await wheel.getAttribute("aria-label"),n]);
+    };
+    await setWheel(year,2024);
+    await setWheel(month,2);
+    await setWheel(day,29);
+    await year.press("ArrowDown");
+    assert.equal(await day.getAttribute("aria-valuenow"),"28");
+    const date = "2025-02-28";
     await p.locator('#calendar .blue').tap();
     assert.equal(await p.inputValue("#gearBought"),date);
     await p.locator("#gearBought").tap();
@@ -85,7 +94,8 @@ const assert = require("node:assert/strict");
       window.Fangyu = {
         readDevice(id){receiveDevice(id,JSON.stringify({network:{kind:"Wi-Fi",standard:"6",validated:true}}))},
         requestWifiName(){ window.asked = true; },
-        testSpeed(id){ window.requestId = id; }
+        testSpeed(id,seconds,limit,allow){ window.requestId = id; window.args = [seconds,limit,allow]; },
+        cancelSpeed(id){window.lastCancelled = id;}
       };
       openTool("downloadtime");
     });
@@ -100,7 +110,16 @@ const assert = require("node:assert/strict");
     assert.match(await p.innerText("#rate"),/40 Mbps/);
     assert.match(await p.innerText(".readout"),/20秒/);
     assert.ok(await p.isDisabled("#saveTool"));
-    await p.evaluate(()=>speedResult(window.requestId,80));
+    assert.deepEqual(await p.evaluate(()=>window.args),[60,8000,false]);
+    assert.equal(await p.locator("#speedModes button").count(),2);
+    await p.evaluate(()=>{
+      for(let i=2;i<=60;i++) speedProgress(window.requestId,i===15?120:80+Math.sin(i)*12,i*1000,80,i*10000000);
+      speedResult(window.requestId,80);
+    });
+    assert.match(await p.innerText("#peak"),/120 Mbps/);
+    assert.match(await p.innerText("#steady"),/80 Mbps/);
+    assert.match(await p.innerText("#elapsed"),/60 \/ 60/);
+    assert.equal(await p.locator("#trace circle").getAttribute("cx"),"300.00");
     assert.match(await p.innerText("#rate"),/80 Mbps/);
     assert.match(await p.innerText(".readout"),/10秒/);
     assert.ok(await p.locator("#rate").evaluate(el => {
@@ -112,10 +131,39 @@ const assert = require("node:assert/strict");
     await p.evaluate(()=>speedResult(window.requestId,0));
     assert.ok(await p.isDisabled("#saveTool"));
     assert.match(await p.innerText("#speedMessage"),/未完成/);
+    await p.tap("[data-sec=\"30\"]");
     await p.tap("#testSpeed");
-    await p.evaluate(()=>speedResult(window.requestId,80));
+    assert.deepEqual(await p.evaluate(()=>window.args),[30,8000,false]);
+    await p.tap("#testSpeed");
+    assert.ok(await p.evaluate(()=>window.lastCancelled===window.requestId));
+    for(const [code,reason] of [[-2,"流量上限"],[-3,"网络已切换"]]) {
+      await p.tap("#testSpeed");
+      await p.evaluate(code=>speedResult(window.requestId,code),code);
+      assert.ok((await p.innerText("#speedMessage")).includes(reason));
+      assert.ok(await p.isDisabled("#saveTool"));
+    }
+    await p.tap("#testSpeed");
+    await p.evaluate(()=>{
+      for(let i=1;i<=30;i++) speedProgress(window.requestId,i<5?i*17:80+Math.sin(i)*12,i*1000,80,i*10000000);
+      speedResult(window.requestId,80);
+    });
     await p.tap("#saveTool");
     assert.equal(await p.evaluate(()=>cards[0].params.unit),"MB");
+    const saved=await p.evaluate(()=>{cards[0].span=1;paint(true);return cards[0].id});
+    await shot("spark");
+    assert.equal(await p.locator(".downloadtime .speedLine").count(),1);
+    await p.tap(".downloadtime");
+    assert.match(await p.innerText("#elapsed"),/上次 · 30/);
+    await act("remove:"+saved);
+    await act("hide:"+saved);
+    assert.equal(await p.locator(".downloadtime").count(),0);
+    await p.reload();
+    await act("tab:store");
+    await act("management");
+    await act("restore:"+saved);
+    await act("tab:home");
+    assert.equal(await p.locator(".downloadtime .speedLine").count(),1);
+    await p.evaluate(()=>{window.Fangyu={testSpeed(id,...args){window.args=args;window.requestId=id}}});
     await p.evaluate(()=>{
       window.Fangyu.readDevice = id=>receiveDevice(id,JSON.stringify({network:{kind:"移动网络",name:"测试运营商",metered:true,validated:true}}));
       openTool("downloadtime");
@@ -123,6 +171,9 @@ const assert = require("node:assert/strict");
     assert.match(await p.innerText(".speedPanel"),/测试运营商/);
     assert.equal(await p.isVisible("#wifiControl"),false);
     await p.tap("#testSpeed");
+    assert.match(await p.innerText("#testSpeed"),/确认使用流量/);
+    await p.tap("#testSpeed");
+    assert.deepEqual(await p.evaluate(()=>window.args),[60,500,true]);
     await p.evaluate(()=>{
       closeSheet();
       openTool("downloadtime");

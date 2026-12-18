@@ -220,7 +220,7 @@ function monitorStatus(c) {
 }
 const activeMonitors = () =>
   cards.filter(
-    (c) => c.k === "health" && !off.has(c.k) && (c.url || c.statusUrl),
+    (c) => c.k === "health" && visibleCard(c) && (c.url || c.statusUrl),
   );
 async function checkMonitor(c, manual = false) {
   if (refreshing.has(c.id) || !activeMonitors().includes(c)) return;

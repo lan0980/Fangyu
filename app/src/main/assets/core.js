@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.5";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.6";
 let updatePrefs = {
   enabled: true,
   beta: appVersion.includes("-preview."),
@@ -414,4 +414,8 @@ function icon(k) {
 function countdown(c) {
   const n = c.target - today();
   return `${hills}<h3>${esc(c.name)}</h3><div><span class="n">${n === 0 ? "今天" : Math.abs(n)}</span> ${n === 0 ? "" : n > 0 ? "天后" : "天前"}</div><small>${new Date(c.target * 86400000).getUTCFullYear()} 年 ${md(c.target)}</small>`;
+}
+
+function visibleCard(c) {
+  return !c.hidden && !off.has(c.k);
 }

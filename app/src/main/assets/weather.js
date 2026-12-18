@@ -115,7 +115,7 @@ function weatherSetup() {
     finding
   )
     return;
-  const live = cards.filter((c) => weatherCard(c) && !off.has(c.k));
+  const live = cards.filter((c) => weatherCard(c) && visibleCard(c));
   const added = live.find((c) => c.auto === "ask");
   if (added && window.Fangyu.locate) {
     added.auto = false;
@@ -171,7 +171,7 @@ window.receiveLocation = (id, point, reason) => {
   if (!finding || id !== finding.id) return;
   clearTimeout(finding.timeout);
   const targets = finding.targets.filter(
-    (c) => cards.includes(c) && !off.has(c.k),
+    (c) => cards.includes(c) && visibleCard(c),
   );
   finding = null;
   if (!targets.length) return;
@@ -315,7 +315,7 @@ function chooseCity(c, choice) {
 async function fetchWeather(targets, [lat, lon], quiet = false) {
   targets.forEach((c) => attemptedWeather.set(c, Date.now()));
   targets.forEach((v) => refreshing.add(v.id));
-  const live = () => targets.filter((v) => cards.includes(v) && !off.has(v.k));
+  const live = () => targets.filter((v) => cards.includes(v) && visibleCard(v));
   if (!quiet) toast("正在刷新天气…");
   try {
     const r = await readJson(

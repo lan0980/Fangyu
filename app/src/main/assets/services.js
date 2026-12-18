@@ -51,7 +51,7 @@ function serviceCard(c) {
   switch (c.k) {
     case "plugins":
       value = installed.length - off.size + " 个已启用";
-      note = `已安装 ${installed.length}　·　停用 ${off.size}　·　桌面 ${cards.filter((v) => !off.has(v.k)).length} 张`;
+      note = `已安装 ${installed.length}　·　停用 ${off.size}　·　桌面 ${cards.filter((v) => visibleCard(v)).length} 张`;
       break;
     case "balance":
       if (d) {
@@ -159,7 +159,7 @@ function parseService(k, r) {
 }
 async function readService(c, secret) {
   refreshing.add(c.id);
-  const current = () => cards.includes(c) && !off.has(c.k);
+  const current = () => cards.includes(c) && visibleCard(c);
   toast("正在读取…");
   try {
     const r = await readJson(c.url, secret);

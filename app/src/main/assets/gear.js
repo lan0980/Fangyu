@@ -37,6 +37,7 @@ function gearStats(d, now = today()) {
 const gearYuan = (cents) => (cents / 100).toFixed(2);
 const gearMoney = (cents) =>
   (cents < 0 ? "−" : "") + "¥" + gearYuan(Math.abs(cents));
+const gearNet = cost => (cost < 0 ? "净收益 " : "净花费 ") + gearMoney(Math.abs(cost));
 function gearCard(c) {
   const d = c.devices?.[c.featured];
   const header = `<div class="gearHead">${I("gear", 20)}数码账本${c.devices?.length > 1 ? entryButton(c, c.featured, c.devices.length) : ""}<span>${d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
@@ -54,8 +55,8 @@ function gearCard(c) {
       cls,
       body:
         header +
-        `<div class="gearFocus"><b>${esc(d.name)}</b><strong class="${Math.abs(daily) >= 100000 ? "longPrice" : ""}">${gearMoney(daily)}<em> / 天</em></strong></div>
- <div class="gearFoot"><span>共 ${days} 天</span><span>净花费 ${gearMoney(cost)}</span></div>`,
+        `<div class="gearFocus"><b>${esc(d.name)}</b><strong class="${Math.abs(daily) >= 100000 ? "longPrice" : ""}">${cost < 0 ? "赚 " : ""}${gearMoney(Math.abs(daily))}<em> / 天</em></strong></div>
+ <div class="gearFoot"><span>共 ${days} 天</span><span>${gearNet(cost)}</span></div>`,
     };
   } catch {
     return { cls, body: header + "<b>请检查设备日期</b>" };
@@ -73,7 +74,7 @@ function gearBook(c) {
     let summary;
     try {
       const { days, daily, cost } = gearStats(d);
-      summary = `<span>${days} 天 · 净花费 ${gearMoney(cost)}</span><strong>${gearMoney(daily)}<em> / 天</em></strong>`;
+      summary = `<span>${days} 天 · ${gearNet(cost)}</span><strong>${cost < 0 ? "赚 " : ""}${gearMoney(Math.abs(daily))}<em> / 天</em></strong>`;
     } catch {
       summary = "<span>请检查设备日期</span>";
     }
@@ -83,8 +84,8 @@ function gearBook(c) {
   }
   sheet(
     "数码账本",
-    `<div class="gearSummary"><span>累计净花费 · ${devices.length} 台设备</span>
- <strong>${gearMoney(total)}</strong><span>使用中 ${active} 台　已停用 ${devices.length - active} 台</span></div>
+    `<div class="gearSummary"><span>累计${total < 0 ? "净收益" : "净花费"} · ${devices.length} 台设备</span>
+ <strong>${gearMoney(Math.abs(total))}</strong><span>使用中 ${active} 台　已停用 ${devices.length - active} 台</span></div>
  <button class="btn full blue" id="addGear">${I("plus", 18)} 添加设备</button>
  ${[false, true]
    .map((ended) => {
@@ -115,6 +116,7 @@ function saveGear(c, devices, featured) {
   }
   paint();
   if (devices.length) gearBook(c);
+  return true;
 }
 function gearEditor(c, index = c.devices?.length || 0) {
   const records = c.devices || [],
@@ -124,6 +126,8 @@ function gearEditor(c, index = c.devices?.length || 0) {
     `<label>${name}<input class="field" id="${id}" inputmode="decimal" placeholder="${placeholder}" value="${value == null ? "" : gearYuan(value)}"></label>`;
   const calendar = (id, name, value) =>
     `<label>${name}<input class="field" id="${id}" type="date" min="1900-01-01" max="${now}" value="${esc(value || now)}"></label>`;
+  const repairs = old?.repairs?.length ? old.repairs : [old?.repair || null];
+  const repairField = (v,i) => amount(i ? "gearRepair"+i : "gearRepair", "维修费 " + (i+1) + "（选填）", v);
   sheet(
     old ? "编辑设备" : "添加设备",
     `<div id="gearForm">
@@ -131,15 +135,17 @@ function gearEditor(c, index = c.devices?.length || 0) {
  <div class="gearPair">${amount("gearPrice", "实付价（元）", old?.price, "请输入金额")}${calendar("gearBought", "购买日期", old?.bought)}</div>
  <div class="switch channels" role="group" aria-label="设备状态"><button id="gearActive">使用中</button><button id="gearStopped">已停用</button></div>
  <div class="gearPair">
- ${amount("gearRepair", "维修费（选填）", old?.repair || null)}
  <div id="gearEndDate">${calendar("gearEnd", "停用日期", old?.ended)}</div>
  <div id="gearSale">${amount("gearResale", "转卖回款（选填）", old?.resale || null)}</div>
  </div>
+ <div class="gearPair" id="repairs">${repairs.map(repairField).join("")}</div>
+ <button class="link" id="addRepair">＋ 添加维修费</button>
  <div class="gearEstimate" role="status"></div>
  <small>实付价加维修费，减去转卖回款，再除以使用天数。购买日和停用日都计入天数。</small>
  ${records.length && c.featured !== index ? '<label class="gearPin"><input type="checkbox" id="gearPin">在桌面显示这台设备</label>' : ""}
  <div class="grid2"><button id="cancelGear" class="btn">取消</button><button id="saveGear" class="btn blue">保存设备</button></div>
- ${old ? '<button class="tiny" id="deleteGear">删除这台设备的记录</button><div id="gearConfirm" hidden><p>删除后无法恢复，确定删除这条记录吗？</p><div class="grid2"><button class="btn" id="keepGear">保留</button><button class="btn red" id="eraseGear">确认删除</button></div></div>' : ""}
+ ${old ? '<button class="tiny" id="deleteGear">删除这台设备的记录</button><div id="gearConfirm" hidden><p>确定删除这条记录吗？离开账本后将无法撤销。</p><div class="grid2"><button class="btn" id="keepGear">保留</button><button class="btn red" id="eraseGear">确认删除</button></div></div>' : ""}
+ <div id="gearDiscard" hidden><p>有尚未保存的修改，确定放弃吗？</p><div class="grid2"><button id="keepEditing" class="btn">继续编辑</button><button id="discardGear" class="btn red">放弃修改</button></div></div>
  </div>`,
   );
   let ended = !!old?.ended;
@@ -154,13 +160,14 @@ function gearEditor(c, index = c.devices?.length || 0) {
         name,
         price: gearCents($("#gearPrice").value),
         bought: $("#gearBought").value,
-        repair: gearCents($("#gearRepair").value.trim() || "0"),
+        repairs: [...document.querySelectorAll("#repairs input")].map(el => gearCents(el.value.trim() || "0")).filter(Boolean),
         ended: ended ? $("#gearEnd").value : "",
         resale: ended ? gearCents($("#gearResale").value.trim() || "0") : 0,
       };
+      d.repair = d.repairs.reduce((sum, cents) => sum + cents, 0);
       if (ended && !d.ended) throw Error("请填写停用日期");
       const { days, cost, daily } = gearStats(d);
-      status.innerHTML = `<div>${days} 天 · 净花费 ${gearMoney(cost)}</div><strong>${gearMoney(daily)}<em> / 天</em></strong>`;
+      status.innerHTML = `<div>${days} 天 · ${gearNet(cost)}</div><strong>${cost < 0 ? "赚 " : ""}${gearMoney(Math.abs(daily))}<em> / 天</em></strong>`;
       return d;
     } catch (error) {
       status.textContent = error.message;
@@ -180,9 +187,29 @@ function gearEditor(c, index = c.devices?.length || 0) {
   }
   $("#gearActive").onclick = () => setEnded(false);
   $("#gearStopped").onclick = () => setEnded(true);
-  $("#gearForm").oninput = () => preview();
-  $("#cancelGear").onclick = () =>
-    records.length ? gearBook(c) : closeSheet();
+  const form = $("#gearForm");
+  const snapshotForm = () => JSON.stringify([ended, ...[...form.querySelectorAll("input")].map(el => el.type === "checkbox" ? el.checked : el.value)]);
+  const initial = snapshotForm();
+  form.oninput = () => {
+    $("#gearEnd").min = $("#gearBought").value || "1900-01-01";
+    preview();
+  };
+  form.oninput();
+  $("#addRepair").onclick = () => {
+    const fields = $("#repairs");
+    fields.insertAdjacentHTML("beforeend",repairField(null,fields.childElementCount));
+    fields.lastElementChild.querySelector("input").focus();
+  };
+  const leave = () => records.length ? gearBook(c) : closeSheet();
+  $("#discardGear").onclick = leave;
+  $("#keepEditing").onclick = () => $("#gearDiscard").hidden = true;
+  $("#cancelGear").onclick = form.requestClose = () => {
+    if (snapshotForm() === initial) return leave();
+    const box = $("#gearDiscard");
+    box.hidden = false;
+    box.scrollIntoView({block:"nearest"});
+    $("#keepEditing").focus();
+  };
   $("#saveGear").onclick = () => {
     const d = preview(true);
     if (!d) return;
@@ -210,7 +237,12 @@ function gearEditor(c, index = c.devices?.length || 0) {
               next.findIndex((d) => !d.ended),
             )
           : c.featured - Number(c.featured > index);
-      saveGear(c, next, featured);
+      const previous = c.featured;
+      if (!saveGear(c, next, featured)) return;
+      const undo = '<button class="btn full" id="undoGear">已删除设备 · 撤销</button>';
+      if (next.length) $(".gearSummary").insertAdjacentHTML("afterend", undo);
+      else sheet("数码账本", undo + B("close","完成","btn full blue"));
+      $("#undoGear").onclick = () => saveGear(c, records, previous);
     };
   }
   setEnded(ended);

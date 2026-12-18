@@ -14,8 +14,8 @@ android {
         applicationId 'io.github.lan0980.fangyu'
         minSdk 26
         targetSdk 36
-        versionCode 15
-        versionName '3.2-preview.5'
+        versionCode 16
+        versionName '3.2-preview.6'
     }
     buildFeatures { buildConfig true }
     compileOptions {

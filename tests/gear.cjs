@@ -54,7 +54,9 @@ module.exports = async ({ p, act, shot }) => {
   await p.fill("#gearPrice", "4599");
   await p.fill("#gearBought", "2025-01-01");
   await p.fill("#gearEnd", "2025-12-31");
-  await p.fill("#gearRepair", "251");
+  await p.fill("#gearRepair", "201");
+  await p.click("#addRepair");
+  await p.fill("#gearRepair1", "50");
   await p.fill("#gearResale", "1200");
   assert.match(await estimate(), /365 天 · 净花费 ¥3650.00/);
   assert.match(await estimate(), /¥10.00/);
@@ -113,11 +115,16 @@ module.exports = async ({ p, act, shot }) => {
   await p.click(".gearRow");
   await p.fill("#gearName", "未提交");
   await p.click("#cancelGear");
+  await p.click("#keepEditing");
+  await p.click("#cancelGear");
+  await p.click("#discardGear");
   assert.equal((await read()).devices[0].name, "<img src=x>");
   await p.click(".gearRow");
   await p.click("#deleteGear");
   await p.click("#eraseGear");
   assert.match(await p.innerText(".gear"), /添加设备/);
+  await p.click("#undoGear");
+  assert.equal((await read()).devices.length, 1);
   await p.setViewportSize(viewport);
   await p.emulateMedia({ colorScheme: "light" });
   await p.evaluate(([k, v]) => localStorage.setItem(k, v), [key, before]);

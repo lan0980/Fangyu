@@ -122,6 +122,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onStop() {
         location.cancel();
+        testing.set(0);
         super.onStop();
     }
 
@@ -195,7 +196,7 @@ public final class MainActivity extends Activity {
             testing.compareAndSet(id, 0);
         }
 
-        @JavascriptInterface public void testSpeed(int id) {
+        @JavascriptInterface public void testSpeed(int id, int seconds, int limitMB, boolean allowMetered) {
             if (id <= 0 || !testing.compareAndSet(0, id)) {
                 runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.speedResult(" + id + ",-1)", null); });
                 return;
@@ -203,14 +204,14 @@ public final class MainActivity extends Activity {
             workers.execute(() -> {
                 double speed;
                 try {
-                    speed = NetworkInfo.sample(getApplicationContext(), new NetworkInfo.Observer() {
+                    speed = NetworkInfo.sample(getApplicationContext(), seconds, limitMB, allowMetered, new NetworkInfo.Observer() {
                         public boolean active() { return testing.get() == id; }
-                        public void progress(double mbps, long ms) {
-                            String js = "window.speedProgress(" + id + "," + mbps + "," + ms + ")";
-                            runOnUiThread(() -> { if (!isDestroyed() && active()) web.evaluateJavascript(js, null); });
+                        public void progress(double mbps, long ms, double stable, long bytes) {
+                            String js = "window.speedProgress(" + id + "," + mbps + "," + ms + "," + stable + "," + bytes + ")";
+                            runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js, null); });
                         }
                     });
-                } catch (IOException | RuntimeException error) {
+                } catch (RuntimeException error) {
                     speed = 0;
                 } finally {
                     testing.compareAndSet(id, 0);

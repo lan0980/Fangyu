@@ -13,7 +13,7 @@ function search() {
   let s = query.trim().toLowerCase();
   $("#clearQuery").hidden = !query;
   const daily = ["cloud","todo","timer","habit","water","downloadtime","convert","day"];
-  const rank = k => cards.filter(c => c.k === k && !off.has(k)).length * 10 + daily.slice().reverse().indexOf(k) + 1;
+  const rank = k => cards.filter(c => c.k === k && visibleCard(c)).length * 10 + daily.slice().reverse().indexOf(k) + 1;
   const keys = Object.keys(catalog).filter(k => !catalog[k][5]);
   $("#results").innerHTML =
     (!s && filter === "推荐" ? keys.sort((x,y)=>rank(y)-rank(x)).slice(0,8) : keys)
@@ -46,7 +46,7 @@ function paint(reset = false) {
     edit && tab === "home" && !page.querySelector("header.editing");
   const wasMoving = $("#app").classList.contains("arranging");
   $("#app").classList.toggle("arranging", edit && tab === "home");
-  let visible = cards.filter((c) => !off.has(c.k)),
+  let visible = cards.filter((c) => visibleCard(c)),
     title = {
       home: esc(deskStyle.title),
       store: managing ? "模块管理" : "工具箱",
@@ -87,7 +87,7 @@ function paint(reset = false) {
     );
   page.scrollTop = pos;
   fadePage();
-  observeRails();
+  observeFades();
   if (tab === "home" && addedId != null) {
     showTile(addedId);
     addedId = null;
@@ -178,11 +178,16 @@ function tick() {
     if (c) e.textContent = timer(c);
   });
 }
+function dismissSheet() {
+  const form = $("#gearForm");
+  if (form?.requestClose) return form.requestClose();
+  closeSheet();
+}
 document.addEventListener("click", (e) => {
   let b = e.target.closest("[data-act]");
   if (e.target.closest(".preview")) return;
   if (!b) {
-    if (e.target.classList.contains("sheet")) closeSheet();
+    if (e.target.classList.contains("sheet")) dismissSheet();
     return;
   }
   const [a, x, y] = b.dataset.act.split(":"),
@@ -193,7 +198,7 @@ document.addEventListener("click", (e) => {
     if (edit && !dialog && b.closest(".desk") && a !== "remove") return;
     switch (a) {
       case "close":
-        return closeSheet();
+        return dismissSheet();
       case "management": managing = !managing; return paint(true);
       case "tab":
         if (x === tab && !dialog && !managing) {
@@ -284,10 +289,25 @@ document.addEventListener("click", (e) => {
         add("server", +x ? "成都 · 家庭 NAS 02" : "上海 · 云主机 01");
         go("home");
         return toast("已添加独立的服务器卡片");
+      case "hide":
+      case "restore": {
+        if (!c) return;
+        if (a === "restore" && off.has(c.k)) return about(c.k);
+        const before = {...c};
+        c.hidden = a === "hide";
+        if (c.hidden && c.until) { c.sec = remain(c); c.until = 0; }
+        if (c.hidden && c.start) toggleWatch(c);
+        persist();
+        if (storageError) { Object.assign(c, before, {hidden:before.hidden}); return toast("保存失败，请检查存储空间"); }
+        paint();
+        return toast(c.hidden ? "已隐藏，可在工具箱的模块管理中恢复" : "已恢复到桌面");
+      }
       case "remove":
         return sheet(
-          "移除卡片？",
-          "<p>将清除「" +
+          "整理卡片",
+          "<p>隐藏会保留记录，可在工具箱的模块管理中恢复。</p>" +
+            B("hide:" + x, "隐藏并保留记录", "btn full blue") +
+            "<p>删除将清除「" +
             esc(c.name) +
             (c.k === "gear"
               ? "」中全部 " +
@@ -296,7 +316,7 @@ document.addEventListener("click", (e) => {
               : "」的内容和设置。<br>模块和其他卡片会保留。</p>") +
             '<div class="grid2 removeActions">' +
             B("close", "取消", "btn") +
-            B("removeYes:" + x, "确认移除", "btn red") +
+            B("removeYes:" + x, "永久删除", "btn red") +
             "</div>",
         );
       case "removeYes":
@@ -570,7 +590,7 @@ window.goBack = () => {
     endCard(false);
     return true;
   }
-  if ($(".sheet")) closeSheet();
+  if ($(".sheet")) dismissSheet();
   else if(managing) go("store");
   else if (edit || tab !== "home") go("home");
   else return false;

@@ -104,13 +104,13 @@ function saveLayout(entries, cols) {
     occupy(used, e, e.cell);
   }
   for (const c of cards) {
-    if (off.has(c.k) && c.grid && !fits(used, c.grid[cols], cardSpan(c), cols))
+    if (!visibleCard(c) && c.grid && !fits(used, c.grid[cols], cardSpan(c), cols))
       delete c.grid[cols];
   }
   // Preserve reading order for keyboard users and exports to older app versions.
   const sorted = entries.slice().sort((a, b) => a.cell - b.cell);
   let i = 0;
-  cards = cards.map((c) => (off.has(c.k) ? c : sorted[i++].c));
+  cards = cards.map((c) => (!visibleCard(c) ? c : sorted[i++].c));
 }
 function gridStyle(cell, span, cols) {
   return `grid-column:${(cell % cols) + 1} / span ${span};grid-row:${Math.floor(cell / cols) + 1}`;
@@ -163,7 +163,7 @@ page.addEventListener("keydown", (e) => {
   const id = +e.target.closest(".tile").dataset.card,
     cols = columns();
   const entries = layout(
-    cards.filter((v) => !off.has(v.k)),
+    cards.filter((v) => visibleCard(v)),
     cols,
   );
   const active = entries.find((v) => v.c.id === id);
@@ -177,5 +177,5 @@ tablet.addEventListener("change", () => {
   if (tab !== "home" || !$(".desk")) return;
   if (hold) endCard(false);
   if (!$(".sheet")) paint();
-  else $(".desk").outerHTML = desktop(cards.filter((c) => !off.has(c.k)));
+  else $(".desk").outerHTML = desktop(cards.filter((c) => visibleCard(c)));
 });

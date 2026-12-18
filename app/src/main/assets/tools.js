@@ -179,7 +179,7 @@ for (const [key, [label, summary, color]] of Object.entries(toolCatalog)) {
     key === "textcount"
       ? "本机统计，关闭后不保存原文或结果"
       : key === "downloadtime"
-        ? "点击测速从 Cloudflare 接收最多 8 MB 测试数据。保存时记录文件大小和测速结果"
+        ? "点击测速从 Cloudflare 接收最多 8 GB 测试数据。保存时记录文件大小和测速结果"
         : "本机计算，保存卡片时记录输入参数",
   ];
 }
@@ -329,7 +329,7 @@ function toolCard(c) {
     : ["轻点使用", toolCatalog[c.k][1]];
   return {
     cls: "compact utility " + c.k,
-    body: `<h3 class="row">${I(c.k, 18)}${esc(c.name)}</h3><strong>${esc(value)}</strong><small>${esc(detail)}</small>`,
+    body: `<h3 class="row">${I(c.k, 18)}${esc(c.name)}</h3><strong>${esc(value)}</strong>${c.k === "downloadtime" && c.params?.samples?.length ? speedLine(c.params.samples,c.params.seconds) : ""}<small>${esc(detail)}</small>`,
   };
 }
 function openTool(k, card) {
@@ -357,7 +357,7 @@ function openTool(k, card) {
   const drawInputs = () => {
     if (k === "downloadtime") {
       v.unit = v.unit === "MB" ? "MB" : "GB";
-      v.b = "";
+      if (!v.samples?.length) v.b = "";
       controls.innerHTML = '<div class="sizeRow">' + field("a", "文件大小") +
         '<div class="units" role="group" aria-label="文件单位">' +
         ["GB","MB"].map(u => '<button type="button" aria-pressed="'+(u === v.unit)+'">'+u+'</button>').join("") + '</div></div>';
@@ -435,12 +435,15 @@ function openTool(k, card) {
     }
   };
   function refresh() {
+    const estimate = $("#liveEstimate");
+    if (estimate) estimate.textContent = "";
     try {
       if (k === "downloadtime") {
         if (!v.a) throw Error("输入文件大小即可估算下载耗时");
         if (!v.b) throw Error(pendingSpeed ? "正在测量当前网络…" : "点「开始测速」获取预计用时");
       }
       const [value, detail] = calculate(k, v);
+      if (estimate) estimate.textContent = "预计 " + value;
       out.innerHTML = `<strong>${esc(value)}</strong><span>${esc(detail)}</span>`;
       if (save) save.disabled = k === "downloadtime" && !!pendingSpeed;
     } catch (err) {

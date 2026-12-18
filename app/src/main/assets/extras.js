@@ -35,7 +35,7 @@ function pollDevice(force = false) {
   const showingNetwork = !!document.querySelector(".sheet [data-reading=network]");
   if (document.hidden || (tab !== "home" && !showingNetwork) || !window.Fangyu?.readDevice) return;
   const requested = new Set(tab === "home"
-    ? cards.filter(c => !off.has(c.k) && deviceKeys.includes(c.k)).map(c => c.k)
+    ? cards.filter(c => visibleCard(c) && deviceKeys.includes(c.k)).map(c => c.k)
     : []);
   if (showingNetwork) requested.add("network");
   const keys = [...requested].join(",");

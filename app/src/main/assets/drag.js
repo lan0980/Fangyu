@@ -43,7 +43,7 @@ function liftCard() {
   h.startY = h.y;
   h.cols = columns();
   h.entries = layout(
-    cards.filter((c) => !off.has(c.k)),
+    cards.filter((c) => visibleCard(c)),
     h.cols,
   );
   h.origin = h.entries.find((v) => v.c.id === +h.item.dataset.card);
@@ -51,7 +51,7 @@ function liftCard() {
   h.tiles = [...h.grid.querySelectorAll(".tile")];
   h.active = true;
   h.grid.classList.add("jiggle");
-  observeRails();
+  observeFades();
   if (h.resize) {
     h.item.classList.add("sizing");
     h.item.classList.toggle("anchorRight", !!h.left);
@@ -218,7 +218,7 @@ function endCard(commit) {
   if (commit && h.cols === columns()) {
     if (
       (h.target !== h.origin.cell || h.span !== h.origin.span) &&
-      h.entries.length === cards.filter((c) => !off.has(c.k)).length
+      h.entries.length === cards.filter((c) => visibleCard(c)).length
     )
       saveLayout(h.next, h.cols);
     edit = true;
@@ -242,30 +242,26 @@ function endCard(commit) {
     { duration: 205, easing: "cubic-bezier(.2,.8,.25,1)" },
   );
 }
-// The rails never intercept touch. Scrolling remains native on either margin.
-const rails = $(".rails");
-function updateRails() {
+// Native scrolling in the empty margins, with fades only at the top and bottom.
+function updateFades() {
   const range = page.scrollHeight - page.clientHeight;
   const fade = $(".scrollFade");
   fade.classList.toggle("above", page.scrollTop > 1);
   fade.classList.toggle("below", page.scrollTop < range - 1);
-  rails.hidden = range < 1;
-  if (rails.hidden) return;
-  const travel = Math.max(0, page.clientHeight - 64);
-  rails.style.transform = `translateY(${(travel * page.scrollTop) / range}px)`;
+
 }
-const railObserver = new ResizeObserver(updateRails);
-function observeRails() {
-  railObserver.disconnect();
+const fadeObserver = new ResizeObserver(updateFades);
+function observeFades() {
+  fadeObserver.disconnect();
   if (!$("#app").classList.contains("arranging")) return;
-  railObserver.observe(page);
-  railObserver.observe($(".desk"));
-  updateRails();
+  fadeObserver.observe(page);
+  fadeObserver.observe($(".desk"));
+  updateFades();
 }
 page.addEventListener(
   "scroll",
   () => {
-    if ($("#app").classList.contains("arranging")) updateRails();
+    if ($("#app").classList.contains("arranging")) updateFades();
   },
   { passive: true },
 );

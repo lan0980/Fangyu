@@ -4,30 +4,30 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 5](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.5)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 6](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.6)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 5 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.5/Fangyu-3.2-preview.5.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
+**[下载方屿 3.2 Beta 6 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.6/Fangyu-3.2-preview.6.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 5 测试版
+### 3.2 Beta 6 测试版
 
-- 习惯打卡、数码账本和服务器翻页时会滑入并高亮，支持减少动态效果。桌面滚动时顶部渐隐。
-- 下载耗时只需输入文件大小，点「开始测速」实时显示均速和预计耗时。MB 和 GB 在页面内切换。每次从 Cloudflare 最多下载约 8 MB，实际用时受下载源影响。
-- 工具箱默认推荐常用模块，优先显示桌面已有模块。搜索覆盖所有分类。模块管理移入工具箱，第四栏改为设置，集中显示版本、更新、使用说明、隐私和免责声明。
-- 文件导入支持最大 256 KiB 的 JSON，ZIP 最大 260 KiB，只接受根目录中的一个 module.json。暂不加载动画或其他外部资源。
-- 网络状态按系统提供的信息显示 Wi-Fi 代际、移动运营商和 VPN 状态。点「显示 Wi-Fi 名称」才申请前台精确位置权限。拒绝后仍可测速。
+- 下载耗时默认标准 60 秒，可选快速 30 秒。输入文件大小后点「开始测速」，实时查看曲线、峰值和预计用时。稳定均速排除开头约 3 秒，保存后桌面小卡片也会显示曲线。
+- 测速按当前网络从 Cloudflare 下载测试数据。上限可选 500 MB、2 GB、8 GB，达到上限、切换网络或退出测速会提前停止。计费网络默认 500 MB，开始前再次确认。实际流量还包含协议开销。
+- 整理桌面时保留两侧滑动空间，隐藏滑轨图形。导航栏、卡片和弹窗统一玻璃高光与边缘，拖动导航时高光跟随手指移动。
+- 数码账本可滚动选择年月日、分笔记录维修费和查看转卖收益。退出未保存的编辑会提示，删除设备可撤销。
+- 桌面卡片可选择「隐藏并保留记录」，在「工具箱 → 管理」恢复。永久删除会清除该卡片记录。
 
 <p>
-<img src="docs/beta5-manage.png" width="23%" alt="模块管理">
-<img src="docs/beta5-habits.png" width="23%" alt="多项习惯">
-<img src="docs/beta5-settings.png" width="23%" alt="设置">
-<img src="docs/beta5-speed.png" width="23%" alt="下载耗时，使用模拟网络数据">
+<img src="docs/beta6-spark.png" width="23%" alt="下载耗时与桌面曲线">
+<img src="docs/beta6-speed.png" width="23%" alt="60 秒标准测速，模拟数据">
+<img src="docs/beta6-calendar.png" width="23%" alt="深色日期滚轮">
+<img src="docs/beta6-settings.png" width="23%" alt="设置">
 </p>
 
-截图中的网络和测速结果为模拟数据。
+截图中的网络和测速结果为模拟数据。测试包 SHA-256 为 `9e7e86656bcd4c87b210ed6cdd50714aefdd7a27ed565687ed2bd1cfbcb22cca`。
 
-在「管理 → 检查更新」可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。下载测试版前会提示数据丢失风险并要求再次确认。
+在「设置 → 检查更新」（旧版为「管理」）可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。下载测试版前会提示数据丢失风险并要求再次确认。
 
 测试版支持检测网站、纯文本健康接口、Better Stack、Atlassian Statuspage 和可选的云主机快照。[配置说明](docs/monitor.md) 包括无法直连时的选择。
 
@@ -172,7 +172,7 @@
 
 - **手动编辑**　选择基础功能，按字段提示填写，预览会同步变化。
 - **代码编辑**　修改 JSON 配置，可以在表单和代码间切换。只接受下表定义的字段，不执行脚本。
-- **文件导入**　通过系统文件选择器导入 UTF-8 JSON，或导入根目录只有 `module.json` 的 ZIP。Beta 5 整个文件上限 260 KiB，JSON 上限 256 KiB（3.1 分别为 64 和 16 KiB）。试试 [示例 ZIP](https://github.com/lan0980/Fangyu/raw/refs/heads/main/examples/timer.zip)。导入后可编辑，**确认保存**才会加入应用。
+- **文件导入**　通过系统文件选择器导入 UTF-8 JSON，或导入根目录只有 `module.json` 的 ZIP。从 Beta 5 起整个文件上限 260 KiB，JSON 上限 256 KiB（3.1 分别为 64 和 16 KiB）。试试 [示例 ZIP](https://github.com/lan0980/Fangyu/raw/refs/heads/main/examples/timer.zip)。导入后可编辑，**确认保存**才会加入应用。
 
 每个定义包含 `title`、`type` 和一个模板参数。名称为 1～16 个字符。
 
@@ -225,6 +225,8 @@ javac -encoding UTF-8 -d build/classes app/src/main/java/io/github/lan0980/fangy
 java -cp build/classes ModuleFileTest
 javac -encoding UTF-8 -d build/classes app/src/main/java/io/github/lan0980/fangyu/UpdateFile.java tests/UpdateFileTest.java
 java -cp build/classes io.github.lan0980.fangyu.UpdateFileTest
+javac -encoding UTF-8 -d build/classes app/src/main/java/io/github/lan0980/fangyu/SpeedWindow.java tests/SpeedWindowTest.java
+java -cp build/classes io.github.lan0980.fangyu.SpeedWindowTest
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/smoke.cjs

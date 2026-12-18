@@ -85,7 +85,7 @@ async function refresh(c) {
     url = host.url;
   const current = () =>
     cards.includes(c) &&
-    !off.has(c.k) &&
+    visibleCard(c) &&
     host.url === url &&
     (host === c || c.hosts?.includes(host));
   refreshing.add(c.id);
