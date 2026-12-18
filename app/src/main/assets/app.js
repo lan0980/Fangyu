@@ -555,7 +555,13 @@ document.addEventListener("click", (e) => {
       case "tryTool":
         return openTool(x);
       case "info": return go("settings");
-      case "disclaimer": return sheet("免责声明","<p>天气、网络测速、监控与费用估算仅供参考，实际结果以服务商或设备为准。测试版可能造成数据丢失，请备份重要记录。</p>", "book");
+      case "project":
+        if (window.Fangyu?.openProject) return window.Fangyu.openProject();
+        return window.open("https://github.com/lan0980/Fangyu","_blank","noopener,noreferrer");
+      case "disclaimer": return sheet("免责声明", `
+        <div class="terms"><h3>01　数据与估算</h3><p>天气、网络测速、服务监测和设备费用估算仅供参考。实际结果以设备记录、服务商数据和付款凭证为准。</p>
+        <h3>02　本地记录</h3><p>卸载应用、清除应用数据或安装测试版可能导致记录丢失。操作前请备份重要内容。</p>
+        <h3>03　外部服务</h3><p>请核对导入模块的来源和接口地址。请勿向陌生接口提交密钥或验证码。</p></div>`, "book");
       case "privacy":
         return settings();
       case "notice":
@@ -567,6 +573,7 @@ document.addEventListener("click", (e) => {
         updateChannel = x;
         persist();
         return checkVersion();
+      case "updateSettings":
       case "update":
         return checkVersion();
       case "installUpdate":

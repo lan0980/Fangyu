@@ -1,3 +1,33 @@
+// A small static displacement texture, shared by all drags. The flat centre
+// keeps type readable. The raised rim bends the live label strip inwards.
+function prepareLens(nav, keys) {
+  const lens = nav.querySelector(".lens");
+  lens.setAttribute("aria-hidden","true");
+  if (matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)").matches) return;
+  const texture = document.createElement("canvas");
+  texture.width = 192;
+  texture.height = 116;
+  const ctx = texture.getContext("2d");
+  if (!ctx) return;
+  const img = ctx.createImageData(192,116);
+  for (let y=0; y<116; y++) {
+    for (let x=0; x<192; x++) {
+      const dx = x - Math.max(58,Math.min(134,x)), dy = y-58;
+      const radius = Math.hypot(dx,dy);
+      const amount = 115 * Math.pow(Math.max(0,(radius-26)/32),2) / (radius || 1);
+      img.data.set([128-dx*amount,128-dy*amount,128,255],4*(y*192+x));
+    }
+  }
+  ctx.putImageData(img,0,0);
+  document.body.insertAdjacentHTML("beforeend", `<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+    <filter id="dockOptics" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage href="${texture.toDataURL()}" preserveAspectRatio="none" width="100%" height="100%" result="rim"/>
+      <feDisplacementMap in="SourceGraphic" in2="rim" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+    </filter></defs></svg>`);
+  lens.innerHTML = '<span class="optic"><span class="strip">' +
+    keys.map(k => "<span>"+I(k,23)+tabs[k]+"</span>").join("") + "</span></span>";
+  nav.classList.add("refractive");
+}
 function syncDock() {
   const nav = $("nav"),
     keys = Object.keys(tabs);
@@ -5,6 +35,7 @@ function syncDock() {
     nav.innerHTML =
       '<i class="lens"></i>' +
       keys.map((k) => B("tab:" + k, I(k, 23) + tabs[k], "")).join("");
+    prepareLens(nav, keys);
     let prev = 0,
       when = 0,
       settle;
@@ -56,7 +87,10 @@ function syncDock() {
         nav.style.setProperty("--glint", 50 + v * 38 + "%");
         nav
           .querySelectorAll("button")
-          .forEach((b, i) => b.classList.toggle("on", i === Math.round(pos)));
+          .forEach((b, i) => {
+            b.classList.toggle("on", i === Math.round(pos));
+            b.style.setProperty("--uncovered", Math.max(0, Math.min(1, (Math.abs(i-pos)-.52)*5)));
+          });
         clearTimeout(settle);
         settle = setTimeout(relax, 100);
       }
@@ -106,31 +140,24 @@ function toolBanner() {
     "hero device toolbox",
   );
 }
-function settingsLinks() {
-  return (
-    '<div class="quick">' +
-    [
-      ["appearance", "palette", "外观"],
-      ["update", "update", "检查更新"],
-      ["guide", "book", "使用说明"],
-      ["notice", "bell", "公告"],
-    ]
-      .map(([k, i, t]) => B(k, I(i, 21) + t, ""))
-      .join("") +
-    "</div>"
-  );
-}
 function settingsPage() {
-  return (
-    '<div class="panel manage"><span class="brandMark">' +
-      brand() +
-      "</span><h2>方屿</h2><p>当前版本 " +
-      formatVersion(appVersion) +
-      "</p><small>© 2026 lan0980 · MIT 许可证</small></div>" +
-      settingsLinks() + '<div class="list settingsRows">' +
-      B("privacy", I("storage",20) + "<b>存储与隐私</b>"+I("arrow",15),"moduleLine") +
-      B("disclaimer", I("book",20) + "<b>免责声明</b>"+I("arrow",15),"moduleLine") + "</div>"
-  );
+  const row = (key, icon, title, hint = "") =>
+    B(key, I(icon,20) + "<span>"+title+"</span><small>"+hint+"</small>"+I("arrow",15),"prefRow");
+  return `<section class="aboutApp">
+    <span class="brandMark">${brand()}</span><h2>方屿</h2>
+    <div class="aboutBadges"><span>${formatVersion(appVersion)}</span><span>MIT 许可证</span></div>
+    <p>把常用工具，放在自己设计的桌面上。</p>
+    ${B("update",I("update",18)+"检查更新","aboutUpdate")}
+    </section>
+    <h3 class="prefLabel">偏好设置</h3><div class="prefGroup">
+    ${row("appearance","palette","外观与桌面")}
+    ${row("updateSettings","update","更新设置",updatePrefs.enabled ? (updatePrefs.beta ? "正式版与测试版" : "正式版提醒") : "手动检查")}
+    ${row("privacy","storage","存储与隐私")}</div>
+    <h3 class="prefLabel">帮助与关于</h3><div class="prefGroup">
+    ${row("guide","book","使用说明")}${row("notice","bell","公告")}
+    ${row("disclaimer","book","免责声明")}
+    ${row("project","code","GitHub 项目","给方屿点星 ↗")}</div>
+    <p class="prefCredit">© 2026 lan0980</p>`;
 }
 function settings() {
   sheet("存储与隐私", "<h3>本机存储</h3><p>确认保存后，导入的配置与卡片记录会保存在应用内部。可以移走源文件，系统清除缓存不会删除这些数据。</p><p>隐藏卡片可保留记录，在「工具箱 → 管理」中恢复。选择永久删除才会清除该卡片的记录。要删除整个模块，请在「工具箱 → 管理」选择卸载。清除应用数据或卸载方屿会删除全部本机内容。</p><h3>联网与隐私</h3><p>本机设备信息不会上传。显示 Wi-Fi 名称可选授权前台精确位置。仅在点击测速时从 Cloudflare 接收最多 8 GB 测试数据。天气可选前台大致定位，约每半小时自动刷新。地名搜索、气象查询由 Open-Meteo 提供。服务、余额按需联网。自动更新检查默认开启，使用时约每半小时向 GitHub 查询，可在「检查更新」关闭。密钥仅单次使用，余额和接口地址保存在本机。</p>",

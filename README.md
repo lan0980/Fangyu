@@ -4,13 +4,22 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 7](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.7)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 8](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.8)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 7 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.7/Fangyu-3.2-preview.7.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
+**[下载方屿 3.2 Beta 8 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.8/Fangyu-3.2-preview.8.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 7 测试版
+### 3.2 Beta 8 测试版
+
+- 数码账本宽卡片一次可看 1 至 4 台设备的名称、使用天数和日均花费。在「桌面展示与排序」按顺序点选，滑动卡片还能查看其他设备。方卡仍显示单台。
+- 新增可选设备标签，可选手机、平板、笔记本、组装电脑等，也能自填或留空。
+- 底栏拖动时，放大镜随手指移动，边缘折射图标和文字。松手后恢复淡色选中背景，减轻文字字重。实际效果取决于 Android WebView。
+- 设置页重新分组，集中显示版本、许可和更新入口。点「GitHub 项目」可前往仓库自行点星。
+
+[账本](docs/beta8-gear.png) · [底栏拖动](docs/beta8-drag.png) · [设置](docs/beta8-settings.png) · [深色外观](docs/beta8-dark.png)
+
+#### Beta 7 改进
 
 - 下载测速固定使用开始时的网络。切网中断后刷新网络状态，自动上限在计费网络下回到 500 MB，重试前仍需确认。手动选择的上限会保留。
 - 停止或中断测速后清空本次曲线、峰值和均速，保留已保存的卡片。关闭后重新测速，旧结果不会覆盖新读数。

@@ -177,6 +177,16 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public void openProject() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lan0980/Fangyu")));
+                } catch (android.content.ActivityNotFoundException | SecurityException e) {
+                    Toast.makeText(MainActivity.this, "请用浏览器访问 github.com/lan0980/Fangyu", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
         @JavascriptInterface public boolean canLocate() { return location.granted(); }
         @JavascriptInterface public void locate(int id, boolean prompt) {
             runOnUiThread(() -> location.start(id, prompt));
