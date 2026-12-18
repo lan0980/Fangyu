@@ -112,6 +112,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        MonitorJob.resume(this);
         updates().resume(this);
     }
 
@@ -123,6 +124,7 @@ public final class MainActivity extends Activity {
     @Override protected void onStop() {
         location.cancel();
         testing.set(0);
+        MonitorJob.pause(this);
         super.onStop();
     }
 
@@ -307,6 +309,8 @@ public final class MainActivity extends Activity {
         }
 
         // Read-only HTTPS. Generic requests reject embedded credentials and redirects.
+        @JavascriptInterface public void planMonitors(String plan) { MonitorJob.plan(plan); }
+        @JavascriptInterface public String takeReadings() { return MonitorJob.take(); }
         @JavascriptInterface public void probeService(int request, String endpoint, boolean cloud) {
             workers.execute(() -> {
                 ServiceProbe result = ServiceProbe.run(endpoint, cloud);

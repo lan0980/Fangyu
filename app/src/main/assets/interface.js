@@ -61,84 +61,92 @@ function syncDock() {
       '<i class="lens"></i>' +
       keys.map((k) => B("tab:" + k, I(k, 23) + tabs[k], "")).join("");
     prepareLens(nav, keys);
-    let prev = 0,
-      when = 0,
-      settle;
-    const relax = () => {
-      nav.style.setProperty("--stretch", 1);
-      nav.style.setProperty("--tilt", "0deg");
-      nav.style.setProperty("--glint", "50%");
-    };
-    let start = null,
-      drag = false,
-      blockClick = false;
-    const slot = (x) =>
-      Math.min(
-        3,
-        Math.max(
-          0,
-          (4 * (x - nav.getBoundingClientRect().left - 6)) /
-            (nav.clientWidth - 12) -
-            0.5,
-        ),
-      );
-    nav.addEventListener("pointerdown", (e) => {
-      if (!e.isPrimary) return;
-      blockClick = false;
-      start = prev = e.clientX;
-      nav.style.setProperty("--shine", (slot(e.clientX) + 0.5) * 25 + "%");
-      when = e.timeStamp;
-      nav.classList.add("pressed");
-    });
-    nav.addEventListener("pointermove", (e) => {
-      if (start === null || !e.isPrimary) return;
-      if (!drag && Math.abs(e.clientX - start) > 7) {
-        drag = true;
-        nav.setPointerCapture(e.pointerId);
-        nav.classList.add("drag");
-      }
-      if (drag) {
-        const pos = slot(e.clientX),
-          v = Math.max(
-            -1,
-            Math.min(1, (e.clientX - prev) / Math.max(8, e.timeStamp - when)),
-          );
-        prev = e.clientX;
-        when = e.timeStamp;
-        nav.style.setProperty("--slot", pos);
-        nav.style.setProperty("--shine", (pos + 0.5) * 25 + "%");
-        nav.style.setProperty("--stretch", 1 + Math.abs(v) * 0.19);
-        nav.style.setProperty("--tilt", -v * 6 + "deg");
-        nav.style.setProperty("--glint", 50 + v * 38 + "%");
-        nav
-          .querySelectorAll("button")
-          .forEach((b, i) => {
-            b.classList.toggle("on", i === Math.round(pos));
-            b.style.setProperty("--uncovered", Math.max(0, Math.min(1, (Math.abs(i-pos)-.52)*5)));
-          });
-        clearTimeout(settle);
-        settle = setTimeout(relax, 100);
-      }
-    });
-    const finish = (e) => {
-      if (start === null || !e.isPrimary) return;
-      nav.classList.remove("pressed");
-      clearTimeout(settle);
-      relax();
-      start = null;
+    let pointer = null, start, target, pos, velocity, last, frame, hold,
+      drag = false, blockClick = false;
+    const clamp = (v,min,max) => Math.max(min, Math.min(max,v));
+    const slot = x => clamp(4*(x-nav.getBoundingClientRect().left-6)/(nav.clientWidth-12)-.5,0,3);
+    const set = (key,value) => nav.style.setProperty("--"+key,value);
+    const buttons = nav.querySelectorAll("button");
+    const magnified = nav.querySelectorAll(".strip>span");
+    const animate = now => {
+      frame = 0;
       if (!drag) return;
-      drag = false;
-      blockClick = true;
+      const dt = clamp((now-last)/1000,.001,.032);
+      last = now;
+      // A damped spring follows the finger. Stop scheduling frames at rest.
+      const before = pos;
+      for(let i=0;i<4;i++){
+        velocity += ((target-pos)*1250-velocity*52)*dt/4;
+        pos = clamp(pos+velocity*dt/4,0,3);
+      }
+      const moving = Math.abs(target-pos)>.001 || Math.abs(velocity)>.02;
+      if (!moving || !nav.classList.contains("refractive")) { pos=target; velocity=0; }
+      const v = clamp(velocity/11,-1,1), pull = clamp(target-before,-1,1);
+      const width = 1.08+.31*Math.abs(v)+.1*Math.abs(pull);
+      set("slot",pos);
+      set("shine",(target+.5)*25+"%");
+      set("stretch",width);
+      set("inverse",1/width);
+      set("lift",1.19-.17*Math.abs(v));
+      set("tilt",-v*7+"deg");
+      set("glint",50+v*31+pull*12+"%");
+      buttons.forEach((b,i)=>{
+        b.classList.toggle("on",i===Math.round(pos));
+        // Keep one complete glyph when the rim travels through a label.
+        const cover = clamp((.23-Math.abs(i-pos))*12,0,1);
+        if (magnified[i]) magnified[i].style.opacity = cover;
+        b.style.setProperty("--uncovered",1-cover);
+      });
+      if (moving && velocity) frame = requestAnimationFrame(animate);
+    };
+    const follow = () => {
+      if (!frame) {last=performance.now()-12;frame=requestAnimationFrame(animate);}
+    };
+    function engage(){
+      if (drag || pointer===null) return;
+      clearTimeout(hold);
+      nav.setPointerCapture(pointer);
+      drag=true;
+      nav.classList.add("drag");
+      follow();
+    }
+    nav.addEventListener("pointerdown",e=>{
+      if (!e.isPrimary || e.button!==0 || pointer!==null) return;
+      pointer=e.pointerId;
+      blockClick=false;
+      start=e.clientX;
+      target=slot(start);
+      pos=keys.indexOf(tab);
+      velocity=0;
+      set("shine",(target+.5)*25+"%");
+      nav.classList.add("pressed");
+      hold=setTimeout(engage,190);
+    });
+    nav.addEventListener("pointermove",e=>{
+      if(e.pointerId!==pointer) return;
+      target=slot(e.clientX);
+      if(Math.abs(e.clientX-start)>7) engage();
+      if(drag) follow();
+    });
+    const finish = e=>{
+      if(e.pointerId!==pointer && e.type!=="blur") return;
+      clearTimeout(hold);
+      pointer=null;
+      nav.classList.remove("pressed");
+      if(!drag) return;
+      drag=false;
+      blockClick=true;
+      cancelAnimationFrame(frame);
+      frame=0;
       nav.classList.remove("drag");
-      const dest = keys[Math.round(slot(e.clientX))];
-      if (e.type === "pointerup" && dest !== tab) go(dest);
+      for(const key of ["stretch","inverse","tilt","lift","glint"]) nav.style.removeProperty("--"+key);
+      const dest=keys[Math.round(slot(e.clientX))];
+      if(e.type==="pointerup" && dest!==tab) go(dest);
       else syncDock();
     };
-    nav.addEventListener("pointerup", finish);
-    nav.addEventListener("pointercancel", finish);
-    nav.addEventListener("pointerleave", (e) => {
-      if (!drag && e.isPrimary) finish(e);
-    });
+    for(const name of ["pointerup","pointercancel","lostpointercapture"]) nav.addEventListener(name,finish);
+    window.addEventListener("blur",finish);
+    nav.addEventListener("pointerleave",e=>{if(!drag) finish(e);});
     nav.addEventListener(
       "click",
       (e) => {
@@ -150,6 +158,7 @@ function syncDock() {
       true,
     );
   }
+  if(nav.classList.contains("drag")) return;
   nav.style.setProperty("--slot", keys.indexOf(tab));
   nav.style.setProperty("--shine", (keys.indexOf(tab) + 0.5) * 25 + "%");
   nav.querySelectorAll("button").forEach((b, i) => {
@@ -245,7 +254,7 @@ function guide() {
       [
         "health",
         "服务状态",
-        "在「工具箱 → 监控」安装「服务状态」。填写域名可检测本机是否能打开网站，填写健康接口可读取 ok、UP 或 JSON。无法直连时可只填 Better Stack 或 Statuspage 公开状态页，先确认它涵盖目标服务。整页正常不代表每个应用都正常。每张卡片保留最近 48 次结果，新卡片默认在应用前台每分钟自动检测，可在卡片设置关闭。",
+        "在「工具箱 → 监控」安装「服务状态」。填写域名可检测本机是否能打开网站，填写健康接口可读取 ok、UP 或 JSON。无法直连时可只填 Better Stack 或 Statuspage 公开状态页，先确认它涵盖目标服务。整页正常不代表每个应用都正常。每张卡片保留最近 48 次结果，新卡片默认每分钟自动检测，后台可能因系统省电而延迟，进程结束后暂停。可在卡片设置关闭。",
       ],
     ]
       .map(
@@ -258,7 +267,7 @@ function guide() {
 function notice() {
   sheet(
     "方屿公告",
-    `<div class="panel"><span class="tag">版本公告 · ${formatVersion(appVersion)}</span><h2 class="gap">看清网速变化</h2><p>标准测速 60 秒，快速测速 30 秒。曲线记录升速和波动，稳定均速排除开头约 3 秒。测速消耗流量，请先确认数据上限。</p><h2 class="gap">整理桌面与账本</h2><p>桌面两侧留白可滑动，隐藏卡片后可在「工具箱 → 管理」恢复。数码账本可滚动选择年月日、分笔记录维修费。</p><h2 class="gap">工具箱与设置</h2><p>常用模块在推荐页优先显示，点右上角管理已安装模块。下载耗时支持实时测速。外观、版本更新与帮助已移到设置。</p><h2 class="gap">更从容地布置桌面</h2><p>长按卡片进入编辑，沿左右两侧滑动。夜间换用低亮度灰色背景，更新提醒可在「检查更新」中调整。</p><h2 class="gap">网站和云端，分别查看</h2><p>服务状态卡片新增网站检测和云端状态页。点开卡片可查看错误原因、证书到期时间和最近的检测记录。点「全部服务」可批量刷新。</p><h2 class="gap">一台设备，每天花多少？</h2><p>打开「工具箱 → 生活 → 数码账本」，填入设备名称、实付价和购买日期，日均成本就会出现在桌面上。</p><p>换机时选「已停用」，填入停用日期和转卖回款。旧设备的账会保留，随时能和新设备对比。</p><small>本公告随安装包更新</small></div>` +
+    `<div class="panel"><span class="tag">版本公告 · ${formatVersion(appVersion)}</span><h2 class="gap">随手切换</h2><p>长按底栏拖动，松手切换页面。工具箱根据桌面卡片推荐常用搭配。</p><h2 class="gap">自动检测</h2><p>服务状态和服务器指标支持后台检测，系统可能推迟执行。已有的手动设置会保留。</p><h2 class="gap">版本提醒</h2><p>新版公告可直接取消或更新。这台设备确认过测试版风险后，不再反复询问。</p><h2 class="gap">看清网速变化</h2><p>标准测速 60 秒，快速测速 30 秒。曲线记录升速和波动，稳定均速排除开头约 3 秒。测速消耗流量，请先确认数据上限。</p><h2 class="gap">整理桌面与账本</h2><p>桌面两侧留白可滑动，隐藏卡片后可在「工具箱 → 管理」恢复。数码账本可滚动选择年月日、分笔记录维修费。</p><h2 class="gap">工具箱与设置</h2><p>常用模块在推荐页优先显示，点右上角管理已安装模块。下载耗时支持实时测速。外观、版本更新与帮助已移到设置。</p><h2 class="gap">更从容地布置桌面</h2><p>长按卡片进入编辑，沿左右两侧滑动。夜间换用低亮度灰色背景，更新提醒可在「检查更新」中调整。</p><h2 class="gap">网站和云端，分别查看</h2><p>服务状态卡片新增网站检测和云端状态页。点开卡片可查看错误原因、证书到期时间和最近的检测记录。点「全部服务」可批量刷新。</p><h2 class="gap">一台设备，每天花多少？</h2><p>打开「工具箱 → 生活 → 数码账本」，填入设备名称、实付价和购买日期，日均成本就会出现在桌面上。</p><p>换机时选「已停用」，填入停用日期和转卖回款。旧设备的账会保留，随时能和新设备对比。</p><small>本公告随安装包更新</small></div>` +
       B("update", "检查更新", "btn full blue"),
   );
 }

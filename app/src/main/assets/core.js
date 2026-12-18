@@ -136,8 +136,9 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.9";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.10";
 let updatePrefs = {
+  accepted: false,
   enabled: true,
   beta: appVersion.includes("-preview."),
   last: 0,
@@ -384,6 +385,7 @@ function restore() {
     updateChannel = saved.updateChannel;
   const prefs = saved.updatePrefs;
   if (prefs) {
+    updatePrefs.accepted = prefs.accepted === true;
     updatePrefs.enabled = prefs.enabled !== false;
     updatePrefs.beta =
       typeof prefs.beta === "boolean" ? prefs.beta : updatePrefs.beta;

@@ -168,7 +168,9 @@ function decodeProbe(r, mode, resource = "") {
 async function observeService(url, mode, resource) {
   if (!url) return null;
   const remote = ["better", "statuspage", "instance"].includes(mode);
-  const r = await callProbe(url, remote);
+  return parseReading(url,mode,resource,await callProbe(url,remote));
+}
+function parseReading(url,mode,resource,r) {
   // A login page with HTTP 200 must never count as a passing health check.
   const strict =
     mode === "auto" && /\/(health(z|check)?|readyz|livez)\/?$/i.test(url);
@@ -222,8 +224,81 @@ const activeMonitors = () =>
   cards.filter(
     (c) => c.k === "health" && visibleCard(c) && (c.url || c.statusUrl),
   );
+function saveReading(c,local,cloud,at) {
+  const prior = c.latest,
+    primary = local || cloud;
+  c.latest = { local, cloud, at };
+  c.history = [
+    ...(c.history || []),
+    { at, l: local?.state, r: cloud?.state, ms: primary.ms },
+  ].slice(-48);
+  c.failed = !primary.ok;
+  if (primary.ok) {
+    c.at = at;
+    c.data = { ok: true, version: primary.version || "", ms: primary.ms };
+  }
+  return prior;
+}
+function monitorKey(c) {
+  return JSON.stringify([c.id,c.checkMode,c.url,c.statusUrl,c.provider,c.resource]);
+}
+let lastPlan;
+function syncBackground() {
+  if (!window.Fangyu?.planMonitors) return;
+  const entries = new Map();
+  for (const c of activeMonitors()) {
+    if (c.autoProbe !== false)
+      entries.set(monitorKey(c), { c, url:c.url, statusUrl:c.statusUrl });
+  }
+  for (const c of cards) {
+    if (kind(c.k) !== "server" || !visibleCard(c)) continue;
+    [c,...(c.hosts || [])].forEach((h,i) => {
+      if (h.url && h.autoMetrics !== false)
+        entries.set(JSON.stringify([c.id,i,h.url]), { c,h,url:h.url,metrics:true });
+    });
+  }
+  let dirty = false;
+  if (!document.hidden) {
+    for (const row of JSON.parse(Fangyu.takeReadings())) {
+      const record = entries.get(row.key);
+      if (!record) continue;
+      const {c,h} = record;
+      if (h) {
+        if (row.at <= (h.attemptedAt || h.at || 0)) continue;
+        h.attemptedAt = row.at;
+        try {
+          if (row.local?.code !== 200 || row.local.error) throw Error();
+          h.data = parseMetrics(JSON.parse(row.local.body));
+          h.at = row.at;
+          h.failed = false;
+        } catch { h.failed = true; }
+      } else {
+        if (row.at <= (c.latest?.at || 0)) continue;
+        const local = c.url && row.local ? parseReading(c.url,c.checkMode || "health",null,row.local) : null;
+        const cloud = c.statusUrl && row.cloud ? parseReading(c.statusUrl,c.provider,c.resource,row.cloud) : null;
+        if (!local && !cloud) continue;
+        saveReading(c,local,cloud,row.at);
+        if ($("#monitorLive")?.dataset.id === String(c.id)) $("#monitorLive").innerHTML = monitorReport(c);
+      }
+      dirty = true;
+    }
+  }
+  const plan = JSON.stringify(Array.from(entries, ([key,{c,h,url,statusUrl,metrics}]) =>
+    ({key,url,statusUrl,metrics,at:h ? h.attemptedAt || h.at : c.latest?.at})));
+  if (plan !== lastPlan) {
+    Fangyu.planMonitors(plan);
+    lastPlan = plan;
+  }
+  if (dirty) {
+    if ($("#monitorList")) $("#monitorList").innerHTML = monitorList();
+    needsPaint = true;
+    persist();
+  }
+}
+document.addEventListener("visibilitychange",syncBackground);
 async function checkMonitor(c, manual = false) {
   if (refreshing.has(c.id) || !activeMonitors().includes(c)) return;
+  const key = monitorKey(c);
   refreshing.add(c.id);
   needsPaint = true;
   try {
@@ -232,19 +307,8 @@ async function checkMonitor(c, manual = false) {
       observeService(c.statusUrl, c.provider, c.resource),
     ]);
     if (!activeMonitors().includes(c)) return;
-    const at = Date.now(),
-      prior = c.latest,
-      primary = local || cloud;
-    c.latest = { local, cloud, at };
-    c.history = [
-      ...(c.history || []),
-      { at, l: local?.state, r: cloud?.state, ms: primary.ms },
-    ].slice(-48);
-    c.failed = !primary.ok;
-    if (primary.ok) {
-      c.at = at;
-      c.data = { ok: true, version: primary.version || "", ms: primary.ms };
-    }
+    if (key !== monitorKey(c)) return;
+    const prior = saveReading(c,local,cloud,Date.now());
     const changed =
       prior &&
       (prior.local?.state !== local?.state ||
@@ -275,6 +339,7 @@ async function refreshMonitors() {
 }
 let nextSnapshotExpiry = Infinity;
 function monitorTick() {
+  if (!document.hidden) syncBackground();
   if (Date.now() >= nextSnapshotExpiry) {
     nextSnapshotExpiry = Infinity;
     needsPaint = true;
@@ -400,7 +465,7 @@ function monitorReport(c) {
   const { local, cloud, at } = monitorReading(c);
   if (!at) return c.failed ? "<p>上次未能读取，请保存并重新检测。</p>" : "";
   const rows = c.history || [];
-  return `<div class="between probeTime"><small>${stamp({ at })} 检测</small><small>${refreshing.has(c.id) ? "正在检测…" : "最近 " + rows.length + " 次"}</small></div>
+  return `<div class="between probeTime"><small>${stamp({ at })} 检测 · ${c.autoProbe === false ? "手动" : "自动"}</small><small>${refreshing.has(c.id) ? "正在检测…" : "最近 " + rows.length + " 次"}</small></div>
   ${local ? probeReport(c, local, false) : ""}${cloud ? probeReport(c, cloud, true) : ""}
   ${cloud?.ok && local && !local.ok ? "<p>云端报告正常，本机检测未通过。请核对两处监测目标、网络和访问权限。</p>" : ""}
   <details><summary>查看检测记录</summary>${rows
@@ -444,7 +509,7 @@ function monitorSheet(c) {
   <label id="resourceRow">监测项名称（可选）<input class="field" maxlength="120" id="resource" value="${esc(c.resource || "")}" placeholder="默认显示整个状态页"></label>
   <p id="instanceHint" hidden>填写由方屿采集脚本生成的 HTTPS 快照网址。云账号仅在采集端使用，快照有效期 15 分钟。</p>
   <p id="betterHint">无状态页？可在 Better Stack 创建网址监测并加入公开状态页，再粘贴该页网址。请先确认服务名称等信息可以公开。</p></details>
-  <label class="probeAuto"><input type="checkbox" id="autoProbe" ${c.autoProbe !== false ? "checked" : ""}>应用在前台时每分钟自动检测</label>
+  <label class="probeAuto"><input type="checkbox" id="autoProbe" ${c.autoProbe !== false ? "checked" : ""}>自动检测 · 前台每分钟，后台受系统调度限制</label>
   <small>仅访问填写的 HTTPS 地址，请勿输入密钥。更换目标或检测方式会重置记录。</small>
   ${B("service:" + c.id, "保存并检测", "btn blue full")}
   <div class="grid2 gap">${c.url || c.statusUrl ? B("about:health", "管理模块") : B("monitorAll", "全部服务")}${B("monitorNew", "添加服务")}</div>

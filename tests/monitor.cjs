@@ -202,6 +202,21 @@ module.exports = async ({ p, act, shot }) => {
     window.Fangyu.probeService = (i) => {
       window.delayed = i;
     };
+    c.autoProbe=true;
+    let plan, batch=[];
+    window.Fangyu.planMonitors = v => plan=JSON.parse(v);
+    window.Fangyu.takeReadings = () => JSON.stringify(batch.splice(0));
+    syncBackground();
+    const key = monitorKey(c), at=c.latest.at+1000;
+    if(!plan.some(r=>r.key===key)) throw Error("no background plan");
+    const row={key,at,local:{code:200,ms:50,body:"ok",error:"",expires:0}};
+    batch.push(row,{...row,key:"removed",at:at+1});
+    syncBackground();
+    if(c.latest.at!==at) throw Error("missing result");
+    c.autoProbe=false;
+    syncBackground();
+    if(plan.some(r=>r.key===key)) throw Error("opt out");
+    delete window.Fangyu.planMonitors;
     const previous = c.latest;
     const done = checkMonitor(c);
     off.add("health");

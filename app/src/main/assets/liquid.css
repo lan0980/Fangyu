@@ -169,22 +169,22 @@
 #app nav .lens {overflow:hidden;background:var(--dock-pill);border:0;box-shadow:none}
 #app nav .lens::after,#app nav .optic {display:none}
 #app nav.refractive.drag .lens {
-  z-index:3;background:var(--lens-fill);transition:none;
-  transform:translateX(calc(var(--slot)*100%)) skewX(var(--tilt,0deg)) scale(calc(var(--stretch,1) + .38),1.18);
+  z-index:3;background:color-mix(in srgb,var(--lens-fill) 58%,transparent);transition:none;
+  backdrop-filter:url(#dockOptics) saturate(135%);
+  transform:translateX(calc(var(--slot)*100%)) skewX(var(--tilt,0deg)) scale(var(--stretch,1),var(--lift,1));
   box-shadow:0 5px 13px var(--shadow),0 0 0 1px var(--line);
 }
 #app nav.refractive.drag .optic {
   display:block;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;filter:url(#dockOptics);overflow:hidden;
 }
-#app nav.refractive.drag button {opacity:var(--uncovered,1);transition:none}
+#app nav.refractive.drag button {position:relative;z-index:4;opacity:var(--uncovered,1);transition:none}
 #app nav .strip svg {width:46px;height:46px}
-#app nav .strip {display:flex;width:400%;height:100%;transform:translateX(calc(-25% * var(--slot))) scaleX(.72);transform-origin:calc(12.5% + var(--slot)*25%) center}
+#app nav .strip {display:flex;width:400%;height:100%;transform:translateX(calc(-25% * var(--slot))) scaleX(var(--inverse,.9));transform-origin:calc(12.5% + var(--slot)*25%) center}
 #app nav .strip>span {font-size:22px;gap:6px;width:25%;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #app nav.refractive.drag .lens::after {
   content:"";display:block;position:absolute;inset:0;border-radius:inherit;opacity:1;transform:none;
-  background:radial-gradient(ellipse 12% 66% at 0 47%,#4191fac4,#62eaff69 39%,transparent 92%),
-    radial-gradient(ellipse 11% 68% at 100% 55%,#2c79eeaa,#9e8dff54 43%,transparent 96%),
-    radial-gradient(ellipse 65% 20% at var(--glint,50%) 0%,var(--glass-rim),transparent);
+  background:radial-gradient(ellipse 46% 29% at var(--glint,50%) -3%,var(--glass-rim),transparent),
+    radial-gradient(ellipse 37% 20% at calc(100% - var(--glint,50%)) 102%,var(--glass-rim),transparent);
   box-shadow:inset 0 1px 2px var(--glass-rim),inset 0 -2px 4px var(--glass-tint),inset 0 0 7px var(--glass-shade);
 }
 .aboutApp {text-align:center;padding:4px 0 12px;color:var(--ink)}
@@ -236,3 +236,8 @@
     box-shadow:inset 0 1px 2px var(--glass-rim),inset 0 -1px 3px var(--glass-shade),0 6px 20px var(--glass-shade)
   }
 }
+
+#app .sheet.announcement {justify-content:center;align-items:center;padding:16px}
+#app .sheet.announcement>div {width:100%;max-width:440px;max-height:92%;border-radius:26px;padding-bottom:20px}
+.announcement .releaseNotes {max-height:24vh;overflow:auto;overflow-wrap:anywhere}
+.announcement #waitStable {background:none;font-size:13px;color:var(--gray)}

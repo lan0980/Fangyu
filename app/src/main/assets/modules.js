@@ -78,6 +78,17 @@ function endpoint(s) {
   return u.href;
 }
 const percent = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
+function parseMetrics(r) {
+  if (
+    !r ||
+    !percent(r.cpu) ||
+    !percent(r.memory) ||
+    !Number.isFinite(r.upload) ||
+    r.upload < 0
+  )
+    throw Error("读取失败，请检查网络和指标格式");
+  return  [r.cpu, r.memory, r.upload].map((n) => +n.toFixed(1));
+}
 const refreshing = new Set();
 async function refresh(c, host = currentHost(c), silent = false) {
   if (refreshing.has(c.id)) return toast("正在刷新中");
@@ -94,15 +105,7 @@ async function refresh(c, host = currentHost(c), silent = false) {
     let data;
 
     const r = await readJson(endpoint(url));
-    if (
-      !r ||
-      !percent(r.cpu) ||
-      !percent(r.memory) ||
-      !Number.isFinite(r.upload) ||
-      r.upload < 0
-    )
-      throw Error("读取失败，请检查网络和指标格式");
-    data = [r.cpu, r.memory, r.upload].map((n) => +n.toFixed(1));
+    data = parseMetrics(r);
     if (!current()) return;
     host.data = data;
     host.at = Date.now();

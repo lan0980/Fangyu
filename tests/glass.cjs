@@ -68,8 +68,12 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText(".gearTiles"),/备用机/);
     await p.mouse.move(70,790);
     await p.mouse.down();
-    await p.mouse.move(195,790,{steps:6});
-    await shot("beta9-drag");
+    await p.waitForSelector("nav.drag");
+    await p.mouse.move(195,790);
+    await p.waitForFunction(()=>parseFloat(document.querySelector("nav").style.getPropertyValue("--stretch"))>1.15);
+    await p.waitForFunction(()=>parseFloat(document.querySelector("nav").style.getPropertyValue("--stretch"))<1.11);
+    await p.waitForFunction(()=>[...document.querySelectorAll("nav .strip>span")].every(b=>b.style.opacity==="0"));
+    await shot("beta10-drag");
     assert.equal(await p.locator("nav.drag .optic").count(),1);
     await p.mouse.up();
     await p.locator("nav button").last().click();

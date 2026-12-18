@@ -106,7 +106,7 @@ function refreshUpdate() {
     box.innerHTML =
       `<div class="panel"><div class="between"><h3 class="row">${I(ready ? "check" : failed ? "info" : "import", 19)}${titles[stage]}</h3><b id="percent"></b></div>
     ${downloading ? '<progress max="100" aria-label="安装包下载进度"></progress><small id="downloadBytes"></small>' : ""}
-    <p>${esc(hint)}</p>${ready && tag.includes("-preview.") ? betaWarning : ""}</div>` +
+    <p>${esc(hint)}</p>${ready && !updatePrefs.accepted && tag.includes("-preview.") ? betaWarning : ""}</div>` +
       (ready
         ? B(
             "installUpdate",
@@ -190,15 +190,19 @@ async function findUpdate(preview, box) {
 
 function offerUpdate(box, { release, asset }, automatic) {
   const beta = release.prerelease;
+  const modal = box.closest(".sheet");
+  modal.classList.add("announcement");
+  modal.querySelector('[role="dialog"]').setAttribute("aria-modal","true");
   const label = esc(formatVersion(release.tag_name.slice(1)));
   const notes = esc(String(release.body || "").slice(0, 1500));
   box.innerHTML = `<div class="panel">
     <h3 class="row">${I("update", 19)}${beta ? "测试版" : "正式版"}已发布</h3>
     <h2 class="gap">方屿 ${label}</h2>
-    ${notes ? `<details class="updateNotes" ${automatic ? "open" : ""}><summary>查看更新内容</summary><p class="releaseNotes">${notes}</p></details>` : ""}
-    ${beta ? betaWarning : "<p>在应用内下载并校验安装包，安装前由你确认。</p>"}
+    ${notes ? `<details class="updateNotes" open><summary>查看更新内容</summary><p class="releaseNotes">${notes}</p></details>` : ""}
+    ${beta && !updatePrefs.accepted ? betaWarning : "<p>在应用内下载并校验安装包，安装前由你确认。</p>"}
   </div><button class="btn full blue" id="downloadUpdate">下载更新　${apkSize(asset.size)}</button>
-  ${beta ? '<button class="btn full" id="waitStable">等正式版，关闭测试版提醒</button>' : automatic ? B("close", "暂不更新", "btn full") : ""}`;
+  ${B("close", "取消", "btn full")}
+  ${beta ? '<button class="btn full" id="waitStable">等正式版，关闭测试版提醒</button>' : ""}`;
   if (beta)
     $("#waitStable").onclick = () => {
       updatePrefs.beta = false;
@@ -217,11 +221,17 @@ function offerUpdate(box, { release, asset }, automatic) {
     );
   };
   $("#downloadUpdate").onclick = () => {
-    if (!beta) return download();
+    if (!beta || updatePrefs.accepted) return download();
     const button = $("#downloadUpdate");
     button.outerHTML = `<div class="confirmRisk">${betaWarning}<button class="btn full blue" id="confirmBeta">了解风险，下载测试版</button></div>`;
     box.querySelector(".panel .risk").remove();
-    $("#confirmBeta").onclick = download;
+    $("#confirmBeta").onclick = () => {
+      if (window.Fangyu?.downloadUpdate && !updateState()) {
+        updatePrefs.accepted = true;
+        persist();
+      }
+      download();
+    };
     $("#confirmBeta").focus();
   };
 }
@@ -267,6 +277,7 @@ function canNotify() {
     !hold &&
     tab !== "make" &&
     !$(".sheet") &&
+    !$("nav.pressed") &&
     !$("input:focus, textarea:focus, select:focus") &&
     !updateState()
   );

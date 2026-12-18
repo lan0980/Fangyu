@@ -12,8 +12,13 @@ function search() {
   query = $("#query").value;
   let s = query.trim().toLowerCase();
   $("#clearQuery").hidden = !query;
-  const daily = ["cloud","todo","timer","habit","water","downloadtime","convert","day"];
-  const rank = k => cards.filter(c => c.k === k && visibleCard(c)).length * 10 + daily.slice().reverse().indexOf(k) + 1;
+  const daily = ["cloud","todo","calendar","timer","habit","water","downloadtime","day"];
+  // Rank each module once, even when several copies are on the desktop.
+  const installed = new Set(cards.filter(c => visibleCard(c)).map(c => c.k));
+  const pairs = [["todo","timer"],["calendar","day"],["habit","water"],["network","downloadtime"],["world","clock"]];
+  const related = new Set(pairs.filter(pair => pair.some(k => installed.has(k))).flat());
+  const rank = k => (installed.has(k) ? 20 : related.has(k) ? 10 : 0)
+    + (daily.includes(k) ? daily.length - daily.indexOf(k) : 0);
   const keys = Object.keys(catalog).filter(k => !catalog[k][5]);
   $("#results").innerHTML =
     (!s && filter === "推荐" ? keys.sort((x,y)=>rank(y)-rank(x)).slice(0,8) : keys)

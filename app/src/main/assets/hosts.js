@@ -26,7 +26,7 @@ function hostEditor(c, append = false) {
       : `<div class="card server">${server(h)}</div><p>${h.url ? "最近成功读取　" + stamp(h) : "当前是示例数据。填写自己的地址后可读取真实指标。"}</p>`) +
     `<label>主机名称<input class="field" id="label" maxlength="20" value="${esc(h.name)}"></label>
  <label>HTTPS 指标地址<input class="field" type="url" id="url" placeholder="https://example.com/metrics.json" value="${esc(h.url || "")}"></label>
- <label class="probeAuto"><input type="checkbox" id="autoMetrics" ${h.autoMetrics !== false ? "checked" : ""}>应用在前台时每分钟自动刷新</label><p>请勿填写密钥。CPU、内存为百分比，上行为 MB/s。</p><code>{"cpu":28,"memory":64,"upload":3.8}</code>` +
+ <label class="probeAuto"><input type="checkbox" id="autoMetrics" ${h.autoMetrics !== false ? "checked" : ""}>自动刷新 · 前台每分钟，后台受系统调度限制</label><p>请勿填写密钥。CPU、内存为百分比，上行为 MB/s。</p><code>{"cpu":28,"memory":64,"upload":3.8}</code>` +
     B(
       (append ? "appendHost:" : "fetch:") + c.id,
       append ? "添加并刷新" : "保存并刷新",
