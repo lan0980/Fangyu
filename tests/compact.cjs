@@ -75,15 +75,34 @@ const assert = require("node:assert/strict");
     await shot("desk");
     const deck = p.locator('[data-card="'+id+'"] .deck');
     const b = await deck.boundingBox();
+    const center = async selector => {
+      const r = await deck.locator(selector).boundingBox();
+      return [Math.round(r.x+r.width/2), Math.round(r.y+r.height/2)];
+    };
+    const next = await center(".entryNext"), mark = await center(".pill");
     const client = await p.context().newCDPSession(p);
+    // 分帧模拟手指滑动，避免浏览器把瞬时滑动识别为惯性滚动并拦截下一次点击。
     for (const [type,dy] of [["touchStart",25],["touchMove",0],["touchMove",-30],["touchEnd",0]]) {
+      if (type !== "touchStart") await p.waitForTimeout(65);
       await client.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:
         [{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2+dy)}]});
     }
-    await p.waitForTimeout(210);
+    await deck.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
     assert.match(await deck.innerText(),/阅读/);
     await deck.locator(".entryNext").tap();
     assert.match(await deck.innerText(),/每天晨跑/);
+    // 连续切换并立即打卡，再重载检查每项记录。
+    for(let i=0;i<5;i++) {
+      await p.touchscreen.tap(...next);
+      assert.match(await deck.innerText(),i%2 ? /每天晨跑/ : /阅读/);
+    }
+    await p.touchscreen.tap(...mark);
+    await p.reload();
+    assert.deepEqual(await p.evaluate(id=>{
+      const h=cards.find(c=>c.id===id);return [h.history.length,h.habits[0].history.length,h.habitIndex];
+    },id),[0,0,0]);
+    await deck.locator(".pill").tap();
+    await deck.locator(".entryNext").tap();
     await deck.locator(".pill").tap();
     await p.reload();
     assert.deepEqual(await p.evaluate(id=>{
@@ -106,6 +125,19 @@ const assert = require("node:assert/strict");
     await p.tap(".units button:last-child");
     await p.tap("#testSpeed");
     assert.equal(await p.locator("#params input").count(),1);
+    const closed = await p.evaluate(()=>window.requestId);
+    await p.evaluate(()=>speedProgress(window.requestId,12,1000));
+    await act("close");
+    assert.equal(await p.evaluate(()=>window.lastCancelled),closed);
+    await p.evaluate(()=>openTool("downloadtime"));
+    await p.fill("#params [name=a]","100");
+    await p.tap(".units button:last-child");
+    await p.tap("#testSpeed");
+    await p.evaluate(id=>{
+      speedProgress(id,999,2000);
+      speedResult(id,999);
+    },closed);
+    assert.equal(await p.innerText("#rate"),"连接中…");
     await p.evaluate(()=>speedProgress(window.requestId,40,500));
     assert.match(await p.innerText("#rate"),/40 Mbps/);
     assert.match(await p.innerText(".readout"),/20秒/);
@@ -136,6 +168,33 @@ const assert = require("node:assert/strict");
     assert.deepEqual(await p.evaluate(()=>window.args),[30,8000,false]);
     await p.tap("#testSpeed");
     assert.ok(await p.evaluate(()=>window.lastCancelled===window.requestId));
+    // 网络读数先于原生停止通知到达，重试应采用计费网络的默认值。
+    await p.tap("#testSpeed");
+    await p.evaluate(()=>{
+      window.wifiReader = Fangyu.readDevice;
+      Fangyu.readDevice = id=>receiveDevice(id,JSON.stringify({network:{kind:"移动网络",metered:true,validated:true}}));
+      speedProgress(window.requestId,40,1200,40,6000000);
+      pollDevice(true);
+      speedResult(window.requestId,-3);
+      speedResult(window.requestId,99);
+    });
+    assert.match(await p.innerText("#speedMessage"),/网络已切换/);
+    assert.ok(await p.isDisabled("#saveTool"));
+    assert.equal(await p.getAttribute('[data-mb="500"]',"aria-pressed"),"true");
+    await shot("interrupted");
+    assert.equal(await p.locator("#trace svg").count(),0);
+    assert.equal(await p.innerText("#steady"),"稳定均速 —");
+    await p.tap("#testSpeed");
+    assert.match(await p.innerText("#testSpeed"),/确认使用流量/);
+    await p.tap("#testSpeed");
+    assert.deepEqual(await p.evaluate(()=>window.args),[30,500,true]);
+    // 停止通知先到时应立即重新读取网络。
+    await p.evaluate(()=>{
+      Fangyu.readDevice = window.wifiReader;
+      speedResult(window.requestId,-3);
+    });
+    assert.equal(await p.getAttribute('[data-mb="8000"]',"aria-pressed"),"true");
+    assert.match(await p.innerText("#speedMessage"),/网络已切换/);
     for(const [code,reason] of [[-2,"流量上限"],[-3,"网络已切换"]]) {
       await p.tap("#testSpeed");
       await p.evaluate(code=>speedResult(window.requestId,code),code);

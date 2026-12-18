@@ -4,13 +4,19 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 6](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.6)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 7](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.7)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 6 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.6/Fangyu-3.2-preview.6.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
+**[下载方屿 3.2 Beta 7 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.7/Fangyu-3.2-preview.7.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 6 测试版
+### 3.2 Beta 7 测试版
+
+- 下载测速固定使用开始时的网络。切网中断后刷新网络状态，自动上限在计费网络下回到 500 MB，重试前仍需确认。手动选择的上限会保留。
+- 停止或中断测速后清空本次曲线、峰值和均速，保留已保存的卡片。关闭后重新测速，旧结果不会覆盖新读数。
+- 习惯卡片翻页时，页码和打卡按钮保持原位，方便连续切换后立即为当前习惯打卡。
+
+#### 此前已加入的功能
 
 - 下载耗时默认标准 60 秒，可选快速 30 秒。输入文件大小后点「开始测速」，实时查看曲线、峰值和预计用时。稳定均速排除开头约 3 秒，保存后桌面小卡片也会显示曲线。
 - 测速按当前网络从 Cloudflare 下载测试数据。上限可选 500 MB、2 GB、8 GB，达到上限、切换网络或退出测速会提前停止。计费网络默认 500 MB，开始前再次确认。实际流量还包含协议开销。
@@ -25,7 +31,7 @@
 <img src="docs/beta6-settings.png" width="23%" alt="设置">
 </p>
 
-截图中的网络和测速结果为模拟数据。测试包 SHA-256 为 `9e7e86656bcd4c87b210ed6cdd50714aefdd7a27ed565687ed2bd1cfbcb22cca`。
+截图中的网络和测速结果为模拟数据。测试包 SHA-256 为 `561c4ecfe15cab49ad8ca36506931bfc52191fe24e3290e937693c39aba7646e`。
 
 在「设置 → 检查更新」（旧版为「管理」）可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。下载测试版前会提示数据丢失风险并要求再次确认。
 
@@ -230,6 +236,7 @@ java -cp build/classes io.github.lan0980.fangyu.SpeedWindowTest
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/smoke.cjs
+node tests/compact.cjs
 ```
 
 浏览器测试可设置 `BROWSER_CHANNEL=msedge` 使用已安装的 Edge，设置 `SCREENSHOTS=1` 更新截图。测试覆盖模块操作、三种创作方式、旧数据迁移与写入失败、模拟设备和网络回调、版本比较、模拟下载与安装状态、长按触摸摆放、跨行留空、拉宽与缩小、取消拖动、跨午夜逐小时预报、断网缓存、桌面外观保存与取消、目标进度、天气授权与拒绝、余额密钥不写入桌面数据、导航拖动、系统主题切换、工具计算与多尺寸布局。系统文件选择器、实机传感器和覆盖升级见 [真机验收清单](docs/device-test.md)。

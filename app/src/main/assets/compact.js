@@ -95,7 +95,11 @@ function enterEntry(el, dir) {
 function transitionEntry(face, html, dir) {
   face.innerHTML = html;
   if (reducedMotion.matches) return;
-  for (const child of face.children) enterEntry(child, dir);
+  // 连续点按时固定页码和打卡按钮，只让习惯名称和记录滑入。
+  const moving = face.classList.contains("habit")
+    ? face.querySelectorAll(".habitTitle h3, .week")
+    : face.children;
+  for (const child of moving) enterEntry(child, dir);
   face.animate([
     {boxShadow:"inset 0 " + (dir * -5) + "px 0 #80baffaa"},
     {boxShadow:"inset 0 0 0 transparent"}
@@ -257,12 +261,15 @@ function setupSpeed(controls, values, refresh) {
   const button = $("#testSpeed"), message = $("#speedMessage"), rate = $("#rate"), trace = $("#trace");
   const modes = [...$("#speedModes").children], limits = [...$("#limits").children];
   const metered = () => !!snapshot.network?.metered || snapshot.network?.kind === "移动网络";
-  const defaultLimit = () => snapshot.network && !metered() ? 8000 : 500;
+  const defaultLimit = () => snapshot.network?.validated && !metered() ? 8000 : 500;
   let seconds = 60, limit = defaultLimit(), armed = false, customLimit = false;
   const options = [...modes, ...limits];
-  function select() {
+  let hasResult = false;
+  function select(keepResult = false) {
     armed = false;
     for (const b of options) b.setAttribute("aria-pressed", b.dataset.sec ? +b.dataset.sec === seconds : +b.dataset.mb === limit);
+    if (keepResult) return;
+    hasResult = false;
     button.textContent = "开始测速";
     if (!values.samples?.length) $("#elapsed").textContent = "0 / " + seconds + " 秒";
     message.textContent = "使用 Cloudflare，最多下载 " + (limit < 1000 ? "500 MB" : limit/1000 + " GB") + " 测试数据，达到上限会提前停止。";
@@ -275,7 +282,7 @@ function setupSpeed(controls, values, refresh) {
   $("#limits").syncNetwork = () => {
     if (pendingSpeed || customLimit || limit === defaultLimit()) return;
     limit = defaultLimit();
-    select();
+    select(!armed && hasResult);
   };
   select();
   if (values.samples?.length && values.b) {
@@ -290,6 +297,12 @@ function setupSpeed(controls, values, refresh) {
     button.disabled = true;
     message.textContent = "请在方屿安卓版中测速";
     return;
+  }
+  function clearReadings() {
+    trace.replaceChildren();
+    $("#peak").textContent = "峰值 —";
+    $("#steady").textContent = "稳定均速 —";
+    $("#elapsed").textContent = "0 / " + seconds + " 秒";
   }
   button.onclick = () => {
     if (pendingSpeed) {
@@ -308,15 +321,13 @@ function setupSpeed(controls, values, refresh) {
       window.Fangyu?.cancelSpeed?.(id);
       window.speedResult(id, 0);
     }, (seconds+18)*1000);
-    pendingSpeed = {id, seconds, values, button, message, rate, trace, timer, refresh, options, samples:[], peak:0};
+    hasResult = true;
+    pendingSpeed = {id, seconds, values, button, message, rate, trace, timer, refresh, clearReadings, options, samples:[], peak:0};
     values.b = "";
     values.samples = [];
     $("#speedSource").textContent = "当前网络";
-    trace.replaceChildren();
+    clearReadings();
     rate.textContent = "连接中…";
-    $("#peak").textContent = "峰值 —";
-    $("#steady").textContent = "稳定均速 —";
-    $("#elapsed").textContent = "0 / " + seconds + " 秒";
     options.forEach(b => b.disabled = true);
     button.textContent = "停止测速";
     message.textContent = "正在连接 Cloudflare，收到数据后开始计时";
@@ -351,6 +362,7 @@ window.speedResult = (id, speed) => {
   t.button.textContent = "重新测速";
   if (!Number.isFinite(speed) || speed <= 0) {
     t.values.b = "";
+    t.clearReadings();
     $("#speedSource").textContent = "未完成";
     t.rate.textContent = "— Mbps";
     t.message.textContent = ({
@@ -358,6 +370,9 @@ window.speedResult = (id, speed) => {
       "-3":"网络已切换或需要确认流量，请重新测速。",
       "-4":"已停止，未保存本次测速。"
     })[speed] || "测速未完成，请检查网络后重试";
+    // 测速期间收到的网络读数可能早于停止通知，先同步上限，再补读切换后的网络。
+    $("#limits").syncNetwork();
+    if (speed === -3) pollDevice(true);
   } else {
     Object.assign(t.values,{b:String(speedNumber(speed)),samples:t.samples,seconds:t.seconds,peak:speedNumber(t.peak)});
     $("#speedSource").textContent = "本次稳定均速";

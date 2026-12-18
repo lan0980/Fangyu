@@ -93,10 +93,12 @@ final class NetworkInfo {
         final AtomicLong remaining, received = new AtomicLong();
         final AtomicLong start = new AtomicLong();
         final Set<HttpsURLConnection> connections = ConcurrentHashMap.newKeySet();
+        final Network network;
         final Observer observer;
         volatile boolean stopped, failed;
 
-        Transfer(Observer observer, int limitMB) {
+        Transfer(Network network, Observer observer, int limitMB) {
+            this.network = network;
             this.observer = observer;
             remaining = new AtomicLong(limitMB * 1_000_000L);
         }
@@ -112,8 +114,9 @@ final class NetworkInfo {
                     if (left <= 0) return;
                     int size = (int) Math.min(32_000_000, left);
                     if (!remaining.compareAndSet(left, left - size)) continue;
-                    HttpsURLConnection conn = (HttpsURLConnection) new URL(
-                        "https://speed.cloudflare.com/__down?bytes=" + size).openConnection();
+                    // 两次检查之间切网时，新请求也只能走测速开始时的网络。
+                    URL url = new URL("https://speed.cloudflare.com/__down?bytes=" + size);
+                    HttpsURLConnection conn = (HttpsURLConnection) network.openConnection(url);
                     connections.add(conn);
                     try {
                         if (!active()) return;
@@ -154,15 +157,16 @@ final class NetworkInfo {
         ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
         Network before = cm.getActiveNetwork();
         if (before == null || (!allowMetered && cm.isActiveNetworkMetered())) return -3;
-        Transfer transfer = new Transfer(observer, limitMB);
+        Transfer transfer = new Transfer(before, observer, limitMB);
         ExecutorService pool = Executors.newFixedThreadPool(2);
         long connecting = SystemClock.elapsedRealtime(), nextSample = 1000;
         SpeedWindow window = new SpeedWindow();
         try {
             pool.execute(transfer::download);
             pool.execute(transfer::download);
-            while (transfer.active()) {
+            while (observer.active()) {
                 if (!before.equals(cm.getActiveNetwork()) || (!allowMetered && cm.isActiveNetworkMetered())) return -3;
+                if (transfer.failed) return 0;
                 long start = transfer.start.get(), now = SystemClock.elapsedRealtime();
                 if (start == 0 && now - connecting >= 12000) return 0;
                 long ms = start == 0 ? 0 : now - start;

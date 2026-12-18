@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.6";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.7";
 let updatePrefs = {
   enabled: true,
   beta: appVersion.includes("-preview."),
