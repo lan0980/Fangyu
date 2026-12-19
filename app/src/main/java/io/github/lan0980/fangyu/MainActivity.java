@@ -58,9 +58,9 @@ public final class MainActivity extends Activity {
 
     private void pushInsets() {
         float scale = getResources().getDisplayMetrics().density;
-        web.evaluateJavascript("document.documentElement.style.setProperty('--safe-top','"
+        web.evaluateJavascript("if(document.documentElement){document.documentElement.style.setProperty('--safe-top','"
             + Math.round(topInset / scale) + "px');document.documentElement.style.setProperty('--safe-bottom','"
-            + Math.round(bottomInset / scale) + "px')", null);
+            + Math.round(bottomInset / scale) + "px')}", null);
     }
 
     private void configureInsets(FrameLayout frame) {

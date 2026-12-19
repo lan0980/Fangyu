@@ -64,7 +64,7 @@ function saveHabit(c, adding) {
   const name = $("#label").value.trim(), goal = $("#amount").valueAsNumber;
   validate({type:"habit", title:name, goal});
   if (adding) {
-    c.habits ||= [];
+    if (!c.habits) c.habits = [];
     c.habitIndex = c.habits.push({name, goal, history:[]});
   } else Object.assign(activeHabit(c), {name, goal});
   paint();
@@ -134,8 +134,8 @@ function openCalendar(input) {
       const low = atMin ? lower[i] : 1;
       const high = atMax ? upper[i] : [9999,12,days[month-1]][i];
       const n = parts[i] = Math.max(low,Math.min(high,parts[i]));
-      atMin &&= n === lower[i];
-      atMax &&= n === upper[i];
+      atMin = atMin && n === lower[i];
+      atMax = atMax && n === upper[i];
       wheel.setAttribute("aria-valuemin",low);
       wheel.setAttribute("aria-valuemax",high);
       wheel.setAttribute("aria-valuenow",n);
@@ -301,7 +301,7 @@ function setupSpeed(controls, values, refresh) {
     return;
   }
   function clearReadings() {
-    trace.replaceChildren();
+    trace.textContent = "";
     $("#peak").textContent = "峰值 —";
     $("#steady").textContent = "稳定均速 —";
     $("#elapsed").textContent = "0 / " + seconds + " 秒";

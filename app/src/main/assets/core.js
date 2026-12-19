@@ -136,7 +136,7 @@ const catalog = {
 };
 
 const kind = (k) => catalog[k][5]?.type || k;
-const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.10";
+const appVersion = window.Fangyu?.appVersion?.() || "3.2-preview.11";
 let updatePrefs = {
   accepted: false,
   enabled: true,
@@ -297,7 +297,7 @@ function add(k, name, top = true) {
     for (const cols of [2, 4]) {
       if (!cards.some((v) => v.grid?.[cols] != null)) continue;
       const entries = layout([...cards, c], cols);
-      c.grid ??= {};
+      if (c.grid == null) c.grid = {};
       c.grid[cols] = entries[entries.length - 1].cell;
     }
   }

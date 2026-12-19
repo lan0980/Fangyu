@@ -139,10 +139,10 @@ function go(k) {
   if (changed && !reducedMotion.matches)
     page.animate?.(
       [
-        { opacity: 0.74, transform: "translateY(4px)" },
-        { opacity: 1, transform: "none" },
+        { opacity: 0.62, filter: "blur(3px)" },
+        { opacity: 1, filter: "blur(0)" },
       ],
-      { duration: 170, easing: "ease-out" },
+      { duration: 300, easing: "cubic-bezier(.22,.72,.28,1)" },
     );
 }
 let lastWeatherCheck = Date.now(),

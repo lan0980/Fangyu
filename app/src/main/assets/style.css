@@ -209,7 +209,7 @@ nav .on {
 }
 .art {
   position: absolute;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;
   width: 100%;
   height: 100%;
   z-index: 0;
@@ -501,7 +501,7 @@ textarea:focus {
 }
 .sheet {
   position: absolute;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;

@@ -34,7 +34,7 @@
 #app::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;
   pointer-events: none;
   opacity: 0.055;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='black' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
@@ -234,17 +234,14 @@ header .pill,
 [data-theme="dark"] .clock .art ellipse {
   opacity: 0.06;
 }
-[data-theme="dark"]
-  :is(
-    .round,
-    .field,
-    .filters button,
-    .month button,
-    .places button,
-    .switch button.on,
-    .timer .controls :where(button:first-child),
-    .sheet .search
-  ) {
+[data-theme="dark"] .round,
+[data-theme="dark"] .field,
+[data-theme="dark"] .filters button,
+[data-theme="dark"] .month button,
+[data-theme="dark"] .places button,
+[data-theme="dark"] .switch button.on,
+[data-theme="dark"] .timer .controls button:first-child,
+[data-theme="dark"] .sheet .search {
   background: var(--solid);
   border-color: #ffffff29;
 }
@@ -252,27 +249,21 @@ header .pill,
 [data-theme="dark"] input::placeholder {
   color: #98a9bf;
 }
-[data-theme="dark"]
-  :is(
-    .switch button,
-    .dim,
-    .tiny,
-    .sheet p,
-    .sub,
-    .card.service small,
-    .timer .small,
-    .skyLead p,
-    .weatherNow small
-  ) {
+[data-theme="dark"] .switch button,
+[data-theme="dark"] .dim,
+[data-theme="dark"] .tiny,
+[data-theme="dark"] .sheet p,
+[data-theme="dark"] .sub,
+[data-theme="dark"] .card.service small,
+[data-theme="dark"] .timer .small,
+[data-theme="dark"] .skyLead p,
+[data-theme="dark"] .weatherNow small {
   color: var(--gray);
 }
-[data-theme="dark"]
-  :is(
-    .filters button.on,
-    .month button.chosen,
-    .places button.picked,
-    .choices button.chosen
-  ) {
+[data-theme="dark"] .filters button.on,
+[data-theme="dark"] .month button.chosen,
+[data-theme="dark"] .places button.picked,
+[data-theme="dark"] .choices button.chosen {
   background: #315dc0;
   color: white;
 }
@@ -281,8 +272,12 @@ header .pill,
   background: #314467;
   color: #c1dcff;
 }
-[data-theme="dark"]
-  :is(.switch, .preview, .dropbox, .forecast div, .meter, .gauge) {
+[data-theme="dark"] .switch,
+[data-theme="dark"] .preview,
+[data-theme="dark"] .dropbox,
+[data-theme="dark"] .forecast div,
+[data-theme="dark"] .meter,
+[data-theme="dark"] .gauge {
   background: #839cbe26;
   border-color: #87b1e374;
 }
@@ -302,7 +297,10 @@ header .pill,
 [data-theme="dark"] .taskline {
   border-color: var(--line);
 }
-[data-theme="dark"] :is(.extra, .card.service, .weatherNow, .skyLead) {
+[data-theme="dark"] .extra,
+[data-theme="dark"] .card.service,
+[data-theme="dark"] .weatherNow,
+[data-theme="dark"] .skyLead {
   background: linear-gradient(140deg, #253447, #1c283a);
   color: #d0e6ff;
 }
@@ -314,29 +312,38 @@ header .pill,
   color: #cae1ff;
   background: #ffffff1e;
 }
-[data-theme="dark"] :is(.todo, .note, .service.ledger) {
+[data-theme="dark"] .todo,
+[data-theme="dark"] .note,
+[data-theme="dark"] .service.ledger {
   background: linear-gradient(140deg, #493825, #362d23);
   color: #ffe5ac;
 }
-[data-theme="dark"] :is(.battery, .habit, .service.health, .service.quota) {
+[data-theme="dark"] .battery,
+[data-theme="dark"] .habit,
+[data-theme="dark"] .service.health,
+[data-theme="dark"] .service.quota {
   background: linear-gradient(135deg, #153f37, #163332);
   color: #aeefdc;
 }
 [data-theme="dark"] .marks i:not(.marked) {
   background: #d0faff1f;
 }
-[data-theme="dark"] :is(.world, .service.plugins) {
+[data-theme="dark"] .world,
+[data-theme="dark"] .service.plugins {
   background: linear-gradient(145deg, #292952, #403e77);
   color: #eeeaff;
 }
-[data-theme="dark"] :is(.calendar, .counter, .countdown) {
+[data-theme="dark"] .calendar,
+[data-theme="dark"] .counter,
+[data-theme="dark"] .countdown {
   background: linear-gradient(140deg, #533337, #392528);
   color: #ffcfbf;
 }
 [data-theme="dark"] .countdown small {
   color: #ffc4a3;
 }
-[data-theme="dark"] :is(.error, .red) {
+[data-theme="dark"] .error,
+[data-theme="dark"] .red {
   background: #52262f;
   color: #ffc8c8;
 }

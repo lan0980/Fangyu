@@ -4,18 +4,17 @@
 
 把时钟、清单、设备状态和常用工具放在同一个 Android 应用里。3.1 正式版可以从 39 个内置模块中挑选卡片，也可以用 8 种模板制作自己的模块。无需注册或配置 AI 服务。
 
-**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 10](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.10)
+**[下载方屿 3.1 正式版 APK](https://github.com/lan0980/Fangyu/releases/download/v3.1/Fangyu-3.1.apk)**　·　[正式版说明](https://github.com/lan0980/Fangyu/releases/tag/v3.1)　·　[3.2 Beta 11](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.11)
 
 [版本记录](CHANGELOG.md)　·　[导入样例](examples)
 
-**[下载方屿 3.2 Beta 10 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.10/Fangyu-3.2-preview.10.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
+**[下载方屿 3.2 Beta 11 APK](https://github.com/lan0980/Fangyu/releases/download/v3.2-preview.11/Fangyu-3.2-preview.11.apk)**　在「设置 → 检查更新 → 测试版」下载，旧版入口在「管理」。测试版可能出现异常或导致数据丢失，请先备份重要记录。建议覆盖安装，卸载会清除本机数据，升级后无法直接降级到 3.1。
 
-### 3.2 Beta 10 测试版
+### 3.2 Beta 11 测试版
 
-- 导航栏长按后会轻微抬起，快滑时沿移动方向拉伸，停下时回弹。取消手势会回到原页。
-- 服务器卡片开启自动检测后，应用进入后台也会尝试检查。系统省电策略可能延迟检测，进程结束后停止。回到前台自动合并记录。
-- 新版本使用居中公告卡，可直接查看变更、下载或取消。本机记住首次确认的测试版风险，仍需手动同意安装。
-- 工具箱优先推荐桌面已有工具及常用搭配。推荐在本机计算。
+- 底部导航恢复手指横滑和长按拖动。拖动时页面轻微虚化，松手后选中项平滑归位，点击切页也加入短过渡。
+- 数码账本的四格总览隐藏高亮页码，保留切换箭头。单台设备从 1 开始编号。
+- 修复旧版 WebView 可能导致的启动失败、卡片布局错位和深色按钮文字不清。已在小米 8（Android 10、WebView 83）用独立测试包验证。
 
 [设计依据和卡片组合建议](docs/design-beta10.md)
 
@@ -58,7 +57,7 @@
 <img src="docs/beta6-settings.png" width="23%" alt="设置">
 </p>
 
-截图中的网络和测速结果为模拟数据。3.2 Beta 10 测试包 SHA-256 为 `383bc7cf1a14512d57e905929e2f1b8a44dc6a8d431da8c986b7296a51ae6bb4`。
+截图中的网络和测速结果为模拟数据。3.2 Beta 11 测试包 SHA-256 为 `698b6dc7eca007994fadbc3b62855433789b54fa62026904fa74a59540faa47c`。
 
 在「设置 → 检查更新」（旧版为「管理」）可关闭自动查询或单独关闭测试版提醒。使用应用时默认每 30 分钟查询一次 GitHub，优先提醒可升级的正式版。首次在应用内下载测试版时会提示风险，确认后在本机记住选择。
 

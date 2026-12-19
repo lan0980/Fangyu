@@ -76,7 +76,7 @@ function syncDock() {
       // A damped spring follows the finger. Stop scheduling frames at rest.
       const before = pos;
       for(let i=0;i<4;i++){
-        velocity += ((target-pos)*1250-velocity*52)*dt/4;
+        velocity += ((target-pos)*900-velocity*48)*dt/4;
         pos = clamp(pos+velocity*dt/4,0,3);
       }
       const moving = Math.abs(target-pos)>.001 || Math.abs(velocity)>.02;
@@ -108,6 +108,7 @@ function syncDock() {
       nav.setPointerCapture(pointer);
       drag=true;
       nav.classList.add("drag");
+      page.classList.add("dockPreview");
       follow();
     }
     nav.addEventListener("pointerdown",e=>{
@@ -129,6 +130,9 @@ function syncDock() {
       if(drag) follow();
     });
     const finish = e=>{
+      // A touch starts with implicit capture on a button. Its loss bubbles
+      // when capture moves to the dock, while the gesture is still active.
+      if(e.type==="lostpointercapture" && e.target!==nav) return;
       if(e.pointerId!==pointer && e.type!=="blur") return;
       clearTimeout(hold);
       pointer=null;
@@ -139,6 +143,7 @@ function syncDock() {
       cancelAnimationFrame(frame);
       frame=0;
       nav.classList.remove("drag");
+      page.classList.remove("dockPreview");
       for(const key of ["stretch","inverse","tilt","lift","glint"]) nav.style.removeProperty("--"+key);
       const dest=keys[Math.round(slot(e.clientX))];
       if(e.type==="pointerup" && dest!==tab) go(dest);

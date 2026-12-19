@@ -82,7 +82,7 @@ nav {
   position: absolute;
   z-index: 4;
   bottom: 14px;
-  inset-inline: 0;
+  left: 0; right: 0;
   margin: auto;
   width: min(calc(100% - 32px), 430px);
   height: 72px;
@@ -137,7 +137,7 @@ nav .on svg {
 .lens:after {
   content: "";
   position: absolute;
-  inset: 1px 12% 40%;
+  top:1px;right:12%;bottom:40%;left:12%;
   border-radius: 100%;
   background: linear-gradient(white, transparent 55%);
   opacity: 0.7;
@@ -419,10 +419,10 @@ nav.drag .lens {
 .orbit:before,
 .orbit:after {
   content: "";
-  inset: 0 27%;
+  top:0;right:27%;bottom:0;left:27%;
 }
 .orbit:after {
-  inset: 27% 0;
+  top:27%;right:0;bottom:27%;left:0;
 }
 .note {
   background: linear-gradient(140deg, #fffcde, #fff0ca);

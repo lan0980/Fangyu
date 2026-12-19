@@ -43,7 +43,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   await shot("updates");
   await set([
     release("v3.2-preview.9"),
-    { ...release("v3.2-preview.11"), body: "<img src=x>" },
+    { ...release("v3.2-preview.12"), body: "<img src=x>" },
     { ...release("v4.0"), draft: true },
     { ...release("v5.0"), assets: [] },
     { ...release("v6.0"), prerelease: true },
@@ -51,7 +51,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   ]);
   await act("channel:preview");
   assert.equal(await p.evaluate(() => window.updateURL), base + "?per_page=10");
-  assert.match(await result.innerText(), /3.2 Beta 11/);
+  assert.match(await result.innerText(), /3.2 Beta 12/);
   assert.equal(await result.locator("img").count(), 0);
   const download = p.locator("#downloadUpdate");
   const stage = (data) =>
@@ -63,7 +63,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   assert.match(await result.innerText(), /数据丢失/);
   await p.locator("#confirmBeta").click();
   assert.deepEqual(await p.evaluate(() => window.downloadArgs), [
-    "v3.2-preview.11",
+    "v3.2-preview.12",
     131072,
     "sha256:" + "a".repeat(64),
     "241",
@@ -96,7 +96,7 @@ module.exports = async ({ p, act, shot, privateState }) => {
   assert.equal(await p.locator("#confirmBeta, .risk").count(),0);
   await stage({ stage: "failed", message: "下载中断" });
   assert.match(await result.innerText(), /重新检查/);
-  const bad = release("v3.2-preview.12");
+  const bad = release("v3.2-preview.13");
   bad.assets[0].digest = "bad";
   await set([bad]);
   await act("cancelUpdate");

@@ -51,7 +51,8 @@
 .arranging .square.timer .n {
   font-size: clamp(26px, 8vw, 33px);
 }
-.arranging .square :is(h3, .task) {
+.arranging .square h3,
+.arranging .square .task {
   font-size: 13px;
 }
 .arranging .square .row {
@@ -143,7 +144,8 @@
 .quick button {
   font-weight: 500;
 }
-.sheet :is(.panel, .list),
+.sheet .panel,
+.sheet .list,
 .updateOptions {
   border-radius: 20px;
 }
@@ -322,9 +324,10 @@ nav svg,
   background: var(--tile-accent);
   color: var(--active);
 }
-[data-theme="dark"]
-  #app
-  :is(.filters .on, .places .picked, .choices .chosen, .month .chosen) {
+[data-theme="dark"] #app .filters .on,
+[data-theme="dark"] #app .places .picked,
+[data-theme="dark"] #app .choices .chosen,
+[data-theme="dark"] #app .month .chosen {
   background: #3c536e;
   color: #dbe4ef;
 }
@@ -338,7 +341,9 @@ nav svg,
   background: linear-gradient(125deg, #313e50, #28313e);
   color: #d0d7e1;
 }
-[data-theme="dark"] #app .manage :is(.sub, small, p) {
+[data-theme="dark"] #app .manage .sub,
+[data-theme="dark"] #app .manage small,
+[data-theme="dark"] #app .manage p {
   color: #b3becb;
 }
 [data-theme="dark"] #app .manage .btn {
@@ -352,33 +357,35 @@ nav svg,
   background: #37393d;
   color: #d8dbe0;
 }
-[data-theme="dark"]
-  #app
-  :is(
-    .timer,
-    .world,
-    .extra,
-    .service,
-    .weatherNow,
-    .skyLead,
-    .utility,
-    .server,
-    .gearCard
-  ) {
+[data-theme="dark"] #app .timer,
+[data-theme="dark"] #app .world,
+[data-theme="dark"] #app .extra,
+[data-theme="dark"] #app .service,
+[data-theme="dark"] #app .weatherNow,
+[data-theme="dark"] #app .skyLead,
+[data-theme="dark"] #app .utility,
+[data-theme="dark"] #app .server,
+[data-theme="dark"] #app .gearCard {
   background: linear-gradient(140deg, #2b323c, #24292f);
   color: #becde1;
 }
-[data-theme="dark"] #app :is(.todo, .note, .service.ledger) {
+[data-theme="dark"] #app .todo,
+[data-theme="dark"] #app .note,
+[data-theme="dark"] #app .service.ledger {
   background: linear-gradient(135deg, #36322c, #2c2925);
   color: #d7c39c;
 }
-[data-theme="dark"]
-  #app
-  :is(.battery, .habit, .service.health, .service.quota, .card.probeCard) {
+[data-theme="dark"] #app .battery,
+[data-theme="dark"] #app .habit,
+[data-theme="dark"] #app .service.health,
+[data-theme="dark"] #app .service.quota,
+[data-theme="dark"] #app .card.probeCard {
   background: linear-gradient(135deg, #273735, #222e2e);
   color: #b3d1c9;
 }
-[data-theme="dark"] #app :is(.calendar, .counter, .countdown) {
+[data-theme="dark"] #app .calendar,
+[data-theme="dark"] #app .counter,
+[data-theme="dark"] #app .countdown {
   background: linear-gradient(135deg, #392e32, #2f282a);
   color: #d6b4af;
 }
@@ -394,8 +401,7 @@ nav svg,
 /* Fade only the edge that has more content, without masking the fixed toolbar. */
 .arranging .scrollFade {
   position: absolute;
-  inset: calc(87px + var(--safe-top, 0px)) 0
-    calc(94px + var(--safe-bottom, 0px));
+  top:calc(87px;right:+;bottom:var(--safe-top, 0px));left:0;
   pointer-events: none;
   z-index: 2;
 }
@@ -403,7 +409,7 @@ nav svg,
 .scrollFade.below::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  left: 0; right: 0;
   height: 24px;
   background: linear-gradient(
     var(--fade-bg, var(--paper, var(--s))),

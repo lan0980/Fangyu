@@ -7,7 +7,8 @@
   min-width: 0;
   flex: 1;
 }
-.probeCard :is(span, .probeHead) {
+.probeCard span,
+.probeCard .probeHead {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -45,7 +46,8 @@
   border-radius: 4px;
   background: rgba(82, 132, 125, 0.14);
 }
-.probeBars i:is(.pass, .issue) {
+.probeBars i.pass,
+.probeBars i.issue {
   background: currentColor;
 }
 .probeBars {

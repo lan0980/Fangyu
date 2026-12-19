@@ -77,7 +77,10 @@ function gearCard(c) {
   const pos = (c.gearPage || 0) % (pages || 1);
   const shown = pos ? [((c.featured || 0) + pos - Number(overview.length > 1)) % c.devices.length] : overview;
   const d = c.devices?.[shown[0]];
-  const header = `<div class="gearHead">${I("gear", 20)}数码账本${c.devices?.length > 1 ? entryButton(c, pos, pages) : ""}<span>${shown.length > 1 ? "日均成本" : d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
+  const next = shown.length > 1
+    ? B("nextEntry:" + c.id, "›", "gearNext", "查看单台设备")
+    : c.devices?.length > 1 ? entryButton(c, pos - Number(overview.length > 1), c.devices.length) : "";
+  const header = `<div class="gearHead">${I("gear", 20)}数码账本${next}<span>${shown.length > 1 ? "日均成本" : d ? (d.ended ? "已停用" : "使用中") : "未记录"}</span></div>`;
   const cls = "compact gear" + (c.devices?.length > 1 ? " deck" : "");
   if (shown.length > 1) return {
     cls: cls + " overview",

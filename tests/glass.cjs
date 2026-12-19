@@ -46,6 +46,7 @@ const { chromium } = require("playwright"),
       paint();
     });
     assert.equal(await p.locator(".gearTile").count(),4);
+    assert.doesNotMatch(await p.innerText(".gearHead"), /\d/);
     await shot("beta9-gear");
     for (const [dir, title] of [[1,"工作手机"],[1,"轻薄本"],[-1,"工作手机"],[-1,null]]) {
       await p.evaluate(d=>flipEntry(cards[0],d),dir);
@@ -66,6 +67,25 @@ const { chromium } = require("playwright"),
     await p.reload();
     assert.deepEqual(await p.locator(".gearTile b").allTextContents(),["工作手机","客厅电脑","阅读平板","超长的蓝牙耳机设备名称"]);
     assert.match(await p.innerText(".gearTiles"),/备用机/);
+    const cdp = await p.context().newCDPSession(p);
+    const touch = (type,x) => cdp.send("Input.dispatchTouchEvent",{
+      type, touchPoints:x ? [{x,y:790}] : []
+    });
+    for (const mode of ["hold","quick","cancel"]) {
+      await touch("touchStart",70);
+      if (mode==="hold") { await touch("touchMove",72); await p.waitForTimeout(550); }
+      await touch("touchMove",145);
+      await touch("touchMove",320);
+      await p.waitForTimeout(100);
+      assert.equal(await p.locator("nav.drag").count(),1,mode);
+      await touch(mode==="cancel" ? "touchCancel" : "touchEnd");
+      assert.equal(await p.locator("nav.drag").count(),0);
+      if (mode!=="cancel") {
+        await p.waitForSelector(".aboutApp");
+        await p.tap("nav button:first-of-type");
+      }
+      await p.waitForSelector(".gearTile");
+    }
     await p.mouse.move(70,790);
     await p.mouse.down();
     await p.waitForSelector("nav.drag");

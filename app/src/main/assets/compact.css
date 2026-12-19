@@ -29,11 +29,13 @@
 .habitPanel .marks {justify-content:space-between;margin:10px 0}
 .habitPanel .marks i {font-size:12px}
 .habitPanel .between {margin-top:10px}
-.habit.deck :is(.week,.habitTitle h3) {pointer-events:none}
+.habit.deck .week,
+.habit.deck .habitTitle h3 {pointer-events:none}
 .habitTitle h3 {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
 .habitTitle svg {vertical-align:middle;margin-right:4px}
 .entryNext {flex:none;font-size:12px;font-weight:600;color:inherit;min-height:30px;min-width:41px;border-radius:18px;background:#879eae29;padding:0 6px}
-.square.deck :is(.habitTitle,.gearHead) svg {display:none}
+.square.deck .habitTitle svg,
+.square.deck .gearHead svg {display:none}
 .square.deck .gearHead {justify-content:space-between;gap:0}
 .square.deck .habitTitle h3 {font-size:13px}
 .desk .habit .marks {margin:3px 0;gap:2px}

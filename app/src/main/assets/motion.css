@@ -18,7 +18,7 @@ nav:before {
   content: "";
   pointer-events: none;
   position: absolute;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;
   border-radius: inherit;
   background: radial-gradient(
     ellipse 32% 85% at var(--shine, 50%) 0%,

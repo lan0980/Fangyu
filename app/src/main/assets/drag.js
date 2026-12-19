@@ -129,12 +129,12 @@ function previewLayout(h, target, span) {
   if (!animate) return;
   h.tiles.forEach((n, i) => {
     if (n === h.item || !n.animate) return;
-    n.getAnimations().forEach((a) => a.cancel());
+    n.gridMotion?.cancel();
     const r = n.getBoundingClientRect(),
       x = before[i].left - r.left,
       y = before[i].top - r.top;
     if (x || y)
-      n.animate(
+      n.gridMotion = n.animate(
         [{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }],
         { duration: 165, easing: "ease-out" },
       );
