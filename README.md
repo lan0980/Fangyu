@@ -2,11 +2,18 @@
   <img src="docs/fangyu-banner.svg" width="100%" alt="方屿 Fangyu">
 </p>
 
-<h1 align="center">把常用工具放在一起</h1>
+<h1 align="center">方屿 · 卡片工作台</h1>
 
 <p align="center">
-  方屿是一款可自由布局的卡片式工具箱。<br>
-  39 个内置模块，8 种创作模板，无需注册。<br>
+  <a href="#下载与更新"><img alt="Android 8.0 及以上" src="https://img.shields.io/badge/Android-8.0%2B-168461?style=flat-square&amp;logo=android&amp;logoColor=white"></a>
+  <a href="https://github.com/lan0980/Fangyu/releases/tag/v3.1"><img alt="正式版 3.1" src="https://img.shields.io/badge/Stable-3.1-2363c3?style=flat-square&amp;logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.11"><img alt="测试版 3.2 Beta 11" src="https://img.shields.io/badge/Beta-3.2%20Beta%2011-7551ba?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-486681?style=flat-square"></a>
+</p>
+
+<p align="center">
+  天气、待办、计时与服务状态同屏显示，长按卡片即可调整布局。<br>
+  <strong>39 个内置模块 · 8 种创作模板<br>无需注册 · 记录留在本机</strong><br>
   <sub>Fangyu · A customizable dashboard for Android</sub>
 </p>
 
@@ -15,6 +22,10 @@
 </p>
 
 <p align="center">
+  <a href="#模块图鉴">模块图鉴</a> ·
+  <a href="#桌面画廊">桌面画廊</a> ·
+  <a href="#卡片创作">卡片创作</a> ·
+  <a href="#测试版亮点">测试版亮点</a><br>
   <a href="https://github.com/lan0980/Fangyu/releases">全部版本</a> ·
   <a href="CHANGELOG.md">更新记录</a> ·
   <a href="PRIVACY.md">隐私说明</a> ·
@@ -43,8 +54,9 @@
 2. **调布局**　长按卡片空白处约半秒，轻晃后拖动换位，拉动边角改变宽度，点「完成」保存。
 3. **做一张新卡**　进入「创作 → 手动编辑 → 计数器」，把名称设为「本周阅读页数」，步长设为 5。预览满意后保存，之后每点一次就记录 5 页。
 
-<details>
-<summary><strong>查看 3.1 全部 39 个内置模块</strong></summary>
+## 模块图鉴
+
+**3.1 正式版** 收录了 5 类工具。同一个模块可以添加多张卡片，例如把两个计数器分别用来记阅读页数和运动次数。想体验数码账本或实测下载速度，可以先看[测试版亮点](#测试版亮点)。
 
 | 分类 | 模块 | 使用方式 |
 | --- | --- | --- |
@@ -63,8 +75,6 @@
 | | 习惯打卡、饮水记录、月历、星轨 | 七天目标、按杯记录、逐日安排和月相估算 |
 | 监控 · 5 | 服务状态、API 余量、DeepSeek 余额 | 查询自己的服务与余量接口，或用单次密钥读取账户余额 |
 | | 模块总览、用量预算 | 查看应用内插件启停情况，手填预算、累计用量和单位 |
-
-</details>
 
 ## 下载与更新
 
@@ -130,8 +140,11 @@
 
 </details>
 
-<details>
-<summary><strong>3.2 Beta 11 体验指南</strong></summary>
+## 测试版亮点
+
+**3.2 Beta 11** 恢复了底栏横滑和长按拖动。滑过不同页面时，背景轻微虚化，松手后选中项平滑归位。数码账本的四格总览只保留切换箭头，滑到第一台设备才开始编号。
+
+这次还修复了旧版 WebView 上的启动失败、卡片错位和深色按钮文字不清等问题，已用独立测试包在小米 8（Android 10，WebView 83）上验证。
 
 <p align="center">
   <a href="docs/beta9-gear.png"><img src="docs/beta9-gear.png" width="31%" alt="数码账本的设备总览"></a>
@@ -147,16 +160,21 @@
 - **服务监控**　应用在前台时，服务状态和服务器指标约每分钟自动访问一次配置的地址，可逐卡或逐台关闭。支持网站、纯文本健康接口、Better Stack、Atlassian Statuspage 和可选的云主机快照。详见[监控配置](docs/monitor.md)。
 - **桌面管理**　可以隐藏卡片并保留记录，在「工具箱 → 管理」恢复。永久删除会清除该卡片的记录。底栏支持横向拖动切换，玻璃效果随系统 WebView 能力调整。
 
-</details>
+### 这几版有哪些变化
 
-## 使用指南
+| 版本 | 可以试试 |
+| :--- | :--- |
+| [Beta 11](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.11) | 长按底栏，从「桌面」连续滑到「设置」，再松手切换。 |
+| [Beta 10](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.10) | 启用服务器自动检查，切到后台后再回来查看记录。系统省电策略和进程状态会影响检查间隔。 |
+| [Beta 9](https://github.com/lan0980/Fangyu/releases/tag/v3.2-preview.9) | 打开「下载耗时」，选快速 30 秒或标准 60 秒，对照曲线查看峰值与稳定均速。测速会消耗流量。 |
+
+[查看完整更新记录 →](CHANGELOG.md)
+
+## 桌面画廊
 
 以下操作以 **3.1 正式版** 为准。测试版已将模块管理移到「工具箱」，外观和更新选项移到「设置」。
 
-<details>
-<summary><strong>桌面布局、横卡、外观与离线工具</strong></summary>
-
-#### 3.1 的桌面与天气
+### 3.1 的桌面与天气
 
 <p align="center">
 <img src="docs/trend.png" width="30%" alt="6 小时走势，使用模拟数据">
@@ -168,7 +186,7 @@
 
 在「工具箱 → 效率」安装「目标进度」，填入名称、已完成、总量和单位。比如把阅读目标设为 80 页，读完 32 页时，桌面显示 40%。
 
-#### 自由摆放卡片
+### 自由摆放卡片
 
 <p align="center">
 <img src="docs/desktop.png" width="23%" alt="编辑桌面，专注右边留空，今日清单放在下一行左侧">
@@ -181,22 +199,20 @@
 2. 沿卡片边缘的弧线横向拉伸，右列方块向左拉。松手后吸附为方块（1 × 1）或横卡（2 × 1）。占用其他卡片的位置时，会优先交换位置，放不下的卡片移到后面的空位。
 3. 松手保存，点「完成」退出编辑。窄屏两列与宽屏四列分别记录位置，共用卡片宽度。已有自定义布局时，新加的卡片排在末尾。
 
-#### 横卡可以显示什么
+### 横卡可以显示什么
 
 - 点世界时钟选择三座城市。方块显示第一座，横卡并排显示三地时间和日期。
 - 点服务器卡片，选择「在这张卡片添加主机」。退出编辑后在卡片内上下滑动或点页码切换，点卡片可刷新或移除当前主机。
 - 星轨使用 [NASA 科学可视化工作室的 LROC 月面纹理](https://svs.gsfc.nasa.gov/4720/)（NASA / GSFC / Arizona State University）。受光面按平均朔望月和当前时间在本机估算，供日常参考。
 - 存储卡优先使用 [Android 的设备总容量](https://developer.android.com/reference/android/app/usage/StorageStatsManager#getTotalBytes(java.util.UUID))，按十进制 GB 显示。旧版读取数据分区，单位为 GiB。系统无法提供整机容量时会显示「数据分区」。
 
-#### 外观与工具箱
+### 外观与工具箱
 
 默认跟随 Android 系统深浅色。打开「管理 → 外观」可固定浅色或深色。哑光背景上方的玻璃底栏会随下方卡片改变色彩，拖动时高光跟随手指。拖回原页会保留滚动位置，轻点当前页签可回到顶部。不支持背景模糊的 WebView 会使用实色底栏。
 
 进入「工具箱 → 工具」，点名称就能离线试算。比如在折扣计算里输入原价 199、折数 8、折后再减 10，可看到实付 149.20 元，节省 49.80 元。点「添加到桌面」保存参数，再次打开卡片可以继续计算。文字统计只保留工具入口。
 
 轻点或拖动底部的玻璃导航切页。进入「管理」可暂时停用整个模块，已添加的卡片会隐藏，计时和秒表会暂停。重新启用即可恢复卡片。
-
-</details>
 
 <details>
 <summary><strong>本地天气、逐小时曲线与三日预报</strong></summary>
@@ -211,18 +227,31 @@
 
 </details>
 
-<details>
-<summary><strong>创作卡片、导入模块与分享文件</strong></summary>
+## 卡片创作
+
+<p align="center">
+  <a href="docs/tools.png"><img src="docs/tools.png" width="31%" alt="工具列表"></a>
+  <a href="docs/discount.png"><img src="docs/discount.png" width="31%" alt="折扣计算示例"></a>
+  <a href="docs/create.png"><img src="docs/create.png" width="31%" alt="创作页面"></a>
+</p>
+
+<p align="center"><sub>浏览工具　·　试算折扣　·　自己创作</sub></p>
+
+想做一张阅读卡？在「创作 → 代码编辑」中粘贴下面的配置，检查预览后保存到桌面。把 `step` 从 5 改为 1，就能逐页记录。
+
+```json
+{
+  "type": "counter",
+  "title": "本周阅读页数",
+  "step": 5
+}
+```
 
 - **手动编辑**　选择基础功能，按字段提示填写，预览会同步变化。
 - **代码编辑**　修改 JSON 配置，可以在表单和代码间切换。只接受下表定义的字段，不执行脚本。
 - **文件导入**　通过系统文件选择器导入 UTF-8 JSON，或导入根目录只有 `module.json` 的 ZIP。从 Beta 5 起整个文件上限 260 KiB，JSON 上限 256 KiB（3.1 分别为 64 和 16 KiB）。试试 [示例 ZIP](https://github.com/lan0980/Fangyu/raw/refs/heads/main/examples/timer.zip)。导入后可编辑，**确认保存**才会加入应用。
 
 每个定义包含 `title`、`type` 和一个模板参数。名称为 1～16 个字符。
-
-```json
-{ "title": "本周阅读页数", "type": "counter", "step": 5 }
-```
 
 | 模板与示例 | 参数 | 可填内容 |
 | --- | --- | --- |
@@ -235,7 +264,7 @@
 | [世界时钟](examples/world.json) | `city` | 手动编辑列表里的城市中文名 |
 | [饮水记录](examples/water.json) | `ml` | 每杯 1～2000 毫升 |
 
-#### 文件保存与删除
+### 文件保存与删除
 
 保存后，方屿将模块定义、桌面、卡片设置和记录写入 Android 应用内部数据目录的 `files/workspace.json`。可以移动或删除导入原件。正常清除缓存不会影响这些内容。方屿无需读取整个手机存储。
 
@@ -243,12 +272,18 @@
 - 「管理 → 自建模块」可以编辑副本，或导出 JSON、ZIP。导出只包含初始定义，可能包含清单和便签原文，分享前请核对。后续记录、桌面布局和服务器地址均不在导出范围内。
 - **清除应用数据或卸载方屿会丢失本机内容**。目前没有云同步和整机备份恢复功能。
 
-</details>
+## 数据与隐私
+
+- **保存在本机**　布局、清单、打卡记录和自建模块随应用数据保存。导出的模块文件只用于分享配置，无法恢复整台设备上的记录。
+- **按需联网**　天气预报、服务监控、测速和检查更新会访问相应服务。只想做换算或计时，可以离线使用。
+- **分享前检查**　反馈问题时，请遮住截图里的密钥、私人服务地址和个人记录。
+
+[阅读隐私说明](PRIVACY.md) · [查看服务状态示例](examples/cloud-status.cjs)
 
 <details>
 <summary><strong>网络请求、隐私与接口示例</strong></summary>
 
-- 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号、Wi-Fi 名称、系统日历。
+- 仅已启用且已添加的本机设备卡片在桌面前台按需读取，约每 15 秒刷新。设备读数不会上传。不读取手机序列号或系统日历。3.2 测试版仅在你点「显示 Wi-Fi 名称」并允许前台精确定位时读取网络名称，名称仅在内存中显示。
 - 检查更新时按所选通道访问 GitHub 的 `releases/latest` 或 `releases?per_page=10` 接口。3.1 在线监控需手动刷新。从 3.2 预览版 2 起可为服务状态卡片单独开启前台定时检测。
 - 自动天气启用后，在应用桌面前台按需更新，向 [Open-Meteo](https://open-meteo.com/en/docs) 发送四舍五入至两位小数的经纬度。天气仅请求前台大致位置，不保存设备坐标。方屿不申请后台定位。手选会保存所选地点的坐标并用于刷新。联网搜索会把输入地名发送至 [地名服务](https://open-meteo.com/en/docs/geocoding-api)。免费服务适用于[非商业使用](https://open-meteo.com/en/pricing)，网络可用性因地区而异。天气数据归属 [Open-Meteo](https://open-meteo.com/)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，应用将天气代码转换为中文并对温度取整。
 - 服务器卡片默认标明「示例」。填写自有的 HTTPS 只读地址后，应用按需发起 GET 请求。成功时显示读数和本地读取时间，失败时标注并保留该地址的上次读数。曲线仅用于示例，不推算真实历史。
@@ -265,6 +300,8 @@
 </details>
 
 ## 开发与协作
+
+由 [@lan0980](https://github.com/lan0980) 维护。方屿用 Java 实现 Android 原生功能，用 HTML、CSS 和 JavaScript 绘制卡片与桌面。想试做一个模块，可以从 [8 份 JSON 示例](examples/) 开始。
 
 [模块样例](examples) · [模块自查清单](docs/module-checklist.md) · [设备测试](docs/device-test.md) · [设计与卡片组合](docs/design-beta10.md)
 
